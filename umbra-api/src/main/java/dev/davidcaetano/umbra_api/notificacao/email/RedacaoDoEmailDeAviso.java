@@ -4,6 +4,8 @@ import dev.davidcaetano.umbra_api.notificacao.ItemDoEmail;
 import dev.davidcaetano.umbra_api.notificacao.LoteDoEmail;
 import dev.davidcaetano.umbra_api.notificacao.properties.EnvioDeAvisosProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
@@ -12,6 +14,7 @@ import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 
 @Component
@@ -23,6 +26,8 @@ public class RedacaoDoEmailDeAviso {
     private static final String MODELO_HTML = "aviso-de-alvo.html";
     private static final String MODELO_TEXTO = "aviso-de-alvo.txt";
     private static final int TETO_DO_NOME = 90;
+    private static final ImagemEmbutida RETRATO = new ImagemEmbutida("retrato",
+            new ClassPathResource("templates/email/umbra-feliz-128.png"), MediaType.IMAGE_PNG_VALUE);
     private static final String RETICENCIAS = "...";
 
     private final ITemplateEngine motor;
@@ -43,9 +48,9 @@ public class RedacaoDoEmailDeAviso {
         contexto.setVariable("restantes", lote.restantes());
         contexto.setVariable("horario", HORARIO.format(conferidoEm));
         contexto.setVariable("urlMonitoramentos", urlDoFront + "/monitoramentos");
-        contexto.setVariable("urlMascote", urlDoFront + "/email/umbra-feliz-128.png");
 
-        return new MensagemDeEmail(titulo, motor.process(MODELO_HTML, contexto), motor.process(MODELO_TEXTO, contexto));
+        return new MensagemDeEmail(titulo, motor.process(MODELO_HTML, contexto), motor.process(MODELO_TEXTO, contexto),
+                List.of(RETRATO));
     }
 
     private LinhaDoEmail paraLinha(ItemDoEmail item) {
