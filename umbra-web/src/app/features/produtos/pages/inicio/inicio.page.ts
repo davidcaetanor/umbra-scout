@@ -5,6 +5,7 @@ import { Subject, startWith, switchMap } from 'rxjs';
 import { estadoDoFluxo } from '../../../../core/erro';
 import { SessaoService } from '../../../../core/sessao';
 import { MascoteComponent } from '../../../../shared/mascote/mascote.component';
+import { PreCarregamentoDaPose } from '../../../../shared/mascote/pre-carregamento-da-pose';
 import { EstadoDoBloco, dadosDe } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco';
 import { EstadoDoBlocoComponent } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco.component';
 import { CardProdutoComponent } from '../../components/card-produto/card-produto.component';
@@ -27,6 +28,10 @@ export class InicioPage {
 
   protected readonly autenticado = inject(SessaoService).autenticado;
   protected readonly cardsNaPrimeiraFileira = CARDS_NA_PRIMEIRA_FILEIRA;
+  constructor() {
+    inject(PreCarregamentoDaPose).preCarregar(this.autenticado() ? 'observando' : 'acenando');
+  }
+
   protected readonly parametrosDoCatalogo = { tipo: 'JOGO' };
 
   protected readonly destaques = toSignal(

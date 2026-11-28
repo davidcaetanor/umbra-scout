@@ -9,15 +9,30 @@ const FOTO: CapaExibida = {
   enquadramento: 'foto',
 };
 
-async function montar(capa: CapaExibida | null) {
+async function montar(capa: CapaExibida | null, prioritaria = false) {
   const fixture = TestBed.createComponent(CapaProdutoComponent);
   fixture.componentRef.setInput('capa', capa);
+  fixture.componentRef.setInput('prioritaria', prioritaria);
   await fixture.whenStable();
   const host = fixture.nativeElement as HTMLElement;
   return { host, imagem: host.querySelector('img') };
 }
 
 describe('CapaProdutoComponent', () => {
+  it('capa prioritaria carrega logo e com prioridade alta', async () => {
+    const { imagem } = await montar(FAIXA, true);
+
+    expect(imagem?.getAttribute('loading')).toBe('eager');
+    expect(imagem?.getAttribute('fetchpriority')).toBe('high');
+  });
+
+  it('capa comum espera a rolagem e nao pede prioridade', async () => {
+    const { imagem } = await montar(FAIXA);
+
+    expect(imagem?.getAttribute('loading')).toBe('lazy');
+    expect(imagem?.hasAttribute('fetchpriority')).toBe(false);
+  });
+
   it('faixa do jogo preenche o espaco, cortando as bordas', async () => {
     const { host, imagem } = await montar(FAIXA);
 

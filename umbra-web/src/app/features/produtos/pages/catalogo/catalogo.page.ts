@@ -5,6 +5,7 @@ import { Subject, catchError, concat, debounceTime, distinctUntilChanged, filter
 import { estadoDoFluxo, mensagemDoErro } from '../../../../core/erro';
 import { lerReais, reaisParaCampo } from '../../../../shared/formatacao/valor-em-reais';
 import { EstadoMascote } from '../../../../shared/mascote/estado-mascote';
+import { PreCarregamentoDaPose } from '../../../../shared/mascote/pre-carregamento-da-pose';
 import { MascoteComponent } from '../../../../shared/mascote/mascote.component';
 import { EstadoDoBloco, dadosDe } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco';
 import { EstadoDoBlocoComponent } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco.component';
@@ -159,6 +160,7 @@ export class CatalogoPage {
   });
 
   constructor() {
+    inject(PreCarregamentoDaPose).preCarregar('observando');
     this.digitacao
       .pipe(
         map(normalizarTermo),
