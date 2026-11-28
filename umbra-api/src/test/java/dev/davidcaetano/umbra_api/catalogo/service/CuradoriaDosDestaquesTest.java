@@ -30,6 +30,17 @@ class CuradoriaDosDestaquesTest {
     }
 
     @Test
+    void deveLimitarPublicadorEscritoComFormaJuridicaDiferente() {
+        CuradoriaDosDestaques curadoria = new CuradoriaDosDestaques(8, 1);
+
+        List<Long> escolhidos = curadoria.escolher(List.of(
+                candidato(1, "re4", "Capcom Co., Ltd.", true), candidato(2, "re2", "Capcom", true),
+                candidato(3, "dmc", "CAPCOM CO. LTD", true), candidato(4, "hades", "Supergiant Games", true)));
+
+        assertThat(escolhidos).containsExactly(1L, 4L);
+    }
+
+    @Test
     void deveAceitarAteOLimiteDoPublicador() {
         CuradoriaDosDestaques curadoria = new CuradoriaDosDestaques(8, 2);
 

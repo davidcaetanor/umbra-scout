@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -33,7 +32,7 @@ final class CuradoriaDosDestaques {
             if (!candidato.qualificado() || jogosVistos.contains(candidato.chaveDoJogo())) {
                 continue;
             }
-            String publicador = chaveDoPublicador(candidato.publicador());
+            String publicador = ChaveDoPublicador.de(candidato.publicador());
             if (publicador != null && porPublicadorVisto.getOrDefault(publicador, 0) >= porPublicador) {
                 continue;
             }
@@ -42,12 +41,5 @@ final class CuradoriaDosDestaques {
             escolhidos.add(candidato.produtoId());
         }
         return escolhidos;
-    }
-
-    private static String chaveDoPublicador(String publicador) {
-        if (publicador == null || publicador.isBlank()) {
-            return null;
-        }
-        return publicador.strip().toLowerCase(Locale.ROOT);
     }
 }
