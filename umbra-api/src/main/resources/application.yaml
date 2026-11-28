@@ -135,7 +135,7 @@ umbra:
       steam-avaliacoes-minimas: 500
       steam-nota-minima: 70
       critica-nota-minima: 70
-      media-do-catalogo: 0.75
+      media-do-catalogo: 0.77
       piso: 0.5
       destaques-por-publicador: 1
   monitoramento:
