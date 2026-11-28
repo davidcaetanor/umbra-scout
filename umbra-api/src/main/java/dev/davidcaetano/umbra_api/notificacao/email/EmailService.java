@@ -34,6 +34,9 @@ public class EmailService {
             montagem.setTo(destinatario);
             montagem.setSubject(mensagem.assunto());
             montagem.setText(mensagem.texto(), mensagem.html());
+            for (ImagemEmbutida imagem : mensagem.imagens()) {
+                montagem.addInline(imagem.identificador(), imagem.arquivo(), imagem.tipo());
+            }
         } catch (MessagingException | UnsupportedEncodingException e) {
             throw new MailPreparationException("Email de aviso não pôde ser montado", e);
         }

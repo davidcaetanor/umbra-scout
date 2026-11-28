@@ -81,6 +81,11 @@ class DespachoDeAvisosTest extends IntegrationTestBase {
         assertThat(email.getFrom()[0].toString()).contains("Umbra").contains("avisos@umbra.test");
         String corpo = partes(email);
         assertThat(corpo).contains("https://umbra.test/monitoramentos").contains("Baixou de novo");
+        assertThat(corpo).contains("cid:retrato").doesNotContain("umbra.test/email/");
+        assertThat(retrato(email)).isNotNull().satisfies(parte -> {
+            assertThat(parte.isMimeType("image/png")).isTrue();
+            assertThat(parte.getHeader("Content-ID")).containsExactly("<retrato>");
+        });
         assertThat(corpo.indexOf("Celeste")).isLessThan(corpo.indexOf("Hades"));
         assertThat(situacao(celeste)).isEqualTo("ENVIADO");
         assertThat(situacao(hades)).isEqualTo("ENVIADO");
@@ -194,6 +199,26 @@ class DespachoDeAvisosTest extends IntegrationTestBase {
 
     private static String html(MimeMessage email) throws Exception {
         return parteHtml(email.getContent()).orElseThrow(() -> new AssertionError("email sem parte html"));
+    }
+
+    private static BodyPart retrato(MimeMessage email) throws Exception {
+        return parteComId(email.getContent());
+    }
+
+    private static BodyPart parteComId(Object conteudo) throws Exception {
+        if (conteudo instanceof Multipart multipart) {
+            for (int i = 0; i < multipart.getCount(); i++) {
+                BodyPart parte = multipart.getBodyPart(i);
+                if (parte.getHeader("Content-ID") != null) {
+                    return parte;
+                }
+                BodyPart interna = parteComId(parte.getContent());
+                if (interna != null) {
+                    return interna;
+                }
+            }
+        }
+        return null;
     }
 
     private static Optional<String> parteHtml(Object conteudo) throws Exception {
