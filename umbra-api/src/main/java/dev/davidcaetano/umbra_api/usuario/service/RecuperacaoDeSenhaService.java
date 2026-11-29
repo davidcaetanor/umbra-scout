@@ -1,5 +1,8 @@
 package dev.davidcaetano.umbra_api.usuario.service;
 
+import dev.davidcaetano.umbra_api.usuario.ContaJaTemSenhaException;
+import dev.davidcaetano.umbra_api.usuario.TentativasDemaisException;
+import dev.davidcaetano.umbra_api.usuario.UsuarioNaoEncontradoException;
 import dev.davidcaetano.umbra_api.usuario.entity.UsuarioEntity;
 import dev.davidcaetano.umbra_api.usuario.enums.FinalidadeDoToken;
 import dev.davidcaetano.umbra_api.usuario.properties.ContaProperties;
@@ -47,12 +50,30 @@ public class RecuperacaoDeSenhaService {
                         usuario.temSenha() ? LinkDaConta.REDEFINICAO_DE_SENHA : LinkDaConta.DEFINICAO_DE_SENHA));
     }
 
+    // Aqui quem pede é o dono da sessão, então o limite da conta pode responder 429 sem revelar nada a terceiros.
+    @Transactional
+    public void solicitarDefinicao(Long usuarioId) {
+        UsuarioEntity usuario = usuarioRepository.travarAtivo(usuarioId).orElseThrow(UsuarioNaoEncontradoException::new);
+        if (usuario.temSenha()) {
+            throw new ContaJaTemSenhaException();
+        }
+        OffsetDateTime agora = OffsetDateTime.now(clock);
+        limiteDeEnvios.esperaAntesDoProximo(usuarioId, FINALIDADE, regraDeEnvios, agora).ifPresent(espera -> {
+            throw new TentativasDemaisException(espera);
+        });
+        emitir(usuario, LinkDaConta.DEFINICAO_DE_SENHA, agora);
+    }
+
     private void enviarSeDentroDoLimite(UsuarioEntity usuario, LinkDaConta link) {
         OffsetDateTime agora = OffsetDateTime.now(clock);
         if (limiteDeEnvios.esperaAntesDoProximo(usuario.getId(), FINALIDADE, regraDeEnvios, agora).isPresent()) {
             log.info("Pedido de link de senha descartado pelo limite da conta: usuarioId={}", usuario.getId());
             return;
         }
+        emitir(usuario, link, agora);
+    }
+
+    private void emitir(UsuarioEntity usuario, LinkDaConta link, OffsetDateTime agora) {
         String token = tokens.emitir(usuario, FINALIDADE, regras.validade(), agora);
         eventos.publishEvent(new LinkDaContaSolicitado(usuario.getId(), usuario.getEmail(), link, token));
     }

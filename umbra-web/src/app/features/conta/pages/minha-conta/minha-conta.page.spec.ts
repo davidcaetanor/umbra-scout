@@ -20,6 +20,7 @@ describe('MinhaContaPage', () => {
   let reenviarConfirmacao: ReturnType<typeof vi.fn>;
   let atualizarDados: ReturnType<typeof vi.fn> = vi.fn();
   let trocarSenha: ReturnType<typeof vi.fn> = vi.fn();
+  let pedirDefinicaoDeSenha: ReturnType<typeof vi.fn> = vi.fn();
 
   async function estabilizar(): Promise<void> {
     await new Promise((pronto) => setTimeout(pronto));
@@ -29,7 +30,7 @@ describe('MinhaContaPage', () => {
   async function abrir(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [MinhaContaPage],
-      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha } }],
+      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha, pedirDefinicaoDeSenha } }],
     });
     fixture = TestBed.createComponent(MinhaContaPage);
     await estabilizar();
@@ -221,5 +222,17 @@ describe('MinhaContaPage', () => {
     await estabilizar();
 
     expect(tela.textContent).toContain(mensagem);
+  });
+
+  it('conta sem senha pede o link de definicao', async () => {
+    carregar = vi.fn().mockResolvedValue({ ...DADOS, temSenha: false });
+    pedirDefinicaoDeSenha = vi.fn().mockResolvedValue('enviado');
+    const tela = await abrir();
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Enviar link')!.click();
+    await estabilizar();
+
+    expect(pedirDefinicaoDeSenha).toHaveBeenCalledTimes(1);
+    expect(tela.textContent).toContain('Ele vale por 30 minutos.');
   });
 });

@@ -1590,6 +1590,34 @@
         "summary" : "Troca a senha de quem já tem senha",
         "tags" : [ "Usuário" ]
       }
+    },
+    "/usuarios/eu/senha/definicao" : {
+      "post" : {
+        "description" : "A senha nunca é criada direto pela sessão: o link vai ao email da conta, vale uma vez e vence em 30 minutos. Um pedido por minuto e cinco por dia por conta, além do limite por IP.",
+        "operationId" : "pedirDefinicaoDeSenha",
+        "responses" : {
+          "202" : {
+            "description" : "Link enviado."
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Envia o link para a conta só Discord ou Google criar senha",
+        "tags" : [ "Usuário" ]
+      }
     }
   },
   "security" : [ {

@@ -8,7 +8,7 @@ import { EstadoDoBlocoComponent } from '../../../../shared/ui/estado-do-bloco/es
 import { DadosDaContaComponent } from '../../components/dados-da-conta/dados-da-conta.component';
 import { DadosEditados, EnvioDosDados } from '../../components/dados-exibidos';
 import { SenhaDaContaComponent } from '../../components/senha-da-conta/senha-da-conta.component';
-import { EnvioDaSenha, TrocaPedida } from '../../components/senha-exibida';
+import { EnvioDaSenha, PedidoDeDefinicao, TrocaPedida } from '../../components/senha-exibida';
 import { DadosDaConta, ResultadoReenvio } from '../../data/dados-da-conta';
 import { ContaService } from '../../data/conta.service';
 
@@ -30,6 +30,7 @@ export class MinhaContaPage implements OnInit {
 
   protected readonly estado = signal<EstadoDoBloco<DadosDaConta>>({ tipo: 'carregando' });
   protected readonly dados = computed(() => dadosDe(this.estado()));
+  protected readonly pedidoDeDefinicao = signal<PedidoDeDefinicao>('parado');
   protected readonly envioDaSenha = signal<EnvioDaSenha>({ tipo: 'parado' });
   protected readonly envioDosDados = signal<EnvioDosDados>({ tipo: 'parado' });
   protected readonly reenvio = signal<'parado' | 'enviando' | ResultadoReenvio>('parado');
@@ -84,6 +85,14 @@ export class MinhaContaPage implements OnInit {
         this.envioDaSenha.set({ tipo: 'falhou', mensagem: resultado.mensagem });
         return;
     }
+  }
+
+  protected async pedirDefinicao(): Promise<void> {
+    if (this.pedidoDeDefinicao() === 'enviando') {
+      return;
+    }
+    this.pedidoDeDefinicao.set('enviando');
+    this.pedidoDeDefinicao.set(await this.conta.pedirDefinicaoDeSenha());
   }
 
   protected async carregar(): Promise<void> {

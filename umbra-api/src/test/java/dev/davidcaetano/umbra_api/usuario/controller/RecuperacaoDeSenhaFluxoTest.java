@@ -118,6 +118,30 @@ class RecuperacaoDeSenhaFluxoTest extends FluxoDeContaTestBase {
         redefinir(token, NOVA_SENHA).andExpect(status().isNoContent());
     }
 
+    @Test
+    void contaSoExternaDevePedirODefinicaoNaSessaoEReceberOLink() throws Exception {
+        cadastrar();
+        String acesso = entrar(SenhasDeTeste.VALIDA);
+        jdbc.update("UPDATE usuario SET senha_hash = NULL, discord_id = 'discord-do-teste' WHERE email = ?", email);
+
+        pedirDefinicao(acesso).andExpect(status().isAccepted());
+        pedirDefinicao(acesso).andExpect(status().isTooManyRequests());
+
+        redefinir(tokenDoProximoEmail(2, "Crie uma senha no Umbra"), NOVA_SENHA).andExpect(status().isNoContent());
+        tentarEntrar(SenhasDeTeste.VALIDA).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void contaComSenhaNaoDevePedirDefinicao() throws Exception {
+        cadastrar();
+
+        pedirDefinicao(entrar(SenhasDeTeste.VALIDA)).andExpect(status().isConflict());
+    }
+
+    private ResultActions pedirDefinicao(String acesso) throws Exception {
+        return comToken(acesso, post("/usuarios/eu/senha/definicao"));
+    }
+
     private String tokenDoProximoEmail(int total, String assunto) throws Exception {
         esperarEmails(total);
         MimeMessage ultimo = ultimoEmailPara(email);

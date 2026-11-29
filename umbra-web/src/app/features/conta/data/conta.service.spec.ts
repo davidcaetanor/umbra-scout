@@ -151,4 +151,17 @@ describe('ContaService', () => {
     expect(await resultado).toEqual({ tipo: 'invalido', erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] });
     expect(sair).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [202, 'enviado'],
+    [429, 'aguarde'],
+    [409, 'falha'],
+  ])('pede o link de definicao e trata %i como %s', async (status, esperado) => {
+    const resultado = conta.pedirDefinicaoDeSenha();
+    const pedido = http.expectOne(`${API}/usuarios/eu/senha/definicao`);
+    expect(pedido.request.method).toBe('POST');
+    pedido.flush(null, { status, statusText: 'x' });
+
+    expect(await resultado).toBe(esperado);
+  });
 });

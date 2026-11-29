@@ -1,15 +1,23 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OUTRA_SENHA_VALIDA, SENHA_VALIDA } from '../../../../shared/formulario/senhas-de-teste';
-import { EnvioDaSenha, TrocaPedida } from '../senha-exibida';
+import { EnvioDaSenha, PedidoDeDefinicao, TrocaPedida } from '../senha-exibida';
 import { SenhaDaContaComponent } from './senha-da-conta.component';
 
 @Component({
   imports: [SenhaDaContaComponent],
-  template: '<umbra-senha-da-conta [temSenha]="temSenha()" [envio]="envio()" (trocar)="pedidos.push($event)" />',
+  template: `<umbra-senha-da-conta
+    [temSenha]="temSenha()"
+    [envio]="envio()"
+    [pedidoDeDefinicao]="definicao()"
+    (trocar)="pedidos.push($event)"
+    (pedirDefinicao)="definicoesPedidas = definicoesPedidas + 1"
+  />`,
 })
 class HospedeiroComponent {
   readonly temSenha = signal(true);
+  readonly definicao = signal<PedidoDeDefinicao>('parado');
+  definicoesPedidas = 0;
   readonly envio = signal<EnvioDaSenha>({ tipo: 'parado' });
   readonly pedidos: TrocaPedida[] = [];
 }
@@ -61,6 +69,21 @@ describe('SenhaDaContaComponent', () => {
 
     expect(botao(tela, 'Trocar')).toBeUndefined();
     expect(tela.textContent).toContain('Sua conta entra pelo Discord ou pelo Google.');
+  });
+
+  it('conta sem senha pede o link e mostra o resultado', async () => {
+    const tela = await abrir(false);
+
+    botao(tela, 'Enviar link')!.click();
+    expect(fixture.componentInstance.definicoesPedidas).toBe(1);
+
+    fixture.componentInstance.definicao.set('enviando');
+    await estabilizar();
+    expect(botao(tela, 'Enviando…')?.disabled).toBe(true);
+
+    fixture.componentInstance.definicao.set('aguarde');
+    await estabilizar();
+    expect(tela.querySelector('[role="status"]')?.textContent).toContain('Aguarde alguns minutos');
   });
 
   it('exige o mínimo e a repetição igual antes de pedir a troca', async () => {

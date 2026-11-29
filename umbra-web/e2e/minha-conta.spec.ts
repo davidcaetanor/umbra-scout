@@ -89,4 +89,21 @@ test.describe('T5.2b, Minha conta', () => {
     await expect(page.getByText('Senha alterada.')).toBeVisible();
     expect(await page.evaluate(() => window.localStorage.getItem('umbra.sessao.token'))).toBeNull();
   });
+
+  test('conta só externa pede o link para criar senha', async ({ page }) => {
+    await comSessao(page);
+    await page.route(`${API}/usuarios/eu`, (rota) => rota.fulfill({ json: { ...USUARIO, temSenha: false } }));
+    let pedidos = 0;
+    await page.route(`${API}/usuarios/eu/senha/definicao`, (rota) => {
+      pedidos += 1;
+      return rota.fulfill({ status: 202 });
+    });
+
+    await page.goto('/conta');
+    await expect(page.getByRole('button', { name: 'Trocar' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Enviar link' }).click();
+
+    await expect(page.getByText('Ele vale por 30 minutos.')).toBeVisible();
+    expect(pedidos).toBe(1);
+  });
 });

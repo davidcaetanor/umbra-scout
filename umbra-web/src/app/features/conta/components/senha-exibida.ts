@@ -10,3 +10,5 @@ export type EnvioDaSenha =
   | { readonly tipo: 'salvando' }
   | { readonly tipo: 'recusado'; readonly recusas: readonly RecusaDeCampo[] }
   | { readonly tipo: 'falhou'; readonly mensagem: string };
+
+export type PedidoDeDefinicao = 'parado' | 'enviando' | 'enviado' | 'aguarde' | 'falha';

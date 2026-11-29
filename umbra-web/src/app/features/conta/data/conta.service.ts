@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Api } from '../../../api/api';
 import { atualizarDadosDaConta } from '../../../api/fn/usuario/atualizar-dados-da-conta';
 import { buscarUsuarioAtual } from '../../../api/fn/usuario/buscar-usuario-atual';
+import { pedirDefinicaoDeSenha } from '../../../api/fn/usuario/pedir-definicao-de-senha';
 import { trocarSenha } from '../../../api/fn/usuario/trocar-senha';
 import { reenviarConfirmacaoDeEmail } from '../../../api/fn/usuario/reenviar-confirmacao-de-email';
 import { UsuarioResponse } from '../../../api/models/usuario-response';
@@ -14,6 +15,7 @@ import {
   ResultadoDaTroca,
   ResultadoDosDados,
   RecusaOuFalha,
+  ResultadoDaDefinicao,
   ResultadoReenvio,
   TrocaDeSenha,
 } from './dados-da-conta';
@@ -53,6 +55,15 @@ export class ContaService {
       return { tipo: 'ok' };
     } catch (erro) {
       return recusaOuFalha(erro);
+    }
+  }
+
+  async pedirDefinicaoDeSenha(): Promise<ResultadoDaDefinicao> {
+    try {
+      await this.api.invoke(pedirDefinicaoDeSenha);
+      return 'enviado';
+    } catch (erro) {
+      return casoDe(erro).tipo === 'muitas-tentativas' ? 'aguarde' : 'falha';
     }
   }
 

@@ -36,6 +36,16 @@ public interface UsuarioApi {
     @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
     void trocarSenha(@Parameter(hidden = true) UsuarioAutenticado usuario, TrocaDeSenhaRequest troca);
 
+    @Operation(operationId = "pedirDefinicaoDeSenha", summary = "Envia o link para a conta só Discord ou Google criar senha",
+            description = "A senha nunca é criada direto pela sessão: o link vai ao email da conta, vale uma vez e vence "
+                    + "em 30 minutos. Um pedido por minuto e cinco por dia por conta, além do limite por IP.")
+    @ApiResponse(responseCode = "202", description = "Link enviado.")
+    @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
+    @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void pedirDefinicaoDeSenha(@Parameter(hidden = true) UsuarioAutenticado usuario,
+                               @Parameter(hidden = true) HttpServletRequest requisicao);
+
     @Operation(operationId = "reenviarConfirmacaoDeEmail", summary = "Envia de novo o link de confirmação do email",
             description = "Só para o email da própria conta. O link anterior deixa de valer. Um pedido por minuto e "
                     + "cinco por dia por conta, além do limite por IP.")

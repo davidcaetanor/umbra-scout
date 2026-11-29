@@ -32,7 +32,13 @@
           </dl>
         </section>
 
-        <umbra-senha-da-conta [temSenha]="dados.temSenha" [envio]="envioDaSenha()" (trocar)="trocarSenha($event)" />
+        <umbra-senha-da-conta
+          [temSenha]="dados.temSenha"
+          [envio]="envioDaSenha()"
+          [pedidoDeDefinicao]="pedidoDeDefinicao()"
+          (trocar)="trocarSenha($event)"
+          (pedirDefinicao)="pedirDefinicao()"
+        />
       </div>
     }
   </umbra-estado-do-bloco>
