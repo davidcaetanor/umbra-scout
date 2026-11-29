@@ -38,4 +38,23 @@ test.describe('T5.2b, confirmação por link', () => {
     await expect(page.getByText('Este email passou a ser usado por outra conta.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Confirmar novo email' })).toBeVisible();
   });
+
+  test('exclusão pelo link apaga no clique e oferece voltar ao início', async ({ page }) => {
+    const corpos: unknown[] = [];
+    await page.route(`${API}/auth/conta/excluir`, (rota) => {
+      corpos.push(rota.request().postDataJSON());
+      return rota.fulfill({ status: 204 });
+    });
+
+    await page.goto(`/confirmar-exclusao#token=${TOKEN}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Excluir sua conta' })).toBeVisible();
+    await expect(page).toHaveURL(/\/confirmar-exclusao$/);
+    expect(corpos).toHaveLength(0);
+
+    await page.getByRole('button', { name: 'Excluir para sempre' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Conta excluída' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ir para o início' })).toBeVisible();
+    expect(corpos).toEqual([{ token: TOKEN }]);
+  });
 });

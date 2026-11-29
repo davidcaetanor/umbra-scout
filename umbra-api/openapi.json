@@ -233,6 +233,17 @@
         "required" : [ "conteudo" ],
         "type" : "object"
       },
+      "ExclusaoDeContaRequest" : {
+        "properties" : {
+          "senhaAtual" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "senhaAtual" ],
+        "type" : "object"
+      },
       "HistoricoResponse" : {
         "properties" : {
           "consultadoEm" : {
@@ -789,6 +800,39 @@
         },
         "security" : [ ],
         "summary" : "Cria conta com email e senha",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/auth/conta/excluir" : {
+      "post" : {
+        "description" : "O token chega no fragmento do link enviado ao email da conta só Discord ou Google, vale uma vez e vence em 30 minutos. Token recusado responde sempre o mesmo 400.",
+        "operationId" : "excluirContaPorLink",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmacaoDeEmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Conta excluída."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Exclui a conta pelo token do link",
         "tags" : [ "Autenticação" ]
       }
     },
@@ -1511,6 +1555,42 @@
       }
     },
     "/usuarios/eu" : {
+      "delete" : {
+        "description" : "Exige a senha atual. Apaga a conta, o CEP, os monitoramentos e os avisos, e não dá para desfazer. Conta só Discord ou Google responde 409 e usa o pedido de exclusão por link.",
+        "operationId" : "excluirConta",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExclusaoDeContaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Conta excluída."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Exclui a conta de quem tem senha",
+        "tags" : [ "Usuário" ]
+      },
       "get" : {
         "operationId" : "buscarUsuarioAtual",
         "responses" : {
@@ -1644,6 +1724,34 @@
           }
         },
         "summary" : "Envia o link de confirmação ao email novo",
+        "tags" : [ "Usuário" ]
+      }
+    },
+    "/usuarios/eu/exclusao" : {
+      "post" : {
+        "description" : "A exclusão acontece no clique do link enviado ao email da conta, que vence em 30 minutos. Conta com senha responde 409 e exclui com a senha atual.",
+        "operationId" : "pedirExclusaoPorLink",
+        "responses" : {
+          "202" : {
+            "description" : "Link enviado."
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Envia o link de exclusão à conta só Discord ou Google",
         "tags" : [ "Usuário" ]
       }
     },

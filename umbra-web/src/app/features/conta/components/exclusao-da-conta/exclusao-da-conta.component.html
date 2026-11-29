@@ -1,0 +1,50 @@
+<section class="rounded-bloco border-2 border-erro/60 bg-superficie p-4 tablet:p-6" aria-labelledby="exclusao-titulo">
+  <h2 id="exclusao-titulo" class="font-titulo text-subtitulo">Excluir conta</h2>
+  <p class="mt-2 whitespace-pre-line text-apoio text-texto-secundario">{{ 'Apaga a conta, o CEP e os monitoramentos. Não dá para desfazer.' | frasesEmLinhas }}</p>
+
+  @if (temSenha()) {
+    <button type="button" class="mt-4 inline-flex min-h-11 items-center justify-center botao-secundario border-erro px-4 text-erro" (click)="abrir()">
+      Excluir conta
+    </button>
+  } @else {
+    <button
+      type="button"
+      class="mt-4 inline-flex min-h-11 items-center justify-center botao-secundario border-erro px-4 text-erro"
+      [disabled]="pedidoPorLink() === 'enviando'"
+      [attr.aria-busy]="pedidoPorLink() === 'enviando' ? 'true' : null"
+      (click)="pedirLink.emit()"
+    >
+      {{ pedidoPorLink() === 'enviando' ? 'Enviando…' : 'Enviar link de exclusão' }}
+    </button>
+    <p role="status" aria-live="polite" class="mt-2 whitespace-pre-line text-apoio empty:hidden" [class.text-erro]="linkFalhou()" [class.text-texto-secundario]="!linkFalhou()">{{ mensagemDoLink() | frasesEmLinhas }}</p>
+  }
+</section>
+
+<umbra-dialogo papel="alertdialog" rotuladoPor="exclusao-confirmacao" descritoPor="exclusao-consequencia" [aberto]="confirmando()" [ocupado]="excluindo()" (fechar)="fechar()">
+  <h2 id="exclusao-confirmacao" class="font-titulo text-subtitulo">Excluir sua conta?</h2>
+  <p id="exclusao-consequencia" class="mt-1 whitespace-pre-line text-apoio text-texto-secundario">{{ 'Seus monitoramentos, o CEP e a conta serão apagados. Não dá para desfazer.' | frasesEmLinhas }}</p>
+  <form class="mt-4 flex flex-col gap-4" novalidate (submit)="$event.preventDefault(); confirmar()">
+    <umbra-campo
+      idCampo="exclusao-senha"
+      rotulo="Digite sua senha para confirmar"
+      tipo="password"
+      autocomplete="current-password"
+      [controle]="senha"
+      [erro]="mensagem(senha)"
+    />
+    @if (falha(); as texto) {
+      <umbra-aviso-de-formulario tipo="erro">{{ texto | frasesEmLinhas }}</umbra-aviso-de-formulario>
+    }
+    <div class="flex flex-wrap justify-end gap-2">
+      <button type="button" class="min-h-11 botao-secundario px-4" data-foco-inicial [disabled]="excluindo()" (click)="fechar()">Cancelar</button>
+      <button
+        type="submit"
+        class="min-h-11 botao-secundario border-erro px-4 text-erro"
+        [attr.aria-busy]="excluindo() || null"
+        [attr.aria-disabled]="excluindo() || null"
+      >
+        {{ excluindo() ? 'Excluindo…' : 'Excluir para sempre' }}
+      </button>
+    </div>
+  </form>
+</umbra-dialogo>

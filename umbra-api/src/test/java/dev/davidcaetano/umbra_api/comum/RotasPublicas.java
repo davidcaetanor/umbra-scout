@@ -17,6 +17,7 @@ public final class RotasPublicas {
             "POST /auth/senha/esqueci",
             "POST /auth/senha/redefinir",
             "POST /auth/email/troca/confirmar",
+            "POST /auth/conta/excluir",
             "GET /produtos",
             "GET /produtos/destaques",
             "GET /produtos/{id}",

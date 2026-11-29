@@ -33,4 +33,4 @@ export type ResultadoDaRedefinicao = 'redefinida' | 'recusado' | 'senha-recusada
 
 export type ResultadoDoLink = 'confirmado' | 'recusado' | 'conflito' | 'aguarde' | 'falha';
 
-export type AcaoPorLink = 'troca-de-email';
+export type AcaoPorLink = 'troca-de-email' | 'exclusao';

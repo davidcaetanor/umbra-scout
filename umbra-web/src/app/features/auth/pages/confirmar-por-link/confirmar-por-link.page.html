@@ -2,7 +2,7 @@
   @if (estado() === 'confirmado') {
     <h1 class="font-titulo text-secao">{{ textos().tituloDoSucesso }}</h1>
     <umbra-aviso-de-formulario class="mt-6 mb-6">{{ textos().sucesso | frasesEmLinhas }}</umbra-aviso-de-formulario>
-    <a routerLink="/entrar" class="inline-flex min-h-12 w-full items-center justify-center botao-principal px-4 text-valor">Entrar</a>
+    <a [routerLink]="textos().destinoDoSucesso" class="inline-flex min-h-12 w-full items-center justify-center botao-principal px-4 text-valor">{{ textos().saidaDoSucesso }}</a>
   } @else if (recusado()) {
     <h1 class="font-titulo text-secao">Link sem validade</h1>
     <umbra-aviso-de-formulario tipo="erro" class="mt-6 mb-6">{{ 'Este link venceu ou já foi usado. Peça outro em Minha conta.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
@@ -23,7 +23,11 @@
     }
     <button
       type="button"
-      class="inline-flex min-h-12 w-full items-center justify-center gap-2 botao-principal px-4 text-valor"
+      class="inline-flex min-h-12 w-full items-center justify-center gap-2 px-4 text-valor"
+      [class.botao-principal]="!textos().destrutiva"
+      [class.botao-secundario]="textos().destrutiva"
+      [class.border-erro]="textos().destrutiva"
+      [class.text-erro]="textos().destrutiva"
       [disabled]="estado() === 'confirmando'"
       [attr.aria-busy]="estado() === 'confirmando' ? 'true' : null"
       (click)="confirmar()"

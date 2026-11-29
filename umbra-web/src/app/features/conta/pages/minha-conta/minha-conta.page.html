@@ -22,6 +22,14 @@
           (trocar)="trocarSenha($event)"
           (pedirDefinicao)="pedirDefinicao()"
         />
+
+        <umbra-exclusao-da-conta
+          [temSenha]="dados.temSenha"
+          [envio]="envioDaExclusao()"
+          [pedidoPorLink]="pedidoDeExclusaoPorLink()"
+          (excluir)="excluirConta($event)"
+          (pedirLink)="pedirExclusaoPorLink()"
+        />
       </div>
     }
   </umbra-estado-do-bloco>

@@ -19,6 +19,10 @@ export const ESQUECI_SENHA_ROUTES: Routes = [{ path: '', component: EsqueciSenha
 
 export const REDEFINICAO_ROUTES: Routes = [{ path: '', component: RedefinirSenhaPage, title: 'Nova senha' }];
 
+export const EXCLUSAO_ROUTES: Routes = [
+  { path: '', component: ConfirmarPorLinkPage, title: 'Excluir conta', data: { acao: 'exclusao' } },
+];
+
 export const TROCA_DE_EMAIL_ROUTES: Routes = [
   { path: '', component: ConfirmarPorLinkPage, title: 'Confirmar novo email', data: { acao: 'troca-de-email' } },
 ];

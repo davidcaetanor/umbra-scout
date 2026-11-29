@@ -55,4 +55,14 @@ describe('LinksDaContaService', () => {
     expect(await resultado).toBe(esperado);
     expect(sair).not.toHaveBeenCalled();
   });
+
+  it('exclui a conta pelo link', async () => {
+    const resultado = links.confirmar('exclusao', 'token-do-link');
+    const pedido = http.expectOne(`${API}/auth/conta/excluir`);
+    expect(pedido.request.body).toEqual({ token: 'token-do-link' });
+    pedido.flush(null, { status: 204, statusText: 'ok' });
+
+    expect(await resultado).toBe('confirmado');
+    expect(sair).toHaveBeenCalledTimes(1);
+  });
 });

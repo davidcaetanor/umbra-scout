@@ -78,7 +78,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(rotas -> rotas
                         .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/oauth2/token",
                                 "/auth/email/confirmar", "/auth/senha/esqueci", "/auth/senha/redefinir",
-                                "/auth/email/troca/confirmar")
+                                "/auth/email/troca/confirmar", "/auth/conta/excluir")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/oauth2/authorization/*", "/login/oauth2/code/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/produtos/**").permitAll()

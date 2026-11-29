@@ -3,6 +3,8 @@ import { Api } from '../../../api/api';
 import { atualizarDadosDaConta } from '../../../api/fn/usuario/atualizar-dados-da-conta';
 import { buscarUsuarioAtual } from '../../../api/fn/usuario/buscar-usuario-atual';
 import { pedirDefinicaoDeSenha } from '../../../api/fn/usuario/pedir-definicao-de-senha';
+import { excluirConta } from '../../../api/fn/usuario/excluir-conta';
+import { pedirExclusaoPorLink } from '../../../api/fn/usuario/pedir-exclusao-por-link';
 import { pedirTrocaDeEmail } from '../../../api/fn/usuario/pedir-troca-de-email';
 import { trocarSenha } from '../../../api/fn/usuario/trocar-senha';
 import { reenviarConfirmacaoDeEmail } from '../../../api/fn/usuario/reenviar-confirmacao-de-email';
@@ -18,6 +20,7 @@ import {
   ResultadoDosDados,
   RecusaOuFalha,
   ResultadoDaDefinicao,
+  ResultadoDaExclusao,
   ResultadoReenvio,
   TrocaDeSenha,
 } from './dados-da-conta';
@@ -70,6 +73,28 @@ export class ContaService {
       return { tipo: 'ok' };
     } catch (erro) {
       return casoDe(erro).tipo === 'conflito' ? EMAIL_EM_USO : recusaOuFalha(erro);
+    }
+  }
+
+  async excluirConta(senhaAtual: string): Promise<ResultadoDaExclusao> {
+    try {
+      await this.api.invoke(excluirConta, { body: { senhaAtual } });
+      this.sessao.sair();
+      return { tipo: 'ok' };
+    } catch (erro) {
+      const caso = casoDe(erro);
+      return caso.tipo === 'invalido'
+        ? { tipo: 'senha-recusada' }
+        : { tipo: 'falha', mensagem: mensagemDoCaso(caso) ?? MENSAGEM_DE_FALHA };
+    }
+  }
+
+  async pedirExclusaoPorLink(): Promise<ResultadoDaDefinicao> {
+    try {
+      await this.api.invoke(pedirExclusaoPorLink);
+      return 'enviado';
+    } catch (erro) {
+      return casoDe(erro).tipo === 'muitas-tentativas' ? 'aguarde' : 'falha';
     }
   }
 

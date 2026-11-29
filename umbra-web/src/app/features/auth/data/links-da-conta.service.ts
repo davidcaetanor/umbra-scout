@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../../../api/api';
 import { confirmarTrocaDeEmail } from '../../../api/fn/autenticacao/confirmar-troca-de-email';
+import { excluirContaPorLink } from '../../../api/fn/autenticacao/excluir-conta-por-link';
 import { TipoDeErro, casoDe } from '../../../core/erro';
 import { SessaoService } from '../../../core/sessao';
 import { AcaoPorLink, ResultadoDoLink } from './auth.modelos';
@@ -30,6 +31,9 @@ export class LinksDaContaService {
     switch (acao) {
       case 'troca-de-email':
         await this.api.invoke(confirmarTrocaDeEmail, { body: { token } });
+        return;
+      case 'exclusao':
+        await this.api.invoke(excluirContaPorLink, { body: { token } });
         return;
     }
   }

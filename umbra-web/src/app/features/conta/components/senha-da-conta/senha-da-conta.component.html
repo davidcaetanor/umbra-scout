@@ -13,6 +13,7 @@
       class="mt-4 inline-flex min-h-11 items-center justify-center botao-secundario px-4"
       [disabled]="pedidoDeDefinicao() === 'enviando'"
       [attr.aria-busy]="pedidoDeDefinicao() === 'enviando' ? 'true' : null"
+      aria-label="Enviar link para criar senha"
       (click)="pedirDefinicao.emit()"
     >
       {{ pedidoDeDefinicao() === 'enviando' ? 'Enviando…' : 'Enviar link' }}

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { ErroDaApi } from '../../../../core/erro';
+import { AvisoService } from '../../../../shared/ui/aviso/aviso.service';
 import { ContaService } from '../../data/conta.service';
 import { MinhaContaPage } from './minha-conta.page';
 
@@ -21,6 +22,7 @@ describe('MinhaContaPage', () => {
   let atualizarDados: ReturnType<typeof vi.fn> = vi.fn();
   let trocarSenha: ReturnType<typeof vi.fn> = vi.fn();
   let pedirDefinicaoDeSenha: ReturnType<typeof vi.fn> = vi.fn();
+  let excluirConta: ReturnType<typeof vi.fn> = vi.fn();
 
   async function estabilizar(): Promise<void> {
     await new Promise((pronto) => setTimeout(pronto));
@@ -30,7 +32,7 @@ describe('MinhaContaPage', () => {
   async function abrir(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [MinhaContaPage],
-      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha, pedirDefinicaoDeSenha } }],
+      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha, pedirDefinicaoDeSenha, excluirConta } }],
     });
     fixture = TestBed.createComponent(MinhaContaPage);
     await estabilizar();
@@ -235,5 +237,28 @@ describe('MinhaContaPage', () => {
 
     expect(pedirDefinicaoDeSenha).toHaveBeenCalledTimes(1);
     expect(tela.textContent).toContain('Ele vale por 30 minutos.');
+  });
+
+  it('depois de excluir avisa e volta ao inicio', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    carregar = vi.fn().mockResolvedValue(DADOS);
+    excluirConta = vi.fn().mockResolvedValue({ tipo: 'ok' });
+    const tela = await abrir();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const mostrar = vi.spyOn(TestBed.inject(AvisoService), 'mostrar');
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Excluir conta')!.click();
+    await estabilizar();
+    const campo = tela.querySelector<HTMLInputElement>('#exclusao-senha')!;
+    campo.value = 'atual-do-teste-123';
+    campo.dispatchEvent(new Event('input'));
+    tela.querySelector('dialog form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await estabilizar();
+
+    expect(excluirConta).toHaveBeenCalledWith('atual-do-teste-123');
+    expect(mostrar).toHaveBeenCalledWith('Conta excluída.', 'tranquilo');
+    expect(navegar).toHaveBeenCalledWith('/');
   });
 });

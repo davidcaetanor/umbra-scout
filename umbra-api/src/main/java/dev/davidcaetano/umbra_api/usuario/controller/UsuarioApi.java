@@ -3,6 +3,7 @@ package dev.davidcaetano.umbra_api.usuario.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.comum.openapi.RespostaDeErro;
 import dev.davidcaetano.umbra_api.usuario.dto.request.DadosDaContaRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.ExclusaoDeContaRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeEmailRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
@@ -58,6 +59,25 @@ public interface UsuarioApi {
     @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
     void pedirTrocaDeEmail(@Parameter(hidden = true) UsuarioAutenticado usuario, TrocaDeEmailRequest troca,
                            @Parameter(hidden = true) HttpServletRequest requisicao);
+
+    @Operation(operationId = "excluirConta", summary = "Exclui a conta de quem tem senha",
+            description = "Exige a senha atual. Apaga a conta, o CEP, os monitoramentos e os avisos, e não dá para "
+                    + "desfazer. Conta só Discord ou Google responde 409 e usa o pedido de exclusão por link.")
+    @ApiResponse(responseCode = "204", description = "Conta excluída.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
+    @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
+    void excluirConta(@Parameter(hidden = true) UsuarioAutenticado usuario, ExclusaoDeContaRequest exclusao);
+
+    @Operation(operationId = "pedirExclusaoPorLink", summary = "Envia o link de exclusão à conta só Discord ou Google",
+            description = "A exclusão acontece no clique do link enviado ao email da conta, que vence em 30 minutos. "
+                    + "Conta com senha responde 409 e exclui com a senha atual.")
+    @ApiResponse(responseCode = "202", description = "Link enviado.")
+    @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
+    @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void pedirExclusaoPorLink(@Parameter(hidden = true) UsuarioAutenticado usuario,
+                              @Parameter(hidden = true) HttpServletRequest requisicao);
 
     @Operation(operationId = "reenviarConfirmacaoDeEmail", summary = "Envia de novo o link de confirmação do email",
             description = "Só para o email da própria conta. O link anterior deixa de valer. Um pedido por minuto e "

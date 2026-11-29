@@ -61,6 +61,15 @@ public interface AuthApi {
     void confirmarTrocaDeEmail(ConfirmacaoDeEmailRequest confirmacao,
                                @Parameter(hidden = true) HttpServletRequest requisicao);
 
+    @Operation(operationId = "excluirContaPorLink", summary = "Exclui a conta pelo token do link",
+            description = "O token chega no fragmento do link enviado ao email da conta só Discord ou Google, vale uma "
+                    + "vez e vence em 30 minutos. Token recusado responde sempre o mesmo 400.")
+    @ApiResponse(responseCode = "204", description = "Conta excluída.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void excluirContaPorLink(ConfirmacaoDeEmailRequest confirmacao,
+                             @Parameter(hidden = true) HttpServletRequest requisicao);
+
     @Operation(operationId = "esqueciASenha", summary = "Pede o link para criar uma senha nova",
             description = "Responde 202 com o mesmo corpo exista a conta ou não, para não revelar email cadastrado. "
                     + "Conta ativa recebe um link de uso único que vence em 30 minutos; conta só Discord ou Google "

@@ -5,6 +5,7 @@ import dev.davidcaetano.umbra_api.usuario.dto.request.PedidoDeLinkRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.RedefinicaoDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.service.ConfirmacaoDeEmailService;
 import dev.davidcaetano.umbra_api.usuario.service.CredenciaisDaContaService;
+import dev.davidcaetano.umbra_api.usuario.service.ExclusaoDeContaService;
 import dev.davidcaetano.umbra_api.usuario.service.RecuperacaoDeSenhaService;
 import dev.davidcaetano.umbra_api.usuario.service.TrocaDeEmailService;
 import dev.davidcaetano.umbra_api.usuario.service.LimitesDaConta;
@@ -37,6 +38,7 @@ public class AuthController implements AuthApi {
     private final RecuperacaoDeSenhaService recuperacaoDeSenha;
     private final CredenciaisDaContaService credenciais;
     private final TrocaDeEmailService trocaDeEmail;
+    private final ExclusaoDeContaService exclusaoDeConta;
 
     @Override
     @PostMapping("/cadastro")
@@ -74,6 +76,15 @@ public class AuthController implements AuthApi {
                                       HttpServletRequest requisicao) {
         limites.exigirUsoDeLink(requisicao.getRemoteAddr());
         trocaDeEmail.confirmar(confirmacao.token());
+    }
+
+    @Override
+    @PostMapping("/conta/excluir")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirContaPorLink(@Valid @RequestBody ConfirmacaoDeEmailRequest confirmacao,
+                                    HttpServletRequest requisicao) {
+        limites.exigirUsoDeLink(requisicao.getRemoteAddr());
+        exclusaoDeConta.excluirPorLink(confirmacao.token());
     }
 
     @Override

@@ -33,6 +33,11 @@ export interface PedidoDeTrocaDeEmail {
   readonly senhaAtual: string;
 }
 
+export type ResultadoDaExclusao =
+  | { readonly tipo: 'ok' }
+  | { readonly tipo: 'senha-recusada' }
+  | { readonly tipo: 'falha'; readonly mensagem: string };
+
 export type ResultadoDaDefinicao = 'enviado' | 'aguarde' | 'falha';
 
 export type ResultadoReenvio = 'enviado' | 'aguarde' | 'ja-confirmado' | 'falha';
