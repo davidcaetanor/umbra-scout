@@ -26,3 +26,7 @@ export async function comSessao(page: Page, token = tokenQueExpiraEm(6 * 3600)):
   await page.addInitScript(([chave, valor]) => window.localStorage.setItem(chave, valor), [CHAVE_DO_TOKEN, token]);
   return token;
 }
+
+export async function esperarOAngularAssumir(page: Page): Promise<void> {
+  await page.locator('header').getByRole('link', { name: 'Entrar' }).or(page.locator('header [aria-haspopup="true"]')).waitFor();
+}
