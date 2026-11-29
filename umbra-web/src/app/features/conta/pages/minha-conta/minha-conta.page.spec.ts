@@ -110,7 +110,7 @@ describe('MinhaContaPage', () => {
       await estabilizar();
 
       expect(reenviarConfirmacao).toHaveBeenCalledTimes(1);
-      expect(tela.querySelector('dd [role="status"]')?.textContent).toContain('Link enviado.');
+      expect(tela.querySelector('dd [role="status"]')?.textContent).toBe('Link enviado.\nConfira também a caixa de spam.');
     });
 
     it('pede para aguardar acima do limite', async () => {

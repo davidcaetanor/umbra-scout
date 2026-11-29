@@ -22,7 +22,7 @@
               >
                 {{ reenvio() === 'enviando' ? 'Enviando…' : 'Reenviar link' }}
               </button>
-              <span role="status" aria-live="polite" class="text-apoio" [class.text-erro]="reenvio() === 'falha'" [class.text-texto-secundario]="reenvio() !== 'falha'">{{ mensagemDoReenvio() }}</span>
+              <span role="status" aria-live="polite" class="whitespace-pre-line text-apoio" [class.text-erro]="reenvio() === 'falha'" [class.text-texto-secundario]="reenvio() !== 'falha'">{{ mensagemDoReenvio() | frasesEmLinhas }}</span>
             </span>
           }
         </dd>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { carregarEstado } from '../../../../core/erro';
+import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
 import { EstadoDoBloco, dadosDe } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco';
 import { EstadoDoBlocoComponent } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco.component';
 import { DadosDaConta, ResultadoReenvio } from '../../data/dados-da-conta';
@@ -13,7 +14,7 @@ const MENSAGEM_DO_REENVIO: Partial<Record<string, string>> = {
 
 @Component({
   selector: 'umbra-minha-conta-page',
-  imports: [EstadoDoBlocoComponent],
+  imports: [EstadoDoBlocoComponent, FrasesEmLinhasPipe],
   templateUrl: './minha-conta.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
