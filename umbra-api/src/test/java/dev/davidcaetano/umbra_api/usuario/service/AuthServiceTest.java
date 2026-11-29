@@ -266,7 +266,8 @@ class AuthServiceTest extends IntegrationTestBase {
         ContaProperties propriedades = new ContaProperties(
                 new ContaProperties.ConfirmacaoDeEmail(Duration.ofHours(24), Duration.ofSeconds(60), 5),
                 new ContaProperties.LimitePorIp(Duration.ofHours(1), 10, 20, 10));
-        return new ConfirmacaoDeEmailService(usuarioRepository, new TokensDeConta(tokenDeContaRepository),
+        TokensDeConta tokens = new TokensDeConta(tokenDeContaRepository);
+        return new ConfirmacaoDeEmailService(usuarioRepository, tokens, new LimiteDeEnvios(tokens),
                 eventos::add, propriedades, clock);
     }
 
