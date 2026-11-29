@@ -10,7 +10,8 @@ import { CampoComponent } from '../../components/campo/campo.component';
 import { MolduraEntradaComponent } from '../../components/moldura-entrada/moldura-entrada.component';
 import { ProvedorExterno } from '../../data/auth.modelos';
 import { AuthService } from '../../data/auth.service';
-import { MAXIMO_DO_EMAIL, focarPrimeiroInvalido, mensagemDoCampo, senhaDentroDoLimite } from '../formulario';
+import { MAXIMO_DO_EMAIL, focarPrimeiroInvalido, mensagemDoCampo } from '../../../../shared/formulario/formulario';
+import { senhaDentroDoLimite } from '../../../../shared/formulario/senha';
 import { destravarAoVoltar } from '../destravar-ao-voltar';
 
 export const CONTA_CRIADA = 'criada';

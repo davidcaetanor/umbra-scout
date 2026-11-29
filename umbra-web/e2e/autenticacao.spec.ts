@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { API, CHAVE_DO_TOKEN, comSessao, responderUsuario, tokenQueExpiraEm } from './apoio/sessao';
+import { SENHA_VALIDA } from './apoio/senhas';
 
 const USUARIO_CRIADO = { id: 7 };
 const TOKEN_RESPONSE = (token: string) => ({ token, tipo: 'Bearer', expiraEm: '2026-11-19T18:00:00Z' });
@@ -14,7 +15,7 @@ test.describe('T4.2, autenticação no frontend', () => {
     await expect(page).toHaveURL(/\/entrar\?returnUrl=%2Fmonitoramentos$/);
 
     await page.getByLabel('Email').fill('ana@exemplo.com');
-    await page.getByLabel('Senha', { exact: true }).fill('segredo123');
+    await page.getByLabel('Senha', { exact: true }).fill(SENHA_VALIDA);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Meus monitoramentos' })).toBeVisible();
@@ -107,8 +108,8 @@ test.describe('T4.2, autenticação no frontend', () => {
     await page.goto('/cadastro?returnUrl=%2Fmonitoramentos');
     await page.getByLabel('Nome').fill('Ana');
     await page.getByLabel('Email').fill('ana@exemplo.com');
-    await page.getByLabel('Senha', { exact: true }).fill('segredo123');
-    await page.getByLabel('Repita a senha').fill('segredo123');
+    await page.getByLabel('Senha', { exact: true }).fill(SENHA_VALIDA);
+    await page.getByLabel('Repita a senha').fill(SENHA_VALIDA);
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Meus monitoramentos' })).toBeVisible();

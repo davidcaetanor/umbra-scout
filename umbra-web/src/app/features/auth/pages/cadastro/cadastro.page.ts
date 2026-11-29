@@ -15,12 +15,11 @@ import { destravarAoVoltar } from '../destravar-ao-voltar';
 import {
   MAXIMO_DO_EMAIL,
   MAXIMO_DO_NOME,
-  MINIMO_DA_SENHA,
   focarPrimeiroInvalido,
   igualAoCampo,
   mensagemDoCampo,
-  senhaDentroDoLimite,
-} from '../formulario';
+} from '../../../../shared/formulario/formulario';
+import { MINIMO_DA_SENHA, validadoresDaSenhaNova } from '../../../../shared/formulario/senha';
 
 @Component({
   selector: 'umbra-cadastro-page',
@@ -46,7 +45,7 @@ export class CadastroPage {
   protected readonly formulario = inject(NonNullableFormBuilder).group({
     nome: ['', [Validators.required, Validators.maxLength(MAXIMO_DO_NOME)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(MAXIMO_DO_EMAIL)]],
-    senha: ['', [Validators.required, Validators.minLength(MINIMO_DA_SENHA), senhaDentroDoLimite]],
+    senha: ['', [Validators.required, ...validadoresDaSenhaNova]],
     confirmacao: ['', [Validators.required, igualAoCampo('senha')]],
   });
 
