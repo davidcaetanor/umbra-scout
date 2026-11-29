@@ -36,6 +36,7 @@ describe('CadastroPage', () => {
     preencher(tela, 'cadastro-nome', 'Ana');
     preencher(tela, 'cadastro-email', 'ana@exemplo.com');
     preencher(tela, 'cadastro-senha', 'segredo123');
+    preencher(tela, 'cadastro-confirmacao', 'segredo123');
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
   }
@@ -81,6 +82,32 @@ describe('CadastroPage', () => {
 
     expect(auth.cadastrar).not.toHaveBeenCalled();
     expect(document.activeElement?.id).toBe('cadastro-nome');
+  });
+
+  it('recusa a senha repetida diferente sem chamar a API', async () => {
+    const tela = await abrir();
+
+    preencher(tela, 'cadastro-nome', 'Ana');
+    preencher(tela, 'cadastro-email', 'ana@exemplo.com');
+    preencher(tela, 'cadastro-senha', 'segredo123');
+    preencher(tela, 'cadastro-confirmacao', 'segredo124');
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(auth.cadastrar).not.toHaveBeenCalled();
+    expect(erroDe(tela, 'cadastro-confirmacao')).toContain('As senhas não são iguais.');
+    expect(document.activeElement?.id).toBe('cadastro-confirmacao');
+  });
+
+  it('confere de novo a senha repetida quando a senha muda depois', async () => {
+    const tela = await abrir();
+    preencher(tela, 'cadastro-senha', 'segredo123');
+    preencher(tela, 'cadastro-confirmacao', 'segredo123');
+
+    preencher(tela, 'cadastro-senha', 'segredo999');
+    await fixture.whenStable();
+
+    expect(erroDe(tela, 'cadastro-confirmacao')).toContain('As senhas não são iguais.');
   });
 
   it('cria a conta e segue para o destino ja logado', async () => {
@@ -142,6 +169,7 @@ describe('CadastroPage', () => {
     preencher(tela, 'cadastro-nome', 'Ana');
     preencher(tela, 'cadastro-email', 'ana@exemplo.com');
     preencher(tela, 'cadastro-senha', 'segredo123');
+    preencher(tela, 'cadastro-confirmacao', 'segredo123');
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
 

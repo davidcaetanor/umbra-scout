@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ROTA_DE_ENTRADA, destinoInterno } from '../../../../core/navegacao/destino-interno';
@@ -16,6 +17,7 @@ import {
   MAXIMO_DO_NOME,
   MINIMO_DA_SENHA,
   focarPrimeiroInvalido,
+  igualAoCampo,
   mensagemDoCampo,
   senhaDentroDoLimite,
 } from '../formulario';
@@ -45,6 +47,7 @@ export class CadastroPage {
     nome: ['', [Validators.required, Validators.maxLength(MAXIMO_DO_NOME)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(MAXIMO_DO_EMAIL)]],
     senha: ['', [Validators.required, Validators.minLength(MINIMO_DA_SENHA), senhaDentroDoLimite]],
+    confirmacao: ['', [Validators.required, igualAoCampo('senha')]],
   });
 
   protected readonly provedores = this.auth.provedores;
@@ -54,6 +57,9 @@ export class CadastroPage {
 
   constructor() {
     destravarAoVoltar(this.saindoPara);
+    this.formulario.controls.senha.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.formulario.controls.confirmacao.updateValueAndValidity({ emitEvent: false }));
   }
   protected readonly falhou = signal(false);
   protected readonly destino = computed(() => destinoInterno(this.returnUrl()));
@@ -69,7 +75,8 @@ export class CadastroPage {
     }
     this.enviando.set(true);
     this.falhou.set(false);
-    const dados = this.formulario.getRawValue();
+    const { nome, email, senha } = this.formulario.getRawValue();
+    const dados = { nome, email, senha };
     const resultado = await this.auth.cadastrar(dados);
     await this.tratar(resultado, dados.email);
   }

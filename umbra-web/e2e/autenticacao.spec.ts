@@ -108,6 +108,7 @@ test.describe('T4.2, autenticação no frontend', () => {
     await page.getByLabel('Nome').fill('Ana');
     await page.getByLabel('Email').fill('ana@exemplo.com');
     await page.getByLabel('Senha', { exact: true }).fill('segredo123');
+    await page.getByLabel('Repita a senha').fill('segredo123');
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Meus monitoramentos' })).toBeVisible();
