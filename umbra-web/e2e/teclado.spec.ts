@@ -1,9 +1,10 @@
 import { Page, expect, test } from '@playwright/test';
-import { comSessao } from './apoio/sessao';
+import { comSessao, esperarOAngularAssumir } from './apoio/sessao';
 
 async function abrir(page: Page, caminho: string): Promise<void> {
   await page.goto(caminho);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await esperarOAngularAssumir(page);
 }
 
 test.describe('RNF-06, roteiro de teclado', () => {
