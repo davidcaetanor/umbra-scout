@@ -8,6 +8,7 @@ public record UsuarioResponse(
         Long id,
         String email,
         String nomeExibicao,
+        boolean emailConfirmado,
         @Nullable String cep,
         @Nullable String cidade,
         @Nullable String uf,

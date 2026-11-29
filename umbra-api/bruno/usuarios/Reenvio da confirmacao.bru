@@ -1,0 +1,26 @@
+meta {
+  name: Reenvio da confirmacao
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/usuarios/eu/confirmacao-de-email
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 429
+  res.headers["retry-after"]: isDefined
+  res.body.type: eq https://umbra.dev/erros/muitas-tentativas
+}
+
+docs {
+  Logo depois do Cadastro, o link do cadastro ainda está dentro do intervalo de um minuto, então o reenvio responde
+  429 com Retry-After. Passado o minuto, responde 202; com o email já confirmado, 409.
+}

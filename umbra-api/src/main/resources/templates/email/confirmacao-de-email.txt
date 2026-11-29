@@ -1,0 +1,5 @@
+Confirme seu email para receber neste endereço os avisos de preço do Umbra:
+[(${link})]
+
+O link vale por [(${validade})] e funciona uma vez.
+Se você não criou conta no Umbra, ignore este email.

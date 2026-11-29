@@ -9,6 +9,8 @@ import dev.davidcaetano.umbra_api.usuario.dto.response.TokenResponse;
 import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
 import dev.davidcaetano.umbra_api.usuario.entity.UsuarioEntity;
 import dev.davidcaetano.umbra_api.usuario.mapper.UsuarioMapperImpl;
+import dev.davidcaetano.umbra_api.usuario.properties.ContaProperties;
+import dev.davidcaetano.umbra_api.usuario.repository.TokenDeContaRepository;
 import dev.davidcaetano.umbra_api.usuario.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +31,8 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -75,6 +79,14 @@ class AuthServiceTest extends IntegrationTestBase {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private TokenDeContaRepository tokenDeContaRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    private final List<Object> eventos = new ArrayList<>();
+
     private final List<String> cepsConsultados = new ArrayList<>();
 
     private AuthService authService;
@@ -114,7 +126,8 @@ class AuthServiceTest extends IntegrationTestBase {
                 OffsetDateTime.ofInstant(AGORA, ZoneOffset.UTC)));
         AuthService servicoQueNaoViuOOutroCadastro =
                 new AuthService(repositorioQueNaoEncontraEmail(), new UsuarioMapperImpl(), passwordEncoder,
-                        cep -> Optional.empty(), jwtService, clock);
+                        cep -> Optional.empty(), jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager),
+                        clock);
 
         assertThatThrownBy(() -> servicoQueNaoViuOOutroCadastro.cadastrar(cadastro(EMAIL, "Xanisvaldo")))
                 .isInstanceOf(EmailJaCadastradoException.class);
@@ -246,7 +259,15 @@ class AuthServiceTest extends IntegrationTestBase {
             return consultaDeCep.consultar(cep);
         };
         return new AuthService(usuarioRepository, new UsuarioMapperImpl(), passwordEncoder, registrandoConsultas,
-                jwtService, clock);
+                jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager), clock);
+    }
+
+    private ConfirmacaoDeEmailService confirmacaoDeEmail() {
+        ContaProperties propriedades = new ContaProperties(
+                new ContaProperties.ConfirmacaoDeEmail(Duration.ofHours(24), Duration.ofSeconds(60), 5),
+                new ContaProperties.LimitePorIp(Duration.ofHours(1), 10, 20, 10));
+        return new ConfirmacaoDeEmailService(usuarioRepository, new TokensDeConta(tokenDeContaRepository),
+                eventos::add, propriedades, clock);
     }
 
     private static CadastroRequest cadastro(String email, String nomeExibicao) {

@@ -59,7 +59,8 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
             "GET /monitoramentos", "listar_naoDeveMostrarMonitoramentoDoOutroUsuario",
             "PATCH /monitoramentos/{id}", "alterar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito",
             "DELETE /monitoramentos/{id}", "apagar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito",
-            "GET /usuarios/eu", "eu_deveDevolverSomenteAContaDoToken");
+            "GET /usuarios/eu", "eu_deveDevolverSomenteAContaDoToken",
+            "POST /usuarios/eu/confirmacao-de-email", "reenvio_deveEmitirOLinkSomenteParaAContaDoToken");
 
     @Autowired
     private WebApplicationContext contexto;
@@ -199,6 +200,16 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
         como(intruso, get("/usuarios/eu"))
                 .andExpect(jsonPath("$.id").value(intruso))
                 .andExpect(jsonPath("$.email").value("intruso@umbra.dev"));
+    }
+
+    @Test
+    void reenvio_deveEmitirOLinkSomenteParaAContaDoToken() throws Exception {
+        como(intruso, post("/usuarios/eu/confirmacao-de-email")).andExpect(status().isAccepted());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT email FROM token_de_conta WHERE usuario_id = ?", String.class,
+                intruso)).isEqualTo("intruso@umbra.dev");
     }
 
     private Set<String> rotasMapeadas() {

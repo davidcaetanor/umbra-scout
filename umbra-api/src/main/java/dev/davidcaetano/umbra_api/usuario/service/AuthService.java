@@ -14,6 +14,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -31,17 +32,21 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final ConsultaDeCep consultaDeCep;
     private final JwtService jwtService;
+    private final ConfirmacaoDeEmailService confirmacaoDeEmail;
+    private final TransactionTemplate transacao;
     private final Clock clock;
     private final String hashParaEmailDesconhecido;
 
     public AuthService(UsuarioRepository usuarioRepository, UsuarioMapper usuarioMapper,
                        PasswordEncoder passwordEncoder, ConsultaDeCep consultaDeCep, JwtService jwtService,
-                       Clock clock) {
+                       ConfirmacaoDeEmailService confirmacaoDeEmail, TransactionTemplate transacao, Clock clock) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioMapper = usuarioMapper;
         this.passwordEncoder = passwordEncoder;
         this.consultaDeCep = consultaDeCep;
         this.jwtService = jwtService;
+        this.confirmacaoDeEmail = confirmacaoDeEmail;
+        this.transacao = transacao;
         this.clock = clock;
         this.hashParaEmailDesconhecido = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -58,7 +63,11 @@ public class AuthService {
         informarCep(usuario, cadastro.cep());
 
         try {
-            return usuarioMapper.paraResponse(usuarioRepository.saveAndFlush(usuario));
+            return transacao.execute(status -> {
+                UsuarioEntity salvo = usuarioRepository.saveAndFlush(usuario);
+                confirmacaoDeEmail.solicitarNoCadastro(salvo);
+                return usuarioMapper.paraResponse(salvo);
+            });
         } catch (DataIntegrityViolationException ex) {
             if (violouEmailUnico(ex)) {
                 throw new EmailJaCadastradoException();

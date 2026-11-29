@@ -30,6 +30,10 @@ export class SessaoService {
     this.tokenDaSessao.limpar();
   }
 
+  marcarEmailConfirmado(): void {
+    this.atual.update((usuario) => (usuario === null ? null : { ...usuario, emailConfirmado: true }));
+  }
+
   private async carregarUsuario(token: string): Promise<void> {
     try {
       const resposta = await this.api.invoke(buscarUsuarioAtual);
@@ -38,6 +42,7 @@ export class SessaoService {
           nome: nomeCurto(resposta.nomeExibicao) || resposta.email,
           nomeCompleto: resposta.nomeExibicao,
           email: resposta.email,
+          emailConfirmado: resposta.emailConfirmado,
         });
       }
     } catch (erro) {

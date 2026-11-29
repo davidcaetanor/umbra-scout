@@ -34,8 +34,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {
         "umbra.notificacao.envio-habilitado=true",
         "umbra.notificacao.envio.agenda=-",
-        "umbra.notificacao.envio.remetente=avisos@umbra.test",
-        "umbra.notificacao.envio.url-do-front=https://umbra.test",
+        "umbra.email.habilitado=true",
+        "umbra.email.remetente=avisos@umbra.test",
+        "umbra.email.url-do-front=https://umbra.test",
         "spring.mail.host=localhost",
         "spring.mail.port=3025",
         "spring.mail.properties.mail.smtp.auth=false",
@@ -105,6 +106,17 @@ class DespachoDeAvisosTest extends IntegrationTestBase {
 
         assertThat(emailsPara(usuario)).isEmpty();
         assertThat(situacao(aviso)).isEqualTo("DESCARTADO");
+    }
+
+    @Test
+    void deveEnviarParaContaPorSenhaDepoisDeConfirmarOEmail() throws Exception {
+        long usuario = usuarioPorSenhaComEmailConfirmado();
+        long aviso = aviso(monitoramento(usuario, produtoComPreco("Celeste", "STEAM", 1000), 2000), "ENTRADA", agora());
+
+        despacho.despachar();
+
+        assertThat(unicoEmailPara(usuario).getSubject()).isEqualTo("1 alvo atingido");
+        assertThat(situacao(aviso)).isEqualTo("ENVIADO");
     }
 
     @Test
@@ -274,8 +286,16 @@ class DespachoDeAvisosTest extends IntegrationTestBase {
 
     private long usuarioGoogle() {
         return registrarUsuario(jdbc.queryForObject("""
-                INSERT INTO usuario (email, google_id, nome_exibicao) VALUES (?, ?, 'Pessoa') RETURNING id
+                INSERT INTO usuario (email, google_id, nome_exibicao, email_confirmado_em)
+                VALUES (?, ?, 'Pessoa', now()) RETURNING id
                 """, Long.class, UUID.randomUUID() + "@umbra.dev", UUID.randomUUID().toString()));
+    }
+
+    private long usuarioPorSenhaComEmailConfirmado() {
+        return registrarUsuario(jdbc.queryForObject("""
+                INSERT INTO usuario (email, senha_hash, nome_exibicao, email_confirmado_em)
+                VALUES (?, 'hash', 'Pessoa', now()) RETURNING id
+                """, Long.class, UUID.randomUUID() + "@umbra.dev"));
     }
 
     private long usuarioPorSenha() {

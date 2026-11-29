@@ -8,12 +8,20 @@ export const MAXIMO_DO_NOME = 60;
 export const senhaDentroDoLimite: ValidatorFn = (controle: AbstractControl<string>): ValidationErrors | null =>
   new TextEncoder().encode(controle.value ?? '').length > LIMITE_DA_SENHA_EM_BYTES ? { senhaLonga: true } : null;
 
+export function igualAoCampo(campo: string): ValidatorFn {
+  return (controle: AbstractControl<string>): ValidationErrors | null => {
+    const outro = controle.parent?.get(campo);
+    return outro && controle.value !== outro.value ? { diferente: true } : null;
+  };
+}
+
 const MENSAGENS: Readonly<Record<string, (detalhe: unknown) => string>> = {
   required: () => 'Preencha este campo.',
   email: () => 'Informe um email válido, como voce@exemplo.com.',
   minlength: (detalhe) => `Use pelo menos ${(detalhe as { requiredLength: number }).requiredLength} caracteres.`,
   maxlength: (detalhe) => `Use no máximo ${(detalhe as { requiredLength: number }).requiredLength} caracteres.`,
   senhaLonga: () => 'Senha longa demais. Use uma mais curta.',
+  diferente: () => 'As senhas não são iguais.',
   emUso: () => 'Este email já tem conta. Entre com ele ou use outro.',
   servidor: (detalhe) => `Este campo ${String(detalhe)}.`,
 };

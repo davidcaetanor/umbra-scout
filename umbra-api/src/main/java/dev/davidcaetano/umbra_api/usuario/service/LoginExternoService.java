@@ -22,13 +22,15 @@ public class LoginExternoService {
     private final UsuarioRepository usuarioRepository;
     private final CodigosDeTroca codigosDeTroca;
     private final JwtService jwtService;
+    private final RevogacaoDeSessao revogacaoDeSessao;
     private final Clock clock;
 
     public LoginExternoService(UsuarioRepository usuarioRepository, CodigosDeTroca codigosDeTroca,
-                               JwtService jwtService, Clock clock) {
+                               JwtService jwtService, RevogacaoDeSessao revogacaoDeSessao, Clock clock) {
         this.usuarioRepository = usuarioRepository;
         this.codigosDeTroca = codigosDeTroca;
         this.jwtService = jwtService;
+        this.revogacaoDeSessao = revogacaoDeSessao;
         this.clock = clock;
     }
 
@@ -79,8 +81,14 @@ public class LoginExternoService {
         if (provedor.jaVinculado(usuario)) {
             throw new LoginExternoRecusadoException(MotivoDeRecusa.CONTA_VINCULADA_A_OUTRA_IDENTIDADE);
         }
+        boolean tinhaSenhaSemEmailConfirmado = usuario.getSenhaHash() != null && !usuario.isEmailConfirmado();
         provedor.vincular(usuario, identidade.idExterno(), agora);
         Long id = usuarioRepository.saveAndFlush(usuario).getId();
+        if (tinhaSenhaSemEmailConfirmado) {
+            revogacaoDeSessao.esquecer(id);
+            log.info("Senha de conta sem email confirmado removida no vinculo externo: provedor={}, usuarioId={}",
+                    provedor, id);
+        }
         log.info("Login externo vinculado a conta existente: provedor={}, usuarioId={}", provedor, id);
         return id;
     }

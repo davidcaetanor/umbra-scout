@@ -17,6 +17,7 @@ const USUARIO = {
   cidade: null,
   uf: null,
   criadoEm: '2026-11-01T00:00:00Z',
+  emailConfirmado: false,
 };
 
 describe('SessaoService', () => {
@@ -59,7 +60,12 @@ describe('SessaoService', () => {
     sessao.entrar(tokenQueExpiraEm(3_600_000));
     await responderUsuario(200);
 
-    expect(sessao.usuario()).toEqual({ nome: 'Ana Maria', nomeCompleto: 'ana maria da silva', email: 'ana@exemplo.com' });
+    expect(sessao.usuario()).toEqual({
+      nome: 'Ana Maria',
+      nomeCompleto: 'ana maria da silva',
+      email: 'ana@exemplo.com',
+      emailConfirmado: false,
+    });
     expect(sessao.autenticado()).toBe(true);
 
     sessao.sair();
@@ -93,6 +99,21 @@ describe('SessaoService', () => {
     TestBed.tick();
     primeira.flush(USUARIO);
     await esperarPromessas();
+
+    expect(sessao.usuario()).toBeNull();
+  });
+
+  it('marca o email confirmado sem buscar o usuario de novo', async () => {
+    sessao.entrar(tokenQueExpiraEm(3_600_000));
+    await responderUsuario(200);
+
+    sessao.marcarEmailConfirmado();
+
+    expect(sessao.usuario()?.emailConfirmado).toBe(true);
+  });
+
+  it('marcar o email confirmado sem usuario carregado nao cria usuario', () => {
+    sessao.marcarEmailConfirmado();
 
     expect(sessao.usuario()).toBeNull();
   });

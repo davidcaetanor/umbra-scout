@@ -108,4 +108,44 @@ class UsuarioEntityTest {
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("cep");
     }
+
+    @Test
+    void contaPorSenhaDeveNascerSemEmailConfirmadoEAsExternasJaConfirmadas() {
+        assertThat(UsuarioEntity.comSenha(EMAIL, "hash", "Xanisvaldo", AGORA).isEmailConfirmado()).isFalse();
+        assertThat(UsuarioEntity.comGoogle(EMAIL, "1", "Xanisvaldo", AGORA).getEmailConfirmadoEm()).isEqualTo(AGORA);
+        assertThat(UsuarioEntity.comDiscord(EMAIL, "1", "Xanisvaldo", AGORA).getEmailConfirmadoEm()).isEqualTo(AGORA);
+    }
+
+    @Test
+    void confirmarEmailDeveManterAPrimeiraConfirmacao() {
+        UsuarioEntity usuario = UsuarioEntity.comSenha(EMAIL, "hash", "Xanisvaldo", AGORA);
+
+        usuario.confirmarEmail(AGORA.plusHours(1));
+        usuario.confirmarEmail(AGORA.plusHours(2));
+
+        assertThat(usuario.getEmailConfirmadoEm()).isEqualTo(AGORA.plusHours(1));
+    }
+
+    @Test
+    void vincularContaNaoConfirmadaDeveTirarASenhaEMarcarATrocaNoSegundo() {
+        UsuarioEntity usuario = UsuarioEntity.comSenha(EMAIL, "hash", "Xanisvaldo", AGORA);
+        OffsetDateTime vinculoEm = AGORA.plusNanos(750_000_000);
+
+        usuario.vincularGoogle("108234567890", vinculoEm);
+
+        assertThat(usuario.getSenhaHash()).isNull();
+        assertThat(usuario.getCredenciaisAlteradasEm()).isEqualTo(AGORA);
+        assertThat(usuario.getEmailConfirmadoEm()).isEqualTo(vinculoEm);
+    }
+
+    @Test
+    void vincularContaConfirmadaDeveManterASenhaEAsSessoes() {
+        UsuarioEntity usuario = UsuarioEntity.comSenha(EMAIL, "hash", "Xanisvaldo", AGORA);
+        usuario.confirmarEmail(AGORA);
+
+        usuario.vincularDiscord("123456789", AGORA.plusDays(1));
+
+        assertThat(usuario.getSenhaHash()).isEqualTo("hash");
+        assertThat(usuario.getCredenciaisAlteradasEm()).isNull();
+    }
 }

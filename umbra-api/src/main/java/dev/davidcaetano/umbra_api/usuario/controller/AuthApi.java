@@ -1,5 +1,8 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
+import dev.davidcaetano.umbra_api.usuario.dto.request.ConfirmacaoDeEmailRequest;
+import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.comum.openapi.RespostaDeErro;
 import dev.davidcaetano.umbra_api.usuario.dto.request.CadastroRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.LoginRequest;
@@ -20,7 +23,8 @@ public interface AuthApi {
     @ApiResponse(responseCode = "201", description = "Conta criada.")
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
-    UsuarioResponse cadastrar(CadastroRequest cadastro);
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    UsuarioResponse cadastrar(CadastroRequest cadastro, @Parameter(hidden = true) HttpServletRequest requisicao);
 
     @Operation(operationId = "entrar", summary = "Login por email e senha")
     @ApiResponse(responseCode = "200", description = "Token de acesso.")
@@ -35,4 +39,12 @@ public interface AuthApi {
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "401", ref = RespostaDeErro.REF_NAO_AUTENTICADO)
     TokenResponse trocarCodigo(TrocaDeCodigoRequest troca);
+
+    @Operation(operationId = "confirmarEmail", summary = "Confirma o email da conta pelo token do link",
+            description = "O token chega no fragmento do link enviado por email, vale uma vez e vence no prazo. "
+                    + "Token vencido, já usado, adulterado ou de email que a conta já não tem respondem o mesmo 400.")
+    @ApiResponse(responseCode = "204", description = "Email confirmado.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void confirmarEmail(ConfirmacaoDeEmailRequest confirmacao, @Parameter(hidden = true) HttpServletRequest requisicao);
 }

@@ -1,0 +1,26 @@
+meta {
+  name: Confirmacao de email
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/auth/email/confirmar
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "{{tokenDeConfirmacao}}"
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Precisa do envio de email ligado. O token é o que vem depois de `#token=` no link do email de confirmação;
+  copie para a variável `tokenDeConfirmacao` antes de rodar. Rodar de novo com o mesmo token responde 400.
+}

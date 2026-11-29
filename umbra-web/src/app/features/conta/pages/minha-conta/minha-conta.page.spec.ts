@@ -3,11 +3,18 @@ import { ErroDaApi } from '../../../../core/erro';
 import { ContaService } from '../../data/conta.service';
 import { MinhaContaPage } from './minha-conta.page';
 
-const DADOS = { nome: 'Ana Maria da Silva', email: 'ana@exemplo.com', regiao: null, membroDesde: '19 de novembro de 2026' };
+const DADOS = {
+  nome: 'Ana Maria da Silva',
+  email: 'ana@exemplo.com',
+  emailConfirmado: true,
+  regiao: null,
+  membroDesde: '19 de novembro de 2026',
+};
 
 describe('MinhaContaPage', () => {
   let fixture: ComponentFixture<MinhaContaPage>;
   let carregar: ReturnType<typeof vi.fn>;
+  let reenviarConfirmacao: ReturnType<typeof vi.fn>;
 
   async function estabilizar(): Promise<void> {
     await new Promise((pronto) => setTimeout(pronto));
@@ -17,7 +24,7 @@ describe('MinhaContaPage', () => {
   async function abrir(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [MinhaContaPage],
-      providers: [{ provide: ContaService, useValue: { carregar } }],
+      providers: [{ provide: ContaService, useValue: { carregar, reenviarConfirmacao } }],
     });
     fixture = TestBed.createComponent(MinhaContaPage);
     await estabilizar();
@@ -76,5 +83,66 @@ describe('MinhaContaPage', () => {
 
     expect(tela.querySelector('[role="alert"]')).toBeNull();
     expect(tela.querySelector('[role="status"]')?.textContent).toContain('Carregando seus dados');
+  });
+
+  describe('email nao confirmado', () => {
+    const botaoDeReenvio = (tela: HTMLElement): HTMLButtonElement | null =>
+      [...tela.querySelectorAll<HTMLButtonElement>('dd button')].find((botao) => botao.textContent?.includes('link')) ??
+      null;
+
+    beforeEach(() => {
+      carregar = vi.fn().mockResolvedValue({ ...DADOS, emailConfirmado: false });
+      reenviarConfirmacao = vi.fn();
+    });
+
+    it('marca o email e oferece reenviar o link', async () => {
+      const tela = await abrir();
+
+      expect(termos(tela)['Email']).toContain('não confirmado');
+      expect(botaoDeReenvio(tela)).not.toBeNull();
+    });
+
+    it('avisa que o link foi enviado', async () => {
+      reenviarConfirmacao.mockResolvedValue('enviado');
+      const tela = await abrir();
+
+      botaoDeReenvio(tela)!.click();
+      await estabilizar();
+
+      expect(reenviarConfirmacao).toHaveBeenCalledTimes(1);
+      expect(tela.querySelector('dd [role="status"]')?.textContent).toBe('Link enviado.\nConfira também a caixa de spam.');
+    });
+
+    it('pede para aguardar acima do limite', async () => {
+      reenviarConfirmacao.mockResolvedValue('aguarde');
+      const tela = await abrir();
+
+      botaoDeReenvio(tela)!.click();
+      await estabilizar();
+
+      expect(tela.querySelector('dd [role="status"]')?.textContent).toContain('Aguarde alguns minutos');
+    });
+
+    it('ignora o segundo clique enquanto envia', async () => {
+      reenviarConfirmacao.mockReturnValue(new Promise(() => undefined));
+      const tela = await abrir();
+
+      botaoDeReenvio(tela)!.click();
+      botaoDeReenvio(tela)!.click();
+      await estabilizar();
+
+      expect(reenviarConfirmacao).toHaveBeenCalledTimes(1);
+    });
+
+    it('esconde o reenvio quando a API diz que ja confirmou', async () => {
+      reenviarConfirmacao.mockResolvedValue('ja-confirmado');
+      const tela = await abrir();
+
+      botaoDeReenvio(tela)!.click();
+      await estabilizar();
+
+      expect(termos(tela)['Email']).toBe('ana@exemplo.com');
+      expect(botaoDeReenvio(tela)).toBeNull();
+    });
   });
 });

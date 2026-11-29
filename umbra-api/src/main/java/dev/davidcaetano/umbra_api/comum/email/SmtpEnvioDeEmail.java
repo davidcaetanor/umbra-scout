@@ -1,31 +1,31 @@
-package dev.davidcaetano.umbra_api.notificacao.email;
+package dev.davidcaetano.umbra_api.comum.email;
 
-import dev.davidcaetano.umbra_api.notificacao.properties.EnvioDeAvisosProperties;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.mail.MailPreparationException;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 
-@Service
-@ConditionalOnProperty(prefix = "umbra.notificacao", name = "envio-habilitado", havingValue = "true")
-public class EmailService {
+@Component
+@ConditionalOnProperty(prefix = "umbra.email", name = "habilitado", havingValue = "true")
+public class SmtpEnvioDeEmail implements EnvioDeEmail {
 
     private static final String NOME_DO_REMETENTE = "Umbra";
 
     private final JavaMailSender mailSender;
     private final String remetente;
 
-    public EmailService(JavaMailSender mailSender, EnvioDeAvisosProperties propriedades) {
+    public SmtpEnvioDeEmail(JavaMailSender mailSender, EmailProperties propriedades) {
         this.mailSender = mailSender;
         this.remetente = propriedades.remetente();
     }
 
+    @Override
     public void enviar(String destinatario, MensagemDeEmail mensagem) {
         MimeMessage email = mailSender.createMimeMessage();
         try {
@@ -38,8 +38,12 @@ public class EmailService {
                 montagem.addInline(imagem.identificador(), imagem.arquivo(), imagem.tipo());
             }
         } catch (MessagingException | UnsupportedEncodingException e) {
-            throw new MailPreparationException("Email de aviso não pôde ser montado", e);
+            throw new FalhaNoEnvioDeEmailException("Email não pôde ser montado", e);
         }
-        mailSender.send(email);
+        try {
+            mailSender.send(email);
+        } catch (MailException e) {
+            throw new FalhaNoEnvioDeEmailException("Servidor de email recusou ou não respondeu", e);
+        }
     }
 }

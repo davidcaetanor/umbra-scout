@@ -1,5 +1,9 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
+import dev.davidcaetano.umbra_api.usuario.dto.request.ConfirmacaoDeEmailRequest;
+import dev.davidcaetano.umbra_api.usuario.service.ConfirmacaoDeEmailService;
+import dev.davidcaetano.umbra_api.usuario.service.LimitesDaConta;
+import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.CadastroRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.LoginRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeCodigoRequest;
@@ -23,11 +27,14 @@ public class AuthController implements AuthApi {
 
     private final AuthService authService;
     private final LoginExternoService loginExternoService;
+    private final ConfirmacaoDeEmailService confirmacaoDeEmail;
+    private final LimitesDaConta limites;
 
     @Override
     @PostMapping("/cadastro")
     @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioResponse cadastrar(@Valid @RequestBody CadastroRequest cadastro) {
+    public UsuarioResponse cadastrar(@Valid @RequestBody CadastroRequest cadastro, HttpServletRequest requisicao) {
+        limites.exigirCadastro(requisicao.getRemoteAddr());
         return authService.cadastrar(cadastro);
     }
 
@@ -41,5 +48,14 @@ public class AuthController implements AuthApi {
     @PostMapping("/oauth2/token")
     public TokenResponse trocarCodigo(@Valid @RequestBody TrocaDeCodigoRequest troca) {
         return loginExternoService.trocar(troca.codigo());
+    }
+
+    @Override
+    @PostMapping("/email/confirmar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmarEmail(@Valid @RequestBody ConfirmacaoDeEmailRequest confirmacao,
+                               HttpServletRequest requisicao) {
+        limites.exigirConfirmacao(requisicao.getRemoteAddr());
+        confirmacaoDeEmail.confirmar(confirmacao.token());
     }
 }

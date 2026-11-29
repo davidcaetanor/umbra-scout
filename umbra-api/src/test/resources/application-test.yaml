@@ -18,6 +18,11 @@ spring:
     hibernate:
       ddl-auto: validate
 umbra:
+  conta:
+    limite-por-ip:
+      cadastro: 100000
+      confirmacao: 100000
+      reenvio: 100000
   ofertas:
     validade-dos-destaques: 0s
   cors:

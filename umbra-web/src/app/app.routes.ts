@@ -24,6 +24,11 @@ export const routes: Routes = [
   },
   { path: 'entrar', data: SEM_INDEXACAO, loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) },
   { path: 'cadastro', data: SEM_INDEXACAO, loadChildren: () => import('./features/auth/auth.routes').then((m) => m.CADASTRO_ROUTES) },
+  {
+    path: 'confirmar-email',
+    data: SEM_INDEXACAO,
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.CONFIRMACAO_ROUTES),
+  },
   { path: 'login/callback', data: SEM_INDEXACAO, loadChildren: () => import('./features/auth/auth.routes').then((m) => m.RETORNO_ROUTES) },
   { path: '**', component: PaginaNaoEncontradaPage, title: 'Página não encontrada' },
 ];

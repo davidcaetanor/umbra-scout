@@ -6,6 +6,7 @@ import dev.davidcaetano.umbra_api.usuario.oauth2.ClienteAutorizadoDescartado;
 import dev.davidcaetano.umbra_api.usuario.oauth2.LoginExternoFalhaHandler;
 import dev.davidcaetano.umbra_api.usuario.oauth2.LoginExternoSucessoHandler;
 import dev.davidcaetano.umbra_api.usuario.service.JwtService;
+import dev.davidcaetano.umbra_api.usuario.service.RevogacaoDeSessao;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -58,6 +60,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtService jwtService,
+            JwtDecoder jwtDecoder,
             LoginExternoSucessoHandler loginExternoSucessoHandler,
             LoginExternoFalhaHandler loginExternoFalhaHandler,
             ClienteAutorizadoDescartado clienteAutorizadoDescartado,
@@ -73,7 +76,8 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rotas -> rotas
-                        .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/oauth2/token")
+                        .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/oauth2/token",
+                                "/auth/email/confirmar")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/oauth2/authorization/*", "/login/oauth2/code/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/produtos/**").permitAll()
@@ -88,7 +92,7 @@ public class SecurityConfig {
                         .successHandler(loginExternoSucessoHandler)
                         .failureHandler(loginExternoFalhaHandler))
                 .oauth2ResourceServer(recurso -> recurso
-                        .jwt(jwt -> jwt.decoder(jwtDecoder()).jwtAuthenticationConverter(jwtService::autenticar))
+                        .jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(jwtService::autenticar))
                         .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .exceptionHandling(excecao -> excecao
@@ -119,11 +123,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder() {
+    public JwtDecoder jwtDecoder(RevogacaoDeSessao revogacaoDeSessao) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(chaveDoToken)
                 .macAlgorithm(ALGORITMO_DO_TOKEN)
                 .build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(EMISSOR_DO_TOKEN));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(EMISSOR_DO_TOKEN), revogacaoDeSessao));
         return decoder;
     }
 

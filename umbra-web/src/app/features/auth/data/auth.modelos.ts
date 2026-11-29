@@ -24,3 +24,5 @@ export type ResultadoCadastro =
   | { readonly tipo: 'falha' };
 
 export type ResultadoTroca = 'ok' | 'codigo-invalido' | 'falha';
+
+export type ResultadoConfirmacao = 'confirmado' | 'recusado' | 'aguarde' | 'falha';

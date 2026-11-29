@@ -1,4 +1,4 @@
-package dev.davidcaetano.umbra_api.notificacao.email;
+package dev.davidcaetano.umbra_api.comum.email;
 
 import org.springframework.core.io.Resource;
 

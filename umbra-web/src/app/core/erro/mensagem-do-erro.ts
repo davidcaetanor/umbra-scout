@@ -22,6 +22,8 @@ export function mensagemDoCaso(caso: CasoDeErro): string | null {
     case 'conflito':
     case 'regra':
       return caso.detalhe ?? 'Não foi possível concluir esta ação.';
+    case 'muitas-tentativas':
+      return 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.';
     case 'indisponivel':
       return `O serviço está ocupado agora. ${tentarDeNovoEm(caso.tentarDeNovoEmSegundos)}`;
     case 'inesperado':

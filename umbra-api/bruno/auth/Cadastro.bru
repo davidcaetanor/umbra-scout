@@ -30,4 +30,5 @@ assert {
   res.body.email: eq {{emailDoTeste}}
   res.body.senha: isUndefined
   res.body.senhaHash: isUndefined
+  res.body.emailConfirmado: eq false
 }

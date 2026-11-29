@@ -27,6 +27,12 @@ describe('mensagemDoCaso', () => {
     expect(mensagemDoCaso({ tipo: 'conflito', detalhe: null })).toBe('Não foi possível concluir esta ação.');
   });
 
+  it('muitas-tentativas pede para aguardar', () => {
+    expect(mensagemDoCaso({ tipo: 'muitas-tentativas', tentarDeNovoEmSegundos: 60 })).toBe(
+      'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.',
+    );
+  });
+
   it('indisponivel usa o prazo quando a API informa', () => {
     expect(mensagemDoCaso({ tipo: 'indisponivel', tentarDeNovoEmSegundos: 30 })).toContain('Tente de novo em 30 segundos.');
     expect(mensagemDoCaso({ tipo: 'indisponivel', tentarDeNovoEmSegundos: 1 })).toContain('em 1 segundo.');

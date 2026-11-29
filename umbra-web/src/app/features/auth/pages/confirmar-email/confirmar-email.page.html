@@ -1,0 +1,63 @@
+<section class="flex flex-col items-center gap-4 py-8 text-center tablet:flex-row tablet:justify-center tablet:gap-10 tablet:py-16 tablet:text-start">
+  @switch (true) {
+    @case (estado() === 'confirmado') {
+      <ng-container *ngTemplateOutlet="mascote; context: { estado: 'comemorando' }" />
+      <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
+        <h1 class="font-titulo text-secao">Email confirmado</h1>
+        <ng-container *ngTemplateOutlet="fala; context: { texto: 'Agora eu aviso você por lá.' }" />
+        <a routerLink="/monitoramentos" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Ver meus monitoramentos</a>
+      </div>
+    }
+    @case (recusado()) {
+      <ng-container *ngTemplateOutlet="mascote; context: { estado: 'perdido' }" />
+      <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
+        <h1 class="font-titulo text-secao">Link sem validade</h1>
+        <ng-container
+          *ngTemplateOutlet="fala; context: { texto: autenticado() ? 'Esse link não vale mais. Peça outro em Minha conta.' : 'Esse link não vale mais. Entre e peça outro em Minha conta.' }"
+        />
+        @if (autenticado()) {
+          <a routerLink="/conta" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Ir para Minha conta</a>
+        } @else {
+          <a routerLink="/entrar" [queryParams]="{ returnUrl: '/conta' }" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Entrar</a>
+        }
+      </div>
+    }
+    @default {
+      <ng-container *ngTemplateOutlet="mascote; context: { estado: 'acenando' }" />
+      <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
+        <h1 class="font-titulo text-secao">Confirmar email</h1>
+        @if (estado() === 'aguarde') {
+          <umbra-aviso tipo="erro">{{ 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.' | frasesEmLinhas }}</umbra-aviso>
+        } @else if (estado() === 'falha') {
+          <umbra-aviso tipo="erro">{{ 'Não foi possível confirmar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso>
+        }
+        <button
+          type="button"
+          class="inline-flex min-h-12 items-center justify-center gap-2 botao-principal px-5 text-valor"
+          [disabled]="estado() === 'confirmando'"
+          [attr.aria-busy]="estado() === 'confirmando' ? 'true' : null"
+          (click)="confirmar()"
+        >
+          @if (estado() === 'confirmando') {
+            <svg viewBox="0 0 24 24" class="size-5 motion-safe:animate-spin" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+          }
+          {{ estado() === 'confirmando' ? 'Confirmando…' : 'Confirmar email' }}
+        </button>
+      </div>
+    }
+  }
+</section>
+
+<ng-template #mascote let-estado="estado">
+  <div class="shrink-0 tablet:hidden"><umbra-mascote [estado]="estado" /></div>
+  <div class="hidden shrink-0 tablet:block"><umbra-mascote [estado]="estado" tamanho="grande" /></div>
+</ng-template>
+
+<ng-template #fala let-texto="texto">
+  <div class="tablet:hidden" style="--posicao-da-ponta: calc(50% - 0.5rem)">
+    <umbra-balao-fala ponta="cima" [fechavel]="false"><span class="whitespace-pre-line">{{ texto | frasesEmLinhas }}</span></umbra-balao-fala>
+  </div>
+  <div class="hidden tablet:block">
+    <umbra-balao-fala ponta="esquerda" [fechavel]="false"><span class="whitespace-pre-line">{{ texto | frasesEmLinhas }}</span></umbra-balao-fala>
+  </div>
+</ng-template>

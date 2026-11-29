@@ -1,11 +1,12 @@
 package dev.davidcaetano.umbra_api.notificacao.email;
 
+import dev.davidcaetano.umbra_api.comum.email.EmailProperties;
+import dev.davidcaetano.umbra_api.comum.email.MensagemDeEmail;
+import dev.davidcaetano.umbra_api.comum.email.RetratoDoUmbra;
 import dev.davidcaetano.umbra_api.notificacao.ItemDoEmail;
 import dev.davidcaetano.umbra_api.notificacao.LoteDoEmail;
-import dev.davidcaetano.umbra_api.notificacao.properties.EnvioDeAvisosProperties;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
@@ -26,16 +27,14 @@ public class RedacaoDoEmailDeAviso {
     private static final String MODELO_HTML = "aviso-de-alvo.html";
     private static final String MODELO_TEXTO = "aviso-de-alvo.txt";
     private static final int TETO_DO_NOME = 90;
-    private static final ImagemEmbutida RETRATO = new ImagemEmbutida("retrato",
-            new ClassPathResource("templates/email/umbra-feliz-128.png"), MediaType.IMAGE_PNG_VALUE);
     private static final String RETICENCIAS = "...";
 
     private final ITemplateEngine motor;
     private final String urlDoFront;
 
-    public RedacaoDoEmailDeAviso(ITemplateEngine motorDoEmail, EnvioDeAvisosProperties propriedades) {
+    public RedacaoDoEmailDeAviso(ITemplateEngine motorDoEmail, EmailProperties email) {
         this.motor = motorDoEmail;
-        this.urlDoFront = propriedades.urlDoFront();
+        this.urlDoFront = email.urlDoFront();
     }
 
     public MensagemDeEmail redigir(LoteDoEmail lote, ZonedDateTime conferidoEm) {
@@ -50,7 +49,7 @@ public class RedacaoDoEmailDeAviso {
         contexto.setVariable("urlMonitoramentos", urlDoFront + "/monitoramentos");
 
         return new MensagemDeEmail(titulo, motor.process(MODELO_HTML, contexto), motor.process(MODELO_TEXTO, contexto),
-                List.of(RETRATO));
+                List.of(RetratoDoUmbra.FELIZ));
     }
 
     private LinhaDoEmail paraLinha(ItemDoEmail item) {

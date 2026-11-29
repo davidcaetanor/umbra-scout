@@ -36,6 +36,14 @@
       [controle]="formulario.controls.senha"
       [erro]="mensagem(formulario.controls.senha)"
     />
+    <umbra-campo
+      idCampo="cadastro-confirmacao"
+      rotulo="Repita a senha"
+      tipo="password"
+      autocomplete="new-password"
+      [controle]="formulario.controls.confirmacao"
+      [erro]="mensagem(formulario.controls.confirmacao)"
+    />
     <button
       type="submit"
       class="mt-2 inline-flex min-h-12 items-center justify-center gap-2 botao-principal px-4 text-valor"
