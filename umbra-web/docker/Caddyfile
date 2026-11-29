@@ -9,7 +9,7 @@
 	encode zstd gzip
 
 	header {
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' {$UMBRA_WEB_API_URL}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' {$UMBRA_WEB_CSP_SCRIPTS}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' {$UMBRA_WEB_API_URL}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		X-Content-Type-Options nosniff
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		Cross-Origin-Opener-Policy same-origin
@@ -25,7 +25,7 @@
 	map {http.request.orig_uri.path} {origem_da_imagem} {politica_de_cache} {
 		~^/imagens/(?:[0-9]+/)?itad/ https://assets.isthereanydeal.com "public, max-age=31536000, immutable"
 		~^/imagens/(?:[0-9]+/)?kabum/ https://images.kabum.com.br "public, max-age=2592000"
-		~^/(?:mascote|marca|fontes)/v1/ - "public, max-age=31536000, immutable"
+		~^/(?:mascote|marca)/v1/|^/fontes/v[0-9]+/ - "public, max-age=31536000, immutable"
 		~-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?)$ - "public, max-age=31536000, immutable"
 		default - "no-store"
 	}
@@ -79,10 +79,35 @@
 	}
 
 	handle {
-		route {
-			try_files {path} /index.html
-			@paginaDoApp path / /index.html
-			root @paginaDoApp /run/umbra
+		@paginaPreRenderizada file {
+			root /run/umbra
+			try_files {path}/index.html
+		}
+		handle @paginaPreRenderizada {
+			root * /run/umbra
+			rewrite * {file_match.relative}
+			file_server
+		}
+
+		@arquivoDoApp {
+			not path *.html
+			file {
+				root /srv
+				try_files {path}
+			}
+		}
+		handle @arquivoDoApp {
+			file_server
+		}
+
+		@arquivoAusente path_regexp \.[A-Za-z0-9]+$
+		handle @arquivoAusente {
+			respond 404
+		}
+
+		handle {
+			root * /run/umbra
+			rewrite * /index.csr.html
 			file_server
 		}
 	}

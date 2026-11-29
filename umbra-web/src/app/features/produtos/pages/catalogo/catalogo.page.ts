@@ -1,7 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subject, catchError, concat, debounceTime, distinctUntilChanged, filter, map, of, startWith, switchMap } from 'rxjs';
+import { digitadoAntesDaHidratacao } from '../../../../shared/hidratacao/digitado-antes-da-hidratacao';
 import { estadoDoFluxo, mensagemDoErro } from '../../../../core/erro';
 import { lerReais, reaisParaCampo } from '../../../../shared/formatacao/valor-em-reais';
 import { EstadoMascote } from '../../../../shared/mascote/estado-mascote';
@@ -60,6 +71,7 @@ function campoDoPreco(centavos: number | null): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogoPage {
+  private readonly digitadoAntes = digitadoAntesDaHidratacao('busca');
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly catalogo = inject(CatalogoService);
@@ -98,7 +110,7 @@ export class CatalogoPage {
   protected readonly campoAte = computed(() => campoDoPreco(this.filtro().precoMax));
   protected readonly filtrosVisiveis = signal(false);
 
-  protected readonly textoDigitado = signal(this.filtro().termo ?? '');
+  protected readonly textoDigitado = signal(this.digitadoAntes ?? this.filtro().termo ?? '');
   protected readonly situacaoDoTexto = computed(() => situacaoDoTermo(this.textoDigitado()));
 
   protected readonly resultado = toSignal(
@@ -161,6 +173,7 @@ export class CatalogoPage {
 
   constructor() {
     inject(PreCarregamentoDaPose).preCarregar('observando');
+    afterNextRender(() => this.assumirTextoDigitadoAntesDaHidratacao());
     this.digitacao
       .pipe(
         map(normalizarTermo),
@@ -201,6 +214,12 @@ export class CatalogoPage {
       this.avisoDoPreco.set(AVISO_DE_FAIXA_INVERTIDA);
     }
     void this.router.navigate([], { relativeTo: this.rota, queryParams: esperados, replaceUrl: true });
+  }
+
+  private assumirTextoDigitadoAntesDaHidratacao(): void {
+    if (this.digitadoAntes !== null && this.digitadoAntes !== (this.filtro().termo ?? '')) {
+      this.digitar(this.digitadoAntes);
+    }
   }
 
   protected digitar(texto: string): void {

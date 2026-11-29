@@ -17,10 +17,17 @@ const elementos = [
 ];
 
 const arquivos = [
-  { pattern: 'src/main.ts', category: 'entrada' },
+  { pattern: 'src/main*.ts', category: 'entrada' },
   { pattern: 'src/app/app*.ts', category: 'app' },
   { pattern: 'src/app/features/*/*.routes.ts', category: 'feature-rotas', capture: ['feature'] },
 ];
+
+const mensagemDaPreRenderizacao =
+  'Não existe na pré-renderização. Use inject(DOCUMENT).defaultView, com o caso nulo tratado (ARCHITECTURE-WEB.md).';
+const globaisSoDoNavegador = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location'].map((name) => ({
+  name,
+  message: mensagemDaPreRenderizacao,
+}));
 
 const rotasDaMesmaFeature = { feature: '{{ from.file.captured.feature }}' };
 
@@ -104,7 +111,12 @@ module.exports = defineConfig([
     rules: {
       'boundaries/dependencies': ['error', fronteiras],
       'boundaries/no-unknown-files': 'error',
+      'no-restricted-globals': ['error', ...globaisSoDoNavegador],
     },
+  },
+  {
+    files: ['src/app/app.bootstrap.ts', 'src/app/core/ambiente/carregar-configuracao.ts'],
+    rules: { 'no-restricted-globals': 'off' },
   },
   {
     files: ['src/**/*.spec.ts'],

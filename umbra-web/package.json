@@ -7,7 +7,7 @@
     "prestart": "npm run gerar-cliente",
     "start": "ng serve",
     "prebuild": "npm run gerar-cliente",
-    "build": "ng build",
+    "build": "ng build && node scripts/hashes-da-csp.mjs",
     "pretest": "npm run gerar-cliente",
     "test": "ng test --watch=false --coverage",
     "pretypecheck": "npm run gerar-cliente",
@@ -24,7 +24,9 @@
     "@angular/core": "22.3.0",
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
+    "@angular/platform-server": "22.3.0",
     "@angular/router": "22.3.0",
+    "@angular/ssr": "22.3.0",
     "chart.js": "4.5.1",
     "rxjs": "7.8.0",
     "tslib": "2.3.0"
