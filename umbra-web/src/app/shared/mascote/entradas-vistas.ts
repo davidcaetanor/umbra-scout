@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 
 const CHAVE = 'umbra.mascote.entradas-vistas';
 
 @Injectable({ providedIn: 'root' })
 export class EntradasVistas {
+  private readonly armazenamento = inject(DOCUMENT).defaultView?.sessionStorage ?? null;
   private readonly vistas = new Set<string>(this.ler());
 
   jaViu(entrada: string): boolean {
@@ -17,7 +19,7 @@ export class EntradasVistas {
 
   private ler(): string[] {
     try {
-      const bruto = sessionStorage.getItem(CHAVE);
+      const bruto = this.armazenamento?.getItem(CHAVE);
       const lido: unknown = bruto ? JSON.parse(bruto) : [];
       return Array.isArray(lido) ? lido.filter((item): item is string => typeof item === 'string') : [];
     } catch {
@@ -27,7 +29,7 @@ export class EntradasVistas {
 
   private gravar(): void {
     try {
-      sessionStorage.setItem(CHAVE, JSON.stringify([...this.vistas]));
+      this.armazenamento?.setItem(CHAVE, JSON.stringify([...this.vistas]));
     } catch {
       return;
     }
