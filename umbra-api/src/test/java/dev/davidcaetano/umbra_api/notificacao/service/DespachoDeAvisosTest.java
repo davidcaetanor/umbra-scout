@@ -109,6 +109,17 @@ class DespachoDeAvisosTest extends IntegrationTestBase {
     }
 
     @Test
+    void deveEnviarParaContaPorSenhaDepoisDeConfirmarOEmail() throws Exception {
+        long usuario = usuarioPorSenhaComEmailConfirmado();
+        long aviso = aviso(monitoramento(usuario, produtoComPreco("Celeste", "STEAM", 1000), 2000), "ENTRADA", agora());
+
+        despacho.despachar();
+
+        assertThat(unicoEmailPara(usuario).getSubject()).isEqualTo("1 alvo atingido");
+        assertThat(situacao(aviso)).isEqualTo("ENVIADO");
+    }
+
+    @Test
     void deveDescartarQuandoOPrecoVoltouAcimaDoAlvoAntesDoEnvio() {
         long usuario = usuarioGoogle();
         long aviso = aviso(monitoramento(usuario, produtoComPreco("Celeste", "STEAM", 2500), 2000), "ENTRADA", agora());
@@ -275,8 +286,16 @@ class DespachoDeAvisosTest extends IntegrationTestBase {
 
     private long usuarioGoogle() {
         return registrarUsuario(jdbc.queryForObject("""
-                INSERT INTO usuario (email, google_id, nome_exibicao) VALUES (?, ?, 'Pessoa') RETURNING id
+                INSERT INTO usuario (email, google_id, nome_exibicao, email_confirmado_em)
+                VALUES (?, ?, 'Pessoa', now()) RETURNING id
                 """, Long.class, UUID.randomUUID() + "@umbra.dev", UUID.randomUUID().toString()));
+    }
+
+    private long usuarioPorSenhaComEmailConfirmado() {
+        return registrarUsuario(jdbc.queryForObject("""
+                INSERT INTO usuario (email, senha_hash, nome_exibicao, email_confirmado_em)
+                VALUES (?, 'hash', 'Pessoa', now()) RETURNING id
+                """, Long.class, UUID.randomUUID() + "@umbra.dev"));
     }
 
     private long usuarioPorSenha() {

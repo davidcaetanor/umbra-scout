@@ -24,7 +24,7 @@ public interface AvisoDeAlvoRepository extends Repository<AvisoDeAlvoEntity, Lon
               JOIN usuario u ON u.id = mo.usuario_id
              WHERE a.monitoramento_id = mo.id
                AND a.situacao = 'PENDENTE'
-               AND (a.registrado_em < :limite OR NOT mo.ativo OR (u.google_id IS NULL AND u.discord_id IS NULL))
+               AND (a.registrado_em < :limite OR NOT mo.ativo OR u.email_confirmado_em IS NULL)
             """, nativeQuery = true)
     int descartarSemDestino(@Param("limite") OffsetDateTime limite);
 
