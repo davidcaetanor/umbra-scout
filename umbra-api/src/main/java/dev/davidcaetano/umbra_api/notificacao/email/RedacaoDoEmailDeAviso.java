@@ -1,8 +1,11 @@
 package dev.davidcaetano.umbra_api.notificacao.email;
 
+import dev.davidcaetano.umbra_api.comum.email.EmailProperties;
+import dev.davidcaetano.umbra_api.comum.email.ImagemEmbutida;
+import dev.davidcaetano.umbra_api.comum.email.MensagemDeEmail;
 import dev.davidcaetano.umbra_api.notificacao.ItemDoEmail;
 import dev.davidcaetano.umbra_api.notificacao.LoteDoEmail;
-import dev.davidcaetano.umbra_api.notificacao.properties.EnvioDeAvisosProperties;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
@@ -33,9 +36,9 @@ public class RedacaoDoEmailDeAviso {
     private final ITemplateEngine motor;
     private final String urlDoFront;
 
-    public RedacaoDoEmailDeAviso(ITemplateEngine motorDoEmail, EnvioDeAvisosProperties propriedades) {
+    public RedacaoDoEmailDeAviso(ITemplateEngine motorDoEmail, EmailProperties email) {
         this.motor = motorDoEmail;
-        this.urlDoFront = propriedades.urlDoFront();
+        this.urlDoFront = email.urlDoFront();
     }
 
     public MensagemDeEmail redigir(LoteDoEmail lote, ZonedDateTime conferidoEm) {

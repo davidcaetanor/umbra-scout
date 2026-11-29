@@ -34,8 +34,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {
         "umbra.notificacao.envio-habilitado=true",
         "umbra.notificacao.envio.agenda=-",
-        "umbra.notificacao.envio.remetente=avisos@umbra.test",
-        "umbra.notificacao.envio.url-do-front=https://umbra.test",
+        "umbra.email.habilitado=true",
+        "umbra.email.remetente=avisos@umbra.test",
+        "umbra.email.url-do-front=https://umbra.test",
         "spring.mail.host=localhost",
         "spring.mail.port=3025",
         "spring.mail.properties.mail.smtp.auth=false",

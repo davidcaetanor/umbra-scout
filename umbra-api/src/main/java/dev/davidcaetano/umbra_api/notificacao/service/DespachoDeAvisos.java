@@ -1,10 +1,11 @@
 package dev.davidcaetano.umbra_api.notificacao.service;
 
+import dev.davidcaetano.umbra_api.comum.email.EnvioDeEmail;
+import dev.davidcaetano.umbra_api.comum.email.FalhaNoEnvioDeEmailException;
+import dev.davidcaetano.umbra_api.comum.email.MensagemDeEmail;
 import dev.davidcaetano.umbra_api.notificacao.DestinatarioEmEnvio;
 import dev.davidcaetano.umbra_api.notificacao.LoteDoEmail;
 import dev.davidcaetano.umbra_api.notificacao.SelecaoDoLote;
-import dev.davidcaetano.umbra_api.notificacao.email.EmailService;
-import dev.davidcaetano.umbra_api.notificacao.email.MensagemDeEmail;
 import dev.davidcaetano.umbra_api.notificacao.email.RedacaoDoEmailDeAviso;
 import dev.davidcaetano.umbra_api.notificacao.entity.EmailDeAvisoEntity;
 import dev.davidcaetano.umbra_api.notificacao.mapper.DespachoDeAvisosMapper;
@@ -13,7 +14,6 @@ import dev.davidcaetano.umbra_api.notificacao.repository.AvisoDeAlvoRepository;
 import dev.davidcaetano.umbra_api.notificacao.repository.EmailDeAvisoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.mail.MailException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,7 +36,7 @@ public class DespachoDeAvisos {
     private final DespachoDeAvisosMapper mapper;
     private final SelecaoDoLote selecao;
     private final RedacaoDoEmailDeAviso redacao;
-    private final EmailService emailService;
+    private final EnvioDeEmail envioDeEmail;
     private final TransactionTemplate transacao;
     private final EnvioDeAvisosProperties propriedades;
     private final Clock clock;
@@ -47,7 +47,7 @@ public class DespachoDeAvisos {
                             DespachoDeAvisosMapper mapper,
                             SelecaoDoLote selecao,
                             RedacaoDoEmailDeAviso redacao,
-                            EmailService emailService,
+                            EnvioDeEmail envioDeEmail,
                             TransactionTemplate transacao,
                             EnvioDeAvisosProperties propriedades,
                             Clock clock) {
@@ -56,7 +56,7 @@ public class DespachoDeAvisos {
         this.mapper = mapper;
         this.selecao = selecao;
         this.redacao = redacao;
-        this.emailService = emailService;
+        this.envioDeEmail = envioDeEmail;
         this.transacao = transacao;
         this.propriedades = propriedades;
         this.clock = clock;
@@ -113,8 +113,8 @@ public class DespachoDeAvisos {
 
         MensagemDeEmail mensagem = redacao.redigir(lote, ZonedDateTime.ofInstant(agora, clock.getZone()));
         try {
-            emailService.enviar(destinatario.email(), mensagem);
-        } catch (MailException e) {
+            envioDeEmail.enviar(destinatario.email(), mensagem);
+        } catch (FalhaNoEnvioDeEmailException e) {
             transacao.executeWithoutResult(status ->
                     avisoDeAlvoRepository.registrarFalha(lote.avisosEnviados(), propriedades.tentativas()));
             log.warn("Email de aviso falhou: usuarioId={} itens={} causa={}",

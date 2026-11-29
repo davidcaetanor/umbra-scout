@@ -1,4 +1,4 @@
-package dev.davidcaetano.umbra_api.notificacao.email;
+package dev.davidcaetano.umbra_api.comum.email;
 
 import java.util.List;
 import java.util.Objects;

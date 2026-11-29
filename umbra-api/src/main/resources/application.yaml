@@ -144,14 +144,16 @@ umbra:
     externo:
       prazo: 8s
       tentar-de-novo-em: 60s
+  email:
+    habilitado: ${UMBRA_EMAIL_HABILITADO:false}
+    remetente: ${UMBRA_SMTP_REMETENTE:}
+    url-do-front: ${UMBRA_FRONT_URL:}
   notificacao:
     avaliacao-habilitada: ${UMBRA_NOTIFICACAO_AVALIACAO_HABILITADA:true}
     envio-habilitado: ${UMBRA_NOTIFICACAO_ENVIO_HABILITADO:false}
     teto-entre-avisos: 24h
     envio:
       agenda: "0 0 8,13,19 * * *"
-      remetente: ${UMBRA_SMTP_REMETENTE:}
-      url-do-front: ${UMBRA_FRONT_URL:}
       teto-diario-por-usuario: 3
       itens-por-email: 20
       tentativas: 3

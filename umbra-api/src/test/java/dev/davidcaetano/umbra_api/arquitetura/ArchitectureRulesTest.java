@@ -122,6 +122,13 @@ class ArchitectureRulesTest {
             .because("repositório de recurso do usuário só expõe consulta amarrada ao usuarioId; herdar findById, "
                     + "deleteById ou findAll deixa escrever o acesso sem dono que o isolamento proíbe (ARCHITECTURE.md §5.4)");
 
+    @ArchTest
+    static final ArchRule smtpSoNoEnvioDeEmail = noClasses()
+            .that().resideOutsideOfPackage("dev.davidcaetano.umbra_api.comum.email")
+            .should().dependOnClassesThat().resideInAnyPackage("org.springframework.mail..", "jakarta.mail..")
+            .because("o envio passa pelo EnvioDeEmail, que desliga sem SMTP e troca de provedor num lugar só "
+                    + "(ARCHITECTURE.md §3.3)");
+
     private static ArchCondition<JavaMethod> naoTerEntidadeNaAssinatura() {
         return new ArchCondition<>("não ter entidade JPA no tipo de retorno nem nos parâmetros") {
             @Override
