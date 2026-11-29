@@ -20,11 +20,14 @@ const dependenciasPadrao: DependenciasDaPartida = {
   },
 };
 
-export async function iniciarAplicacao(dependencias: DependenciasDaPartida = dependenciasPadrao): Promise<void> {
+export async function iniciarAplicacao(
+  dependencias: DependenciasDaPartida = dependenciasPadrao,
+): Promise<ApplicationRef | null> {
   try {
-    await dependencias.iniciar(await dependencias.carregar());
+    return await dependencias.iniciar(await dependencias.carregar());
   } catch (erro) {
     console.error(erro);
     dependencias.corpo.textContent = MENSAGEM_DE_FALHA_NA_PARTIDA;
+    return null;
   }
 }

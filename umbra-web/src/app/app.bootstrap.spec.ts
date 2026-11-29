@@ -55,10 +55,12 @@ describe('iniciarAplicacao com as dependencias do navegador', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(CONFIGURACAO))));
     document.body.innerHTML = '<umbra-root></umbra-root>';
 
-    await iniciarAplicacao();
+    const aplicacao = await iniciarAplicacao();
+    await aplicacao?.whenStable();
 
     expect(fetch).toHaveBeenCalledWith('/config.json', { cache: 'no-store' });
     expect(document.querySelector('umbra-root main router-outlet')).not.toBeNull();
+    aplicacao?.destroy();
   });
 
   it('escreve a mensagem de falha no corpo do documento', async () => {
