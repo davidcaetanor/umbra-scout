@@ -2,11 +2,14 @@ import { Routes } from '@angular/router';
 import { PaginaNaoEncontradaPage } from './core/erro/pagina-nao-encontrada/pagina-nao-encontrada.page';
 import { SEM_INDEXACAO } from './core/navegacao/indexacao-por-rota';
 import { autenticadoGuard } from './core/sessao';
-import { INICIO_ROUTES, PRODUTOS_ROUTES } from './features/produtos/produtos.routes';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', children: INICIO_ROUTES },
-  { path: 'catalogo', children: PRODUTOS_ROUTES },
+  {
+    path: '',
+    pathMatch: 'full',
+    loadChildren: () => import('./features/produtos/produtos.routes').then((m) => m.INICIO_ROUTES),
+  },
+  { path: 'catalogo', loadChildren: () => import('./features/produtos/produtos.routes').then((m) => m.PRODUTOS_ROUTES) },
   {
     path: 'monitoramentos',
     canActivate: [autenticadoGuard],

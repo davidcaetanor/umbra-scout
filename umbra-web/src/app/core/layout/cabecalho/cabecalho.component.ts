@@ -5,7 +5,7 @@ import { filter, map } from 'rxjs';
 import { DESTINO_PADRAO } from '../../navegacao/destino-interno';
 import { ITENS_NAVEGACAO } from '../../navegacao/itens-navegacao';
 import { MARCA_DO_CABECALHO } from '../../../shared/mascote/caminhos-da-arte';
-import { SessaoService } from '../../sessao';
+import { SessaoService, ZonaDaSessaoDirective } from '../../sessao';
 
 const ROTAS_SEM_BUSCA_NO_CABECALHO = ['/', '/catalogo', '/entrar', '/cadastro', '/login/callback'];
 const TAMANHO_MINIMO_DO_TERMO = 3;
@@ -16,7 +16,7 @@ function caminhoDe(url: string): string {
 
 @Component({
   selector: 'umbra-cabecalho',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, ZonaDaSessaoDirective],
   templateUrl: './cabecalho.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
