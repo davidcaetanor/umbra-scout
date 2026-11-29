@@ -1,20 +1,20 @@
-<section class="flex flex-col items-center gap-6 py-8 text-center tablet:flex-row tablet:justify-center tablet:gap-10 tablet:py-16 tablet:text-start">
+<section class="flex flex-col items-center gap-4 py-8 text-center tablet:flex-row tablet:justify-center tablet:gap-10 tablet:py-16 tablet:text-start">
   @switch (true) {
     @case (estado() === 'confirmado') {
-      <div class="shrink-0"><umbra-mascote estado="comemorando" tamanho="grande" /></div>
+      <ng-container *ngTemplateOutlet="mascote; context: { estado: 'comemorando' }" />
       <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
         <h1 class="font-titulo text-secao">Email confirmado</h1>
-        <umbra-balao-fala ponta="esquerda" [fechavel]="false">{{ 'Agora eu aviso você por lá.' | frasesEmLinhas }}</umbra-balao-fala>
+        <ng-container *ngTemplateOutlet="fala; context: { texto: 'Agora eu aviso você por lá.' }" />
         <a routerLink="/monitoramentos" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Ver meus monitoramentos</a>
       </div>
     }
     @case (recusado()) {
-      <div class="shrink-0"><umbra-mascote estado="perdido" tamanho="grande" /></div>
+      <ng-container *ngTemplateOutlet="mascote; context: { estado: 'perdido' }" />
       <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
         <h1 class="font-titulo text-secao">Link sem validade</h1>
-        <umbra-balao-fala ponta="esquerda" [fechavel]="false">
-          {{ (autenticado() ? 'Esse link não vale mais. Peça outro em Minha conta.' : 'Esse link não vale mais. Entre e peça outro em Minha conta.') | frasesEmLinhas }}
-        </umbra-balao-fala>
+        <ng-container
+          *ngTemplateOutlet="fala; context: { texto: autenticado() ? 'Esse link não vale mais. Peça outro em Minha conta.' : 'Esse link não vale mais. Entre e peça outro em Minha conta.' }"
+        />
         @if (autenticado()) {
           <a routerLink="/conta" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Ir para Minha conta</a>
         } @else {
@@ -23,7 +23,7 @@
       </div>
     }
     @default {
-      <div class="shrink-0"><umbra-mascote estado="acenando" tamanho="grande" /></div>
+      <ng-container *ngTemplateOutlet="mascote; context: { estado: 'acenando' }" />
       <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
         <h1 class="font-titulo text-secao">Confirmar email</h1>
         @if (estado() === 'aguarde') {
@@ -47,3 +47,17 @@
     }
   }
 </section>
+
+<ng-template #mascote let-estado="estado">
+  <div class="shrink-0 tablet:hidden"><umbra-mascote [estado]="estado" /></div>
+  <div class="hidden shrink-0 tablet:block"><umbra-mascote [estado]="estado" tamanho="grande" /></div>
+</ng-template>
+
+<ng-template #fala let-texto="texto">
+  <div class="tablet:hidden" style="--posicao-da-ponta: calc(50% - 0.5rem)">
+    <umbra-balao-fala ponta="cima" [fechavel]="false"><span class="whitespace-pre-line">{{ texto | frasesEmLinhas }}</span></umbra-balao-fala>
+  </div>
+  <div class="hidden tablet:block">
+    <umbra-balao-fala ponta="esquerda" [fechavel]="false"><span class="whitespace-pre-line">{{ texto | frasesEmLinhas }}</span></umbra-balao-fala>
+  </div>
+</ng-template>

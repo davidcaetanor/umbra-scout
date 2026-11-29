@@ -1,4 +1,4 @@
-import { DOCUMENT, Location } from '@angular/common';
+import { DOCUMENT, Location, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SessaoService } from '../../../../core/sessao';
@@ -17,7 +17,7 @@ const PREFIXO_DO_TOKEN = '#token=';
 
 @Component({
   selector: 'umbra-confirmar-email-page',
-  imports: [FrasesEmLinhasPipe, RouterLink, AvisoComponent, BalaoFalaComponent, MascoteComponent],
+  imports: [FrasesEmLinhasPipe, NgTemplateOutlet, RouterLink, AvisoComponent, BalaoFalaComponent, MascoteComponent],
   templateUrl: './confirmar-email.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
