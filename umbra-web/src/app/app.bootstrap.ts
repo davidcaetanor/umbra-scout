@@ -10,6 +10,11 @@ export interface DependenciasDaPartida {
   readonly carregar: () => Promise<ConfiguracaoAmbiente>;
   readonly iniciar: (configuracao: ConfiguracaoAmbiente) => Promise<ApplicationRef>;
   readonly corpo: HTMLElement;
+  readonly depoisDaPrimeiraPintura: () => Promise<void>;
+}
+
+function depoisDaPrimeiraPintura(): Promise<void> {
+  return new Promise((resolver) => requestAnimationFrame(() => requestAnimationFrame(() => resolver())));
 }
 
 const dependenciasPadrao: DependenciasDaPartida = {
@@ -18,13 +23,16 @@ const dependenciasPadrao: DependenciasDaPartida = {
   get corpo() {
     return document.body;
   },
+  depoisDaPrimeiraPintura,
 };
 
 export async function iniciarAplicacao(
   dependencias: DependenciasDaPartida = dependenciasPadrao,
 ): Promise<ApplicationRef | null> {
   try {
-    return await dependencias.iniciar(await dependencias.carregar());
+    const configuracao = await dependencias.carregar();
+    await dependencias.depoisDaPrimeiraPintura();
+    return await dependencias.iniciar(configuracao);
   } catch (erro) {
     console.error(erro);
     dependencias.corpo.textContent = MENSAGEM_DE_FALHA_NA_PARTIDA;

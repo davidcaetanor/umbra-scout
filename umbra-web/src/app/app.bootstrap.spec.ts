@@ -9,6 +9,7 @@ function dependencias(sobrescritas: Partial<DependenciasDaPartida>): Dependencia
     carregar: () => Promise.resolve(CONFIGURACAO),
     iniciar: () => Promise.resolve({} as ApplicationRef),
     corpo: document.createElement('body'),
+    depoisDaPrimeiraPintura: () => Promise.resolve(),
     ...sobrescritas,
   };
 }
@@ -22,6 +23,28 @@ describe('iniciarAplicacao', () => {
     await iniciarAplicacao(dependencias({ iniciar }));
 
     expect(iniciar).toHaveBeenCalledWith(CONFIGURACAO);
+  });
+
+  it('so inicia o Angular depois que o navegador pinta a pagina pre-renderizada', async () => {
+    const ordem: string[] = [];
+    let pintar: () => void = () => undefined;
+    const iniciar = vi.fn(() => {
+      ordem.push('iniciar');
+      return Promise.resolve({} as ApplicationRef);
+    });
+
+    const partida = iniciarAplicacao(
+      dependencias({
+        iniciar,
+        depoisDaPrimeiraPintura: () => new Promise<void>((resolver) => (pintar = () => (ordem.push('pintura'), resolver()))),
+      }),
+    );
+    await Promise.resolve();
+    expect(iniciar).not.toHaveBeenCalled();
+
+    pintar();
+    await partida;
+    expect(ordem).toEqual(['pintura', 'iniciar']);
   });
 
   it('mostra mensagem legivel quando a configuracao falha, sem iniciar a aplicacao', async () => {
