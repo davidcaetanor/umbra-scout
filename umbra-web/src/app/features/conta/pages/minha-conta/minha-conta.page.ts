@@ -2,8 +2,14 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { carregarEstado } from '../../../../core/erro';
 import { EstadoDoBloco, dadosDe } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco';
 import { EstadoDoBlocoComponent } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco.component';
-import { DadosDaConta } from '../../data/dados-da-conta';
+import { DadosDaConta, ResultadoReenvio } from '../../data/dados-da-conta';
 import { ContaService } from '../../data/conta.service';
+
+const MENSAGEM_DO_REENVIO: Partial<Record<string, string>> = {
+  enviado: 'Link enviado. Confira também a caixa de spam.',
+  aguarde: 'Aguarde alguns minutos para pedir outro link.',
+  falha: 'Não foi possível enviar agora. Tente de novo em instantes.',
+};
 
 @Component({
   selector: 'umbra-minha-conta-page',
@@ -16,9 +22,25 @@ export class MinhaContaPage implements OnInit {
 
   protected readonly estado = signal<EstadoDoBloco<DadosDaConta>>({ tipo: 'carregando' });
   protected readonly dados = computed(() => dadosDe(this.estado()));
+  protected readonly reenvio = signal<'parado' | 'enviando' | ResultadoReenvio>('parado');
+  protected readonly mensagemDoReenvio = computed(() => MENSAGEM_DO_REENVIO[this.reenvio()] ?? null);
 
   ngOnInit(): void {
     void this.carregar();
+  }
+
+  protected async reenviar(): Promise<void> {
+    if (this.reenvio() === 'enviando') {
+      return;
+    }
+    this.reenvio.set('enviando');
+    const resultado = await this.conta.reenviarConfirmacao();
+    this.reenvio.set(resultado);
+    if (resultado === 'ja-confirmado') {
+      this.estado.update((estado) =>
+        estado.tipo === 'sucesso' ? { tipo: 'sucesso', dados: { ...estado.dados, emailConfirmado: true } } : estado,
+      );
+    }
   }
 
   protected async carregar(): Promise<void> {
