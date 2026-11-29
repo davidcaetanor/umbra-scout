@@ -4,9 +4,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { ROTA_DE_ENTRADA, destinoInterno } from '../../../../core/navegacao/destino-interno';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
-import { AvisoComponent } from '../../components/aviso/aviso.component';
+import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
 import { BotoesLoginExternoComponent } from '../../components/botoes-login-externo/botoes-login-externo.component';
-import { CampoComponent } from '../../components/campo/campo.component';
+import { CampoComponent } from '../../../../shared/formulario/campo/campo.component';
 import { MolduraEntradaComponent } from '../../components/moldura-entrada/moldura-entrada.component';
 import { ProvedorExterno, ResultadoCadastro } from '../../data/auth.modelos';
 import { AuthService } from '../../data/auth.service';
@@ -27,7 +27,7 @@ import { MINIMO_DA_SENHA, validadoresDaSenhaNova } from '../../../../shared/form
     FrasesEmLinhasPipe,
     ReactiveFormsModule,
     RouterLink,
-    AvisoComponent,
+    AvisoDeFormularioComponent,
     BotoesLoginExternoComponent,
     CampoComponent,
     MolduraEntradaComponent,

@@ -5,7 +5,7 @@ import { SessaoService } from '../../../../core/sessao';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
 import { BalaoFalaComponent } from '../../../../shared/mascote/balao-fala.component';
 import { MascoteComponent } from '../../../../shared/mascote/mascote.component';
-import { AvisoComponent } from '../../components/aviso/aviso.component';
+import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
 import { ResultadoConfirmacao } from '../../data/auth.modelos';
 import { AuthService } from '../../data/auth.service';
 
@@ -17,7 +17,7 @@ const PREFIXO_DO_TOKEN = '#token=';
 
 @Component({
   selector: 'umbra-confirmar-email-page',
-  imports: [FrasesEmLinhasPipe, NgTemplateOutlet, RouterLink, AvisoComponent, BalaoFalaComponent, MascoteComponent],
+  imports: [FrasesEmLinhasPipe, NgTemplateOutlet, RouterLink, AvisoDeFormularioComponent, BalaoFalaComponent, MascoteComponent],
   templateUrl: './confirmar-email.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
