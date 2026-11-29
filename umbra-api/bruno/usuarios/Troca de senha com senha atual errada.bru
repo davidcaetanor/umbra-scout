@@ -1,0 +1,32 @@
+meta {
+  name: Troca de senha com senha atual errada
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/usuarios/eu/senha
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "senhaAtual": "senha-que-nao-e-a-da-conta",
+    "novaSenha": "senha-nova-com-mais-de-quinze"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.erros[0].campo: eq senhaAtual
+}
+
+docs {
+  Com a senha atual certa responde 204 e encerra todas as sessões da conta, inclusive a do token usado; por isso a
+  coleção só cobre a recusa. A senha nova precisa de 15 caracteres.
+}

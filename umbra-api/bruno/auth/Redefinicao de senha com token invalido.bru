@@ -1,0 +1,28 @@
+meta {
+  name: Redefinicao de senha com token invalido
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/auth/senha/redefinir
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "token-que-nao-existe-no-banco-do-umbra-0000",
+    "novaSenha": "senha-nova-com-mais-de-quinze"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.detail: eq Link inválido ou vencido.
+}
+
+docs {
+  Com o token do link do email responde 204, confirma o email e encerra todas as sessões. O mesmo token usado de novo,
+  vencido ou adulterado responde este mesmo 400.
+}
