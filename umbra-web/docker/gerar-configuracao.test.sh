@@ -6,11 +6,15 @@ TRABALHO=$(mktemp -d)
 trap 'rm -rf "$TRABALHO"' EXIT
 FALHAS=0
 
-printf '<html><head>\n<!-- configuracao -->\n</head></html>\n' > "$TRABALHO/index.html"
+mkdir -p "$TRABALHO/paginas/catalogo"
+for pagina in index.html index.csr.html catalogo/index.html; do
+  printf '<html><head>\n<!-- configuracao -->\n</head></html>\n' > "$TRABALHO/paginas/$pagina"
+done
+printf 'nao e pagina\n' > "$TRABALHO/paginas/robots.txt"
 
 gerar() {
   rm -rf "$TRABALHO/saida" && mkdir "$TRABALHO/saida"
-  UMBRA_WEB_API_URL="$1" UMBRA_WEB_LOGIN_GOOGLE="$2" sh "$SCRIPT" "$TRABALHO/index.html" "$TRABALHO/saida" 2>/dev/null
+  UMBRA_WEB_API_URL="$1" UMBRA_WEB_LOGIN_GOOGLE="$2" sh "$SCRIPT" "$TRABALHO/paginas" "$TRABALHO/saida" 2>/dev/null
 }
 
 conferir() {
@@ -22,6 +26,10 @@ conferir 'origem valida gera o bloco no index' \
   "$(grep -cF '<script id="configuracao" type="application/json">{"apiUrl":"https://api.exemplo.com","loginGoogle":true}</script>' "$TRABALHO/saida/index.html" | grep -qx 1; echo $?)"
 conferir 'origem valida gera o config.json igual ao bloco' \
   "$(grep -qxF '{"apiUrl":"https://api.exemplo.com","loginGoogle":true}' "$TRABALHO/saida/config.json"; echo $?)"
+for pagina in index.csr.html catalogo/index.html; do
+  conferir "bloco embutido em $pagina"     "$(grep -qF '<script id="configuracao" type="application/json">{"apiUrl":"https://api.exemplo.com","loginGoogle":true}</script>' "$TRABALHO/saida/$pagina"; echo $?)"
+done
+conferir 'arquivo que nao e pagina fica de fora' "$([ ! -e "$TRABALHO/saida/robots.txt" ]; echo $?)"
 conferir 'marcador some do index gerado' "$(grep -qF '<!-- configuracao -->' "$TRABALHO/saida/index.html"; [ $? -eq 1 ]; echo $?)"
 
 gerar 'http://localhost:8080' false

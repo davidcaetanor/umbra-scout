@@ -176,11 +176,22 @@ jobs:
             -p 127.0.0.1:8081:8080 "$IMAGEM_COMMIT"
           for tentativa in $(seq 1 20); do curl -fsS 127.0.0.1:8081/saude && break; sleep 1; done
           curl -fsS 127.0.0.1:8081/config.json | grep -q '"apiUrl":"https://api.exemplo.com"'
-          curl -fsS 127.0.0.1:8081/catalogo | grep -qF '<script id="configuracao" type="application/json">{"apiUrl":"https://api.exemplo.com","loginGoogle":false}</script>'
+          for pagina in / catalogo catalogo/123 monitoramentos; do
+            curl -fsS "127.0.0.1:8081/$pagina" | grep -qF '<script id="configuracao" type="application/json">{"apiUrl":"https://api.exemplo.com","loginGoogle":false}</script>'
+          done
+          curl -fsS 127.0.0.1:8081/ | grep -qF 'Ofertas de jogos e hardware'
+          curl -fsS 127.0.0.1:8081/catalogo | grep -qF '>Catálogo<'
+          ! curl -fsS 127.0.0.1:8081/catalogo/123 | grep -qF 'Ofertas de jogos e hardware'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:8081/fontes/v1/nao-existe.woff2)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:8081/index.html)" = 404
+          for pagina in / catalogo; do
+            curl -fsS -D cabecalhos.txt -o pagina.html "127.0.0.1:8081/$pagina"
+            python3 umbra-web/docker/conferir-csp.py cabecalhos.txt pagina.html
+          done
           curl -fsSI 127.0.0.1:8081/login/callback | grep -qi '^referrer-policy: no-referrer'
           PRINCIPAL=$(curl -fsS 127.0.0.1:8081/ | grep -oE 'main-[A-Za-z0-9_-]{8}\.js' | head -1)
           PEDACO=$(curl -fsS "127.0.0.1:8081/$PRINCIPAL" | grep -oE 'chunk-[A-Za-z0-9_-]{8}\.js' | head -1)
-          for versionado in "$PRINCIPAL" "$PEDACO" mascote/v1/retratos/feliz.png marca/v1/umbra-cabeca.png fontes/v1/fraunces-latin-opsz.woff2; do
+          for versionado in "$PRINCIPAL" "$PEDACO" mascote/v1/retratos/feliz.png marca/v1/umbra-cabeca.png fontes/v1/fraunces-titulo-560.woff2; do
             curl -fsSI "127.0.0.1:8081/$versionado" | grep -qi '^cache-control: public, max-age=31536000, immutable'
           done
           for sem_versao in / catalogo config.json robots.txt; do

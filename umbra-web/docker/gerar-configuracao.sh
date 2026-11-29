@@ -2,7 +2,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-  echo "uso: gerar-configuracao.sh <index.html de origem> <diretorio de destino>" >&2
+  echo "uso: gerar-configuracao.sh <diretorio das paginas> <diretorio de destino>" >&2
   exit 2
 fi
 
@@ -20,13 +20,24 @@ case "${UMBRA_WEB_LOGIN_GOOGLE:-}" in
   *) echo "UMBRA_WEB_LOGIN_GOOGLE precisa ser true ou false" >&2; exit 1 ;;
 esac
 
-if [ "$(grep -cF "$MARCADOR" "$ORIGEM")" -ne 1 ]; then
-  echo "$ORIGEM precisa ter o marcador $MARCADOR uma única vez" >&2
+PAGINAS=$(cd "$ORIGEM" && find . -name '*.html' | sort)
+if [ -z "$PAGINAS" ]; then
+  echo "$ORIGEM não tem nenhuma página .html" >&2
   exit 1
 fi
+
+for pagina in $PAGINAS; do
+  if [ "$(grep -cF "$MARCADOR" "$ORIGEM/$pagina")" -ne 1 ]; then
+    echo "$ORIGEM/$pagina precisa ter o marcador $MARCADOR uma única vez" >&2
+    exit 1
+  fi
+done
 
 CONFIGURACAO=$(printf '{"apiUrl":"%s","loginGoogle":%s}' "$UMBRA_WEB_API_URL" "$UMBRA_WEB_LOGIN_GOOGLE")
 BLOCO="<script id=\"configuracao\" type=\"application/json\">$CONFIGURACAO</script>"
 
 printf '%s\n' "$CONFIGURACAO" > "$DESTINO/config.json"
-sed "s|$MARCADOR|$BLOCO|" "$ORIGEM" > "$DESTINO/index.html"
+for pagina in $PAGINAS; do
+  mkdir -p "$DESTINO/$(dirname "$pagina")"
+  sed "s|$MARCADOR|$BLOCO|" "$ORIGEM/$pagina" > "$DESTINO/$pagina"
+done
