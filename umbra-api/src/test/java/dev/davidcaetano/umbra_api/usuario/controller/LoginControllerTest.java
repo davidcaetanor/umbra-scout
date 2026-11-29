@@ -1,5 +1,7 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
+import dev.davidcaetano.umbra_api.comum.SenhasDeTeste;
+
 import com.jayway.jsonpath.JsonPath;
 import dev.davidcaetano.umbra_api.comum.WireMockIntegrationTestBase;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LoginControllerTest extends WireMockIntegrationTestBase {
 
     private static final String EMAIL = "usuario_xanisvaldo@exemplo.com";
-    private static final String SENHA = "senha-forte-do-teste";
+    private static final String SENHA = SenhasDeTeste.VALIDA;
     private static final String TIPO_NAO_AUTENTICADO = "https://umbra.dev/erros/nao-autenticado";
 
     @Autowired

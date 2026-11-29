@@ -1,5 +1,7 @@
 package dev.davidcaetano.umbra_api.usuario.service;
 
+import dev.davidcaetano.umbra_api.comum.SenhasDeTeste;
+
 import dev.davidcaetano.umbra_api.comum.IntegrationTestBase;
 import dev.davidcaetano.umbra_api.usuario.CredenciaisInvalidasException;
 import dev.davidcaetano.umbra_api.usuario.EmailJaCadastradoException;
@@ -58,7 +60,7 @@ class AuthServiceTest extends IntegrationTestBase {
 
     private static final String EMAIL = "usuario_xanisvaldo@exemplo.com";
     private static final Instant AGORA = Instant.parse("2026-11-13T15:00:00Z");
-    private static final String SENHA = "senha-forte-de-teste";
+    private static final String SENHA = SenhasDeTeste.VALIDA;
     private static final String CEP = "01310100";
     private static final RegiaoDoCep REGIAO = new RegiaoDoCep("São Paulo", "SP");
 

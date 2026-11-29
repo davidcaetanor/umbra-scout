@@ -165,8 +165,8 @@
             "type" : "string"
           },
           "senha" : {
-            "maxLength" : 2147483647,
-            "minLength" : 8,
+            "description" : "De 15 caracteres a 72 bytes, sem regra de composição.",
+            "minLength" : 15,
             "type" : "string"
           }
         },

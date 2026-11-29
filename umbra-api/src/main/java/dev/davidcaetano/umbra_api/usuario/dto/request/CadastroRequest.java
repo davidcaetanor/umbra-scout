@@ -1,14 +1,13 @@
 package dev.davidcaetano.umbra_api.usuario.dto.request;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.validation.constraints.AssertTrue;
+import dev.davidcaetano.umbra_api.usuario.dto.validacao.PoliticaDeSenha;
+import dev.davidcaetano.umbra_api.usuario.dto.validacao.SenhaNova;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-
-import java.nio.charset.StandardCharsets;
 
 public record CadastroRequest(
         @NotBlank(message = "é obrigatório")
@@ -16,7 +15,9 @@ public record CadastroRequest(
         @Size(max = 320, message = "deve ter no máximo 320 caracteres")
         String email,
         @NotNull(message = "é obrigatória")
-        @Size(min = 8, message = "deve ter pelo menos 8 caracteres")
+        @SenhaNova
+        @Schema(minLength = PoliticaDeSenha.MINIMO_DE_CARACTERES,
+                description = "De 15 caracteres a 72 bytes, sem regra de composição.")
         String senha,
         @NotBlank(message = "é obrigatório")
         @Size(max = 60, message = "deve ter no máximo 60 caracteres")
@@ -24,7 +25,6 @@ public record CadastroRequest(
         @Pattern(regexp = "[0-9]{8}", message = "deve ter 8 dígitos")
         String cep) {
 
-    private static final int LIMITE_DO_BCRYPT_EM_BYTES = 72;
     private static final String MASCARA_DO_CEP = "[\\s.-]";
 
     public CadastroRequest {
@@ -39,12 +39,6 @@ public record CadastroRequest(
         }
         String semMascara = cep.replaceAll(MASCARA_DO_CEP, "");
         return semMascara.isEmpty() ? null : semMascara;
-    }
-
-    @JsonIgnore
-    @AssertTrue(message = "senha deve ter no máximo 72 bytes")
-    public boolean isSenhaDentroDoLimiteDoBcrypt() {
-        return senha == null || senha.getBytes(StandardCharsets.UTF_8).length <= LIMITE_DO_BCRYPT_EM_BYTES;
     }
 
     @Override
