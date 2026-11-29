@@ -78,7 +78,7 @@ test.describe('RNF-06, roteiro de teclado no login', () => {
       'Catálogo',
       'Meus monitoramentos',
       'Entrar',
-      'Entrar com Discord', 'Entrar com Google', 'Email', 'Senha', 'Mostrar', 'Entrar', 'Criar conta'];
+      'Entrar com Discord', 'Entrar com Google', 'Email', 'Senha', 'Mostrar', 'Esqueci minha senha', 'Entrar', 'Criar conta'];
 
     for (const nome of esperados) {
       await page.keyboard.press('Tab');

@@ -29,6 +29,16 @@ export const routes: Routes = [
     data: SEM_INDEXACAO,
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.CONFIRMACAO_ROUTES),
   },
+  {
+    path: 'esqueci-senha',
+    data: SEM_INDEXACAO,
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.ESQUECI_SENHA_ROUTES),
+  },
+  {
+    path: 'redefinir-senha',
+    data: SEM_INDEXACAO,
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.REDEFINICAO_ROUTES),
+  },
   { path: 'login/callback', data: SEM_INDEXACAO, loadChildren: () => import('./features/auth/auth.routes').then((m) => m.RETORNO_ROUTES) },
   { path: '**', component: PaginaNaoEncontradaPage, title: 'Página não encontrada' },
 ];

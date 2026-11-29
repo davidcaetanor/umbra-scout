@@ -440,6 +440,18 @@
         "required" : [ "coletadoEm", "descontoPct", "expiraEm", "gratuito", "loja", "situacao", "url", "valorCentavos", "valorOriginalCentavos", "verificadoEm" ],
         "type" : "object"
       },
+      "PedidoDeLinkRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 320,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
       "PontoHistoricoResponse" : {
         "properties" : {
           "instante" : {
@@ -576,6 +588,22 @@
           }
         },
         "required" : [ "categoria", "id", "imagemUrl", "melhorPreco", "nome", "tipo" ],
+        "type" : "object"
+      },
+      "RedefinicaoDeSenhaRequest" : {
+        "properties" : {
+          "novaSenha" : {
+            "description" : "De 15 caracteres a 72 bytes, sem regra de composição.",
+            "minLength" : 15,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "novaSenha", "token" ],
         "type" : "object"
       },
       "SerieLojaResponse" : {
@@ -856,6 +884,72 @@
         },
         "security" : [ ],
         "summary" : "Troca o código do login externo por token",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/auth/senha/esqueci" : {
+      "post" : {
+        "description" : "Responde 202 com o mesmo corpo exista a conta ou não, para não revelar email cadastrado. Conta ativa recebe um link de uso único que vence em 30 minutos; conta só Discord ou Google recebe o link para criar a primeira senha. Pedidos acima do limite da conta são descartados em silêncio; o limite por IP responde 429.",
+        "operationId" : "esqueciASenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Pedido aceito."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Pede o link para criar uma senha nova",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/auth/senha/redefinir" : {
+      "post" : {
+        "description" : "O token chega no fragmento do link, vale uma vez e vence no prazo; recusa responde sempre o mesmo 400. A senha nova confirma o email, invalida os outros links e encerra todas as sessões.",
+        "operationId" : "redefinirSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedefinicaoDeSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Senha gravada; entre com a senha nova."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Grava a senha nova pelo token do link",
         "tags" : [ "Autenticação" ]
       }
     },

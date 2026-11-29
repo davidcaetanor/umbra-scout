@@ -1,6 +1,8 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
 import dev.davidcaetano.umbra_api.usuario.dto.request.ConfirmacaoDeEmailRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.PedidoDeLinkRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.RedefinicaoDeSenhaRequest;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.comum.openapi.RespostaDeErro;
@@ -47,4 +49,22 @@ public interface AuthApi {
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
     void confirmarEmail(ConfirmacaoDeEmailRequest confirmacao, @Parameter(hidden = true) HttpServletRequest requisicao);
+
+    @Operation(operationId = "esqueciASenha", summary = "Pede o link para criar uma senha nova",
+            description = "Responde 202 com o mesmo corpo exista a conta ou não, para não revelar email cadastrado. "
+                    + "Conta ativa recebe um link de uso único que vence em 30 minutos; conta só Discord ou Google "
+                    + "recebe o link para criar a primeira senha. Pedidos acima do limite da conta são descartados "
+                    + "em silêncio; o limite por IP responde 429.")
+    @ApiResponse(responseCode = "202", description = "Pedido aceito.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void esqueciASenha(PedidoDeLinkRequest pedido, @Parameter(hidden = true) HttpServletRequest requisicao);
+
+    @Operation(operationId = "redefinirSenha", summary = "Grava a senha nova pelo token do link",
+            description = "O token chega no fragmento do link, vale uma vez e vence no prazo; recusa responde sempre o "
+                    + "mesmo 400. A senha nova confirma o email, invalida os outros links e encerra todas as sessões.")
+    @ApiResponse(responseCode = "204", description = "Senha gravada; entre com a senha nova.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void redefinirSenha(RedefinicaoDeSenhaRequest redefinicao, @Parameter(hidden = true) HttpServletRequest requisicao);
 }

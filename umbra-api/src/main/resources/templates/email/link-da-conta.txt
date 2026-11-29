@@ -1,0 +1,5 @@
+[(${resumo})]
+[(${link})]
+
+O link vale por [(${validade})] e funciona uma vez.
+[(${seNaoFoiVoce})]

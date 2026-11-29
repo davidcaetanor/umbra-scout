@@ -2,6 +2,7 @@ package dev.davidcaetano.umbra_api.usuario.service;
 
 import dev.davidcaetano.umbra_api.usuario.ContaSemSenhaException;
 import dev.davidcaetano.umbra_api.usuario.SenhaAtualIncorretaException;
+import dev.davidcaetano.umbra_api.usuario.TokenDeContaInvalidoException;
 import dev.davidcaetano.umbra_api.usuario.UsuarioNaoEncontradoException;
 import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.entity.UsuarioEntity;
@@ -55,6 +56,26 @@ public class CredenciaisDaContaService {
         });
         revogacao.esquecer(usuarioId);
         log.info("Senha trocada e sessoes encerradas: usuarioId={}", usuarioId);
+    }
+
+    // Consumir o link prova a posse do email (OWASP), então ele também confirma o email; e a conta pré-sequestrada por
+    // quem cadastrou o email alheio volta ao dono com a senha nova (DECISOES.md §2, T5.2b, item 1).
+    public void redefinirPorLink(String token, String novaSenha) {
+        String novoHash = passwordEncoder.encode(novaSenha);
+        Long usuarioId = transacao.execute(status -> {
+            OffsetDateTime agora = OffsetDateTime.now(clock);
+            Long dono = tokens.consumir(token, FinalidadeDoToken.REDEFINICAO_DE_SENHA, agora)
+                    .orElseThrow(TokenDeContaInvalidoException::new);
+            UsuarioEntity usuario = usuarioRepository.travarAtivo(dono).orElseThrow(TokenDeContaInvalidoException::new);
+            AlteracaoDaConta alteracao = usuario.temSenha()
+                    ? AlteracaoDaConta.SENHA_ALTERADA
+                    : AlteracaoDaConta.SENHA_DEFINIDA;
+            usuario.confirmarEmail(agora);
+            aplicarSenha(usuario, novoHash, alteracao);
+            return dono;
+        });
+        revogacao.esquecer(usuarioId);
+        log.info("Senha redefinida pelo link e sessoes encerradas: usuarioId={}", usuarioId);
     }
 
     private void aplicarSenha(UsuarioEntity usuario, String novoHash, AlteracaoDaConta alteracao) {

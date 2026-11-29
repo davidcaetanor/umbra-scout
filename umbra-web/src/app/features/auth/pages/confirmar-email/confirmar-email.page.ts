@@ -5,6 +5,7 @@ import { SessaoService } from '../../../../core/sessao';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
 import { BalaoFalaComponent } from '../../../../shared/mascote/balao-fala.component';
 import { MascoteComponent } from '../../../../shared/mascote/mascote.component';
+import { tokenDoFragmento } from '../../../../shared/navegacao/token-do-fragmento';
 import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
 import { ResultadoConfirmacao } from '../../data/auth.modelos';
 import { AuthService } from '../../data/auth.service';
@@ -12,8 +13,6 @@ import { AuthService } from '../../data/auth.service';
 export const ROTA_DA_CONFIRMACAO = '/confirmar-email';
 
 type EstadoDaConfirmacao = 'pronto' | 'confirmando' | ResultadoConfirmacao;
-
-const PREFIXO_DO_TOKEN = '#token=';
 
 @Component({
   selector: 'umbra-confirmar-email-page',
@@ -35,8 +34,7 @@ export class ConfirmarEmailPage implements OnInit {
   protected readonly recusado = computed(() => this.semLink() || this.estado() === 'recusado');
 
   ngOnInit(): void {
-    const fragmento = this.documento.defaultView?.location.hash ?? '';
-    this.token = fragmento.startsWith(PREFIXO_DO_TOKEN) ? fragmento.slice(PREFIXO_DO_TOKEN.length) : null;
+    this.token = tokenDoFragmento(this.documento.defaultView?.location.hash ?? '');
     this.location.replaceState(ROTA_DA_CONFIRMACAO);
     this.semLink.set(!this.token);
   }
