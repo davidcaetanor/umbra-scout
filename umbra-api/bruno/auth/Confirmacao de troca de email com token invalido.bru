@@ -1,0 +1,27 @@
+meta {
+  name: Confirmacao de troca de email com token invalido
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/auth/email/troca/confirmar
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "token-que-nao-existe-no-banco-do-umbra-0000"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.detail: eq Link inválido ou vencido.
+}
+
+docs {
+  Com o token do link enviado ao email novo responde 204, troca o email, encerra as sessões e avisa o email antigo.
+  Email novo tomado por outra conta antes do clique responde 409.
+}
