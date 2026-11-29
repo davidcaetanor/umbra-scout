@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Confirme seu email no Umbra</title>
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .fundo { background-color: #0e1014 !important; }
+    .cartao { background-color: #15181e !important; }
+    .texto { color: #eceef2 !important; }
+    .apoio { color: #99a0ae !important; }
+    .acento { color: #9b86d4 !important; }
+    .filete { border-color: #292e38 !important; }
+  }
+</style>
+</head>
+<body class="fundo" style="margin:0;padding:0;background-color:#f2f3f5;">
+<div style="display:none;max-height:0;overflow:hidden;">Confirme o email para receber os avisos de preço.</div>
+<table role="presentation" class="fundo" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f3f5;">
+  <tr>
+    <td align="center" style="padding:16px 8px;">
+      <table role="presentation" class="cartao" width="100%" cellpadding="0" cellspacing="0" border="0"
+             style="max-width:480px;background-color:#ffffff;border-radius:12px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+        <tr>
+          <td style="padding:24px 20px 16px 20px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="64" valign="middle" style="padding-right:16px;">
+                  <img src="cid:retrato" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border:0;">
+                </td>
+                <td valign="middle">
+                  <p class="acento" style="margin:0;font-size:13px;line-height:20px;font-weight:600;color:#5b45a8;">Umbra</p>
+                  <h1 class="texto" style="margin:0;font-size:20px;line-height:28px;font-weight:700;color:#1d2129;">Confirme seu email</h1>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="texto" style="padding:0 20px 16px 20px;font-size:16px;line-height:24px;color:#1d2129;">
+            Confirme para receber neste endereço os avisos de preço do Umbra.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0 20px 16px 20px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="border-radius:8px;background-color:#e2a85c;">
+                  <a th:href="${link}" href="" style="display:block;padding:12px;font-size:16px;line-height:24px;font-weight:700;color:#0e1014;text-decoration:none;border-radius:8px;">Confirmar email</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0 20px 24px 20px;">
+            <div class="filete apoio" style="padding-top:16px;border-top:1px solid #e4e6ea;font-size:13px;line-height:20px;color:#5b6270;">
+              O link vale por <span th:text="${validade}">24 horas</span> e funciona uma vez.<br>
+              Se você não criou conta no Umbra, ignore este email.
+            </div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

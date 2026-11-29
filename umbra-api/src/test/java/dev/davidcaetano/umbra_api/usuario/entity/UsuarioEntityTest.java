@@ -108,4 +108,21 @@ class UsuarioEntityTest {
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("cep");
     }
+
+    @Test
+    void contaPorSenhaDeveNascerSemEmailConfirmadoEAsExternasJaConfirmadas() {
+        assertThat(UsuarioEntity.comSenha(EMAIL, "hash", "Xanisvaldo", AGORA).isEmailConfirmado()).isFalse();
+        assertThat(UsuarioEntity.comGoogle(EMAIL, "1", "Xanisvaldo", AGORA).getEmailConfirmadoEm()).isEqualTo(AGORA);
+        assertThat(UsuarioEntity.comDiscord(EMAIL, "1", "Xanisvaldo", AGORA).getEmailConfirmadoEm()).isEqualTo(AGORA);
+    }
+
+    @Test
+    void confirmarEmailDeveManterAPrimeiraConfirmacao() {
+        UsuarioEntity usuario = UsuarioEntity.comSenha(EMAIL, "hash", "Xanisvaldo", AGORA);
+
+        usuario.confirmarEmail(AGORA.plusHours(1));
+        usuario.confirmarEmail(AGORA.plusHours(2));
+
+        assertThat(usuario.getEmailConfirmadoEm()).isEqualTo(AGORA.plusHours(1));
+    }
 }

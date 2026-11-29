@@ -55,11 +55,12 @@ public class OpenApiConfig {
                                         + "conta desativada; as três causas respondem o mesmo corpo."),
                                 RespostaDeErro.EM_CONFLITO, erro("O recurso já existe."),
                                 RespostaDeErro.REGRA_VIOLADA, erro("Pedido válido recusado por regra de negócio."),
+                                RespostaDeErro.MUITAS_TENTATIVAS, erro("Limite de tentativas atingido; tente de novo "
+                                        + "depois do `Retry-After`.")
+                                        .addHeaderObject("Retry-After", retryAfter()),
                                 RespostaDeErro.SERVICO_INDISPONIVEL, erro("Fonte externa fora ou teto de uso "
                                         + "atingido; tente de novo depois do `Retry-After`.")
-                                        .addHeaderObject("Retry-After", new Header()
-                                                .description("Segundos até a próxima tentativa.")
-                                                .schema(new Schema<Integer>().types(Set.of("integer")))),
+                                        .addHeaderObject("Retry-After", retryAfter()),
                                 RespostaDeErro.ERRO_INTERNO, erro("Erro inesperado."))));
     }
 
@@ -90,6 +91,12 @@ public class OpenApiConfig {
                 .addProperty("erros", new Schema<>().types(Set.of("array")).items(erroDeCampo)
                         .description("Presente só no 400."))
                 .required(List.of("type", "title", "status", "detail", "instance"));
+    }
+
+    private static Header retryAfter() {
+        return new Header()
+                .description("Segundos até a próxima tentativa.")
+                .schema(new Schema<Integer>().types(Set.of("integer")));
     }
 
     private static Schema<String> texto() {

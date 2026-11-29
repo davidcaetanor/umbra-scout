@@ -16,6 +16,7 @@ import dev.davidcaetano.umbra_api.config.UmbraProperties;
 import dev.davidcaetano.umbra_api.monitoramento.properties.MonitoramentoProperties;
 import dev.davidcaetano.umbra_api.notificacao.properties.NotificacaoProperties;
 import dev.davidcaetano.umbra_api.usuario.oauth2.properties.LoginExternoProperties;
+import dev.davidcaetano.umbra_api.usuario.properties.ContaProperties;
 import dev.davidcaetano.umbra_api.usuario.viacep.properties.ViaCepProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -26,7 +27,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
         AgendaColetaProperties.class, AlarmeColetaProperties.class, GravacaoPrecoProperties.class,
         ItadColetaProperties.class, AusenciaColetaProperties.class, BuscaProperties.class, OfertasProperties.class, CatalogoProperties.class, QualidadeProperties.class,
         ViaCepProperties.class, LoginExternoProperties.class, MonitoramentoProperties.class,
-        NotificacaoProperties.class})
+        NotificacaoProperties.class, ContaProperties.class})
 public class UmbraApiApplication {
 
     static void main(String[] args) {

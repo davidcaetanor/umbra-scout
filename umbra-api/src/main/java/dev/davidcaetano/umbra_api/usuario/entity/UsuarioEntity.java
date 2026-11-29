@@ -10,6 +10,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -18,6 +19,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 @Entity
+@DynamicUpdate
 @Table(name = "usuario")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -59,6 +61,10 @@ public class UsuarioEntity {
     @Column(nullable = false)
     private OffsetDateTime atualizadoEm;
 
+    private OffsetDateTime emailConfirmadoEm;
+
+    private OffsetDateTime credenciaisAlteradasEm;
+
     public static UsuarioEntity comSenha(String email, String senhaHash, String nomeExibicao,
                                          OffsetDateTime dataHoraAgora) {
         UsuarioEntity usuario = novo(email, nomeExibicao, dataHoraAgora);
@@ -70,6 +76,7 @@ public class UsuarioEntity {
                                            OffsetDateTime dataHoraAgora) {
         UsuarioEntity usuario = novo(email, nomeExibicao, dataHoraAgora);
         usuario.discordId = obrigatorio(discordId, "discordId");
+        usuario.emailConfirmadoEm = dataHoraAgora;
         return usuario;
     }
 
@@ -77,17 +84,35 @@ public class UsuarioEntity {
                                           OffsetDateTime dataHoraAgora) {
         UsuarioEntity usuario = novo(email, nomeExibicao, dataHoraAgora);
         usuario.googleId = obrigatorio(googleId, "googleId");
+        usuario.emailConfirmadoEm = dataHoraAgora;
         return usuario;
     }
 
     public void vincularDiscord(String discordId, OffsetDateTime dataHoraAgora) {
         this.discordId = obrigatorio(discordId, "discordId");
-        this.atualizadoEm = Objects.requireNonNull(dataHoraAgora, "dataHoraAgora é obrigatório");
+        assumirPorEmailVerificado(dataHoraAgora);
     }
 
     public void vincularGoogle(String googleId, OffsetDateTime dataHoraAgora) {
         this.googleId = obrigatorio(googleId, "googleId");
-        this.atualizadoEm = Objects.requireNonNull(dataHoraAgora, "dataHoraAgora é obrigatório");
+        assumirPorEmailVerificado(dataHoraAgora);
+    }
+
+    public void confirmarEmail(OffsetDateTime dataHoraAgora) {
+        Objects.requireNonNull(dataHoraAgora, "dataHoraAgora é obrigatório");
+        if (emailConfirmadoEm == null) {
+            this.emailConfirmadoEm = dataHoraAgora;
+            this.atualizadoEm = dataHoraAgora;
+        }
+    }
+
+    public boolean isEmailConfirmado() {
+        return emailConfirmadoEm != null;
+    }
+
+    private void assumirPorEmailVerificado(OffsetDateTime dataHoraAgora) {
+        confirmarEmail(dataHoraAgora);
+        this.atualizadoEm = dataHoraAgora;
     }
 
     public void informarCep(String cep) {

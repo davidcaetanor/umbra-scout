@@ -73,7 +73,8 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rotas -> rotas
-                        .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/oauth2/token")
+                        .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/oauth2/token",
+                                "/auth/email/confirmar")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/oauth2/authorization/*", "/login/oauth2/code/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/produtos/**").permitAll()

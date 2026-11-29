@@ -5,6 +5,8 @@ import dev.davidcaetano.umbra_api.comum.excecao.NaoAutenticadoException;
 import dev.davidcaetano.umbra_api.comum.excecao.RecursoEmConflitoException;
 import dev.davidcaetano.umbra_api.comum.excecao.RecursoNaoEncontradoException;
 import dev.davidcaetano.umbra_api.comum.excecao.RegraDeNegocioVioladaException;
+import dev.davidcaetano.umbra_api.comum.excecao.LimiteDeTentativasException;
+import dev.davidcaetano.umbra_api.comum.excecao.ParametroInvalidoException;
 import dev.davidcaetano.umbra_api.comum.excecao.ServicoIndisponivelException;
 import dev.davidcaetano.umbra_api.comum.log.SanitizacaoDeLog;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,6 +45,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static final URI TIPO_PARAMETRO_INVALIDO = URI.create("https://umbra.dev/erros/parametro-invalido");
     private static final URI TIPO_NAO_AUTENTICADO = URI.create("https://umbra.dev/erros/nao-autenticado");
     private static final URI TIPO_ACESSO_NEGADO = URI.create("https://umbra.dev/erros/acesso-negado");
+    private static final URI TIPO_MUITAS_TENTATIVAS = URI.create("https://umbra.dev/erros/muitas-tentativas");
     private static final URI TIPO_SERVICO_INDISPONIVEL = URI.create("https://umbra.dev/erros/servico-indisponivel");
     private static final URI TIPO_ERRO_INTERNO = URI.create("https://umbra.dev/erros/erro-interno");
 
@@ -103,6 +106,25 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problema.setTitle("Acesso negado");
         problema.setInstance(URI.create(request.getRequestURI()));
         return problema;
+    }
+
+    @ExceptionHandler(ParametroInvalidoException.class)
+    public ProblemDetail tratarParametroInvalido(ParametroInvalidoException ex, HttpServletRequest request) {
+        ProblemDetail problema = parametroInvalido(ex.getMessage());
+        problema.setInstance(URI.create(request.getRequestURI()));
+        return problema;
+    }
+
+    @ExceptionHandler(LimiteDeTentativasException.class)
+    public ResponseEntity<ProblemDetail> tratarLimiteDeTentativas(LimiteDeTentativasException ex,
+                                                                  HttpServletRequest request) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problema.setType(TIPO_MUITAS_TENTATIVAS);
+        problema.setTitle("Muitas tentativas");
+        problema.setInstance(URI.create(request.getRequestURI()));
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, ex.tentarDeNovoEm().toSeconds())))
+                .body(problema);
     }
 
     @ExceptionHandler(ServicoIndisponivelException.class)

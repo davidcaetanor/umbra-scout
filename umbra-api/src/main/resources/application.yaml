@@ -144,6 +144,16 @@ umbra:
     externo:
       prazo: 8s
       tentar-de-novo-em: 60s
+  conta:
+    confirmacao-de-email:
+      validade: 24h
+      intervalo-entre-envios: 60s
+      envios-por-dia: 5
+    limite-por-ip:
+      janela: 1h
+      cadastro: 10
+      confirmacao: 20
+      reenvio: 10
   email:
     habilitado: ${UMBRA_EMAIL_HABILITADO:false}
     remetente: ${UMBRA_SMTP_REMETENTE:}

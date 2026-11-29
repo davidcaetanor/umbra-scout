@@ -119,10 +119,10 @@ class ContratoOpenApiTest extends IntegrationTestBase {
         Set<String> declarados = new HashSet<>();
         operacoes().values().forEach(operacao -> operacao.path("responses").propertyNames().forEach(declarados::add));
 
-        assertThat(declarados).contains("400", "401", "404", "409", "422", "500", "503");
+        assertThat(declarados).contains("400", "401", "404", "409", "422", "429", "500", "503");
         assertThat(contrato.path("components").path("responses").propertyNames())
                 .containsExactlyInAnyOrder("ParametroInvalido", "NaoAutenticado", "NaoEncontrado", "EmConflito",
-                        "RegraViolada", "ServicoIndisponivel", "ErroInterno");
+                        "RegraViolada", "MuitasTentativas", "ServicoIndisponivel", "ErroInterno");
     }
 
     @Test

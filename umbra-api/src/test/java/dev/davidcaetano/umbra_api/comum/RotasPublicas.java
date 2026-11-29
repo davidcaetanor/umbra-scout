@@ -13,6 +13,7 @@ public final class RotasPublicas {
             "POST /auth/cadastro",
             "POST /auth/login",
             "POST /auth/oauth2/token",
+            "POST /auth/email/confirmar",
             "GET /produtos",
             "GET /produtos/destaques",
             "GET /produtos/{id}",

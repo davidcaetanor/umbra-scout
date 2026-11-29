@@ -21,6 +21,24 @@
         },
         "description" : "Erro inesperado."
       },
+      "MuitasTentativas" : {
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/Problema"
+            }
+          }
+        },
+        "description" : "Limite de tentativas atingido; tente de novo depois do `Retry-After`.",
+        "headers" : {
+          "Retry-After" : {
+            "description" : "Segundos até a próxima tentativa.",
+            "schema" : {
+              "type" : "integer"
+            }
+          }
+        }
+      },
       "NaoAutenticado" : {
         "content" : {
           "application/problem+json" : {
@@ -153,6 +171,17 @@
           }
         },
         "required" : [ "email", "nomeExibicao", "senha" ],
+        "type" : "object"
+      },
+      "ConfirmacaoDeEmailRequest" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
         "type" : "object"
       },
       "CriarMonitoramentoRequest" : {
@@ -590,6 +619,9 @@
           "email" : {
             "type" : "string"
           },
+          "emailConfirmado" : {
+            "type" : "boolean"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -601,7 +633,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "cep", "cidade", "criadoEm", "email", "id", "nomeExibicao", "uf" ],
+        "required" : [ "cep", "cidade", "criadoEm", "email", "emailConfirmado", "id", "nomeExibicao", "uf" ],
         "type" : "object"
       },
       "VariacaoResponse" : {
@@ -668,12 +700,48 @@
           "409" : {
             "$ref" : "#/components/responses/EmConflito"
           },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
           "500" : {
             "$ref" : "#/components/responses/ErroInterno"
           }
         },
         "security" : [ ],
         "summary" : "Cria conta com email e senha",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/auth/email/confirmar" : {
+      "post" : {
+        "description" : "O token chega no fragmento do link enviado por email, vale uma vez e vence no prazo. Token vencido, já usado, adulterado ou de email que a conta já não tem respondem o mesmo 400.",
+        "operationId" : "confirmarEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmacaoDeEmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Email confirmado."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Confirma o email da conta pelo token do link",
         "tags" : [ "Autenticação" ]
       }
     },
@@ -1285,6 +1353,34 @@
           }
         },
         "summary" : "Conta do usuário do token",
+        "tags" : [ "Usuário" ]
+      }
+    },
+    "/usuarios/eu/confirmacao-de-email" : {
+      "post" : {
+        "description" : "Só para o email da própria conta. O link anterior deixa de valer. Um pedido por minuto e cinco por dia por conta, além do limite por IP.",
+        "operationId" : "reenviarConfirmacaoDeEmail",
+        "responses" : {
+          "202" : {
+            "description" : "Link enviado."
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Envia de novo o link de confirmação do email",
         "tags" : [ "Usuário" ]
       }
     }
