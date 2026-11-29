@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -54,13 +55,16 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
 
     private static final Set<String> ROTAS_PUBLICAS = RotasPublicas.mapeadasNoSpring();
 
-    private static final Map<String, String> CASOS_DE_ISOLAMENTO = Map.of(
-            "POST /monitoramentos", "criar_mesmoProdutoDoOutroUsuarioDeveSerAceitoSemRevelarOMonitoramentoAlheio",
-            "GET /monitoramentos", "listar_naoDeveMostrarMonitoramentoDoOutroUsuario",
-            "PATCH /monitoramentos/{id}", "alterar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito",
-            "DELETE /monitoramentos/{id}", "apagar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito",
-            "GET /usuarios/eu", "eu_deveDevolverSomenteAContaDoToken",
-            "POST /usuarios/eu/confirmacao-de-email", "reenvio_deveEmitirOLinkSomenteParaAContaDoToken");
+    private static final Map<String, String> CASOS_DE_ISOLAMENTO = Map.ofEntries(
+            Map.entry("POST /monitoramentos", "criar_mesmoProdutoDoOutroUsuarioDeveSerAceitoSemRevelarOMonitoramentoAlheio"),
+            Map.entry("GET /monitoramentos", "listar_naoDeveMostrarMonitoramentoDoOutroUsuario"),
+            Map.entry("PATCH /monitoramentos/{id}", "alterar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito"),
+            Map.entry("DELETE /monitoramentos/{id}", "apagar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito"),
+            Map.entry("GET /usuarios/eu", "eu_deveDevolverSomenteAContaDoToken"),
+            Map.entry("PATCH /usuarios/eu", "dados_deveAlterarSomenteAContaDoToken"),
+            Map.entry("PATCH /usuarios/eu/senha", "senha_deveConferirSomenteASenhaDaContaDoToken"),
+            Map.entry("POST /usuarios/eu/senha/definicao", "definicao_deveConsultarSomenteAContaDoToken"),
+            Map.entry("POST /usuarios/eu/confirmacao-de-email", "reenvio_deveEmitirOLinkSomenteParaAContaDoToken"));
 
     @Autowired
     private WebApplicationContext contexto;
@@ -200,6 +204,38 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
         como(intruso, get("/usuarios/eu"))
                 .andExpect(jsonPath("$.id").value(intruso))
                 .andExpect(jsonPath("$.email").value("intruso@umbra.dev"));
+    }
+
+    @Test
+    void dados_deveAlterarSomenteAContaDoToken() throws Exception {
+        como(intruso, patch("/usuarios/eu").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nomeExibicao\": \"Renomeado\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(intruso));
+
+        como(dono, get("/usuarios/eu")).andExpect(jsonPath("$.nomeExibicao").value(not("Renomeado")));
+    }
+
+    @Test
+    void senha_deveConferirSomenteASenhaDaContaDoToken() throws Exception {
+        String hashDoDono = jdbc.queryForObject("SELECT senha_hash FROM usuario WHERE id = ?", String.class, dono);
+
+        como(intruso, patch("/usuarios/eu/senha").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"senhaAtual\": \"qualquer-senha-do-teste\", \"novaSenha\": \"senha-nova-do-intruso\"}"))
+                .andExpect(status().is4xxClientError());
+
+        assertThat(jdbc.queryForObject("SELECT senha_hash FROM usuario WHERE id = ?", String.class, dono))
+                .isEqualTo(hashDoDono);
+    }
+
+    @Test
+    void definicao_deveConsultarSomenteAContaDoToken() throws Exception {
+        jdbc.update("UPDATE usuario SET senha_hash = NULL, discord_id = 'discord-do-dono' WHERE id = ?", dono);
+
+        como(intruso, post("/usuarios/eu/senha/definicao")).andExpect(status().isConflict());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
+                .isZero();
     }
 
     @Test

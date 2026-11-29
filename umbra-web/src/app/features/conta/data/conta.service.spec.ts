@@ -17,15 +17,20 @@ const USUARIO = {
   uf: 'SP',
   criadoEm: '2026-11-19T12:00:00Z',
   emailConfirmado: false,
+  temSenha: true,
 };
 
 describe('ContaService', () => {
   let http: HttpTestingController;
   let conta: ContaService;
   let marcarEmailConfirmado: ReturnType<typeof vi.fn>;
+  let atualizarUsuario: ReturnType<typeof vi.fn>;
+  let sair: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     marcarEmailConfirmado = vi.fn();
+    atualizarUsuario = vi.fn();
+    sair = vi.fn();
     const api = new ApiConfiguration();
     api.rootUrl = API;
     TestBed.configureTestingModule({
@@ -34,7 +39,7 @@ describe('ContaService', () => {
         provideHttpClientTesting(),
         { provide: ApiConfiguration, useValue: api },
         { provide: CONFIGURACAO_AMBIENTE, useValue: { apiUrl: API, loginGoogle: false } },
-        { provide: SessaoService, useValue: { marcarEmailConfirmado } },
+        { provide: SessaoService, useValue: { marcarEmailConfirmado, atualizarUsuario, sair } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -51,6 +56,8 @@ describe('ContaService', () => {
       nome: 'Ana Maria da Silva',
       email: 'ana@exemplo.com',
       emailConfirmado: false,
+      temSenha: true,
+      cep: '01310100',
       regiao: 'São Paulo/SP',
       membroDesde: '19 de novembro de 2026',
     });
@@ -89,5 +96,72 @@ describe('ContaService', () => {
 
     expect(await resultado).toBe('ja-confirmado');
     expect(marcarEmailConfirmado).toHaveBeenCalledTimes(1);
+  });
+
+  it('altera os dados e atualiza o nome na sessao', async () => {
+    const resultado = conta.atualizarDados({ nome: 'Ana', cep: null });
+    const pedido = http.expectOne(`${API}/usuarios/eu`);
+    expect(pedido.request.method).toBe('PATCH');
+    expect(pedido.request.body).toEqual({ nomeExibicao: 'Ana', cep: null });
+    const resposta = { ...USUARIO, nomeExibicao: 'Ana', cep: null, cidade: null, uf: null };
+    pedido.flush(resposta);
+
+    const recebido = await resultado;
+    expect(recebido.tipo === 'ok' && recebido.dados.nome).toBe('Ana');
+    expect(atualizarUsuario).toHaveBeenCalledWith(resposta);
+  });
+
+  it('devolve os campos recusados pela API', async () => {
+    const resultado = conta.atualizarDados({ nome: 'Ana', cep: '0131' });
+    http.expectOne(`${API}/usuarios/eu`).flush(
+      { status: 400, erros: [{ campo: 'cep', mensagem: 'deve ter 8 dígitos' }] },
+      { status: 400, statusText: 'erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+
+    expect(await resultado).toEqual({ tipo: 'invalido', erros: [{ campo: 'cep', mensagem: 'deve ter 8 dígitos' }] });
+    expect(atualizarUsuario).not.toHaveBeenCalled();
+  });
+
+  it('traduz a falha em mensagem legivel', async () => {
+    const resultado = conta.atualizarDados({ nome: 'Ana', cep: null });
+    http.expectOne(`${API}/usuarios/eu`).flush(null, { status: 500, statusText: 'erro' });
+
+    const recebido = await resultado;
+    expect(recebido.tipo).toBe('falha');
+  });
+
+  it('troca a senha e encerra a sessao local', async () => {
+    const resultado = conta.trocarSenha({ senhaAtual: 'atual-do-teste-123', novaSenha: 'nova-do-teste-1234' });
+    const pedido = http.expectOne(`${API}/usuarios/eu/senha`);
+    expect(pedido.request.method).toBe('PATCH');
+    expect(pedido.request.body).toEqual({ senhaAtual: 'atual-do-teste-123', novaSenha: 'nova-do-teste-1234' });
+    pedido.flush(null, { status: 204, statusText: 'ok' });
+
+    expect(await resultado).toEqual({ tipo: 'ok' });
+    expect(sair).toHaveBeenCalledTimes(1);
+  });
+
+  it('senha atual recusada nao encerra a sessao', async () => {
+    const resultado = conta.trocarSenha({ senhaAtual: 'errada-do-teste-12', novaSenha: 'nova-do-teste-1234' });
+    http.expectOne(`${API}/usuarios/eu/senha`).flush(
+      { status: 400, erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] },
+      { status: 400, statusText: 'erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+
+    expect(await resultado).toEqual({ tipo: 'invalido', erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] });
+    expect(sair).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [202, 'enviado'],
+    [429, 'aguarde'],
+    [409, 'falha'],
+  ])('pede o link de definicao e trata %i como %s', async (status, esperado) => {
+    const resultado = conta.pedirDefinicaoDeSenha();
+    const pedido = http.expectOne(`${API}/usuarios/eu/senha/definicao`);
+    expect(pedido.request.method).toBe('POST');
+    pedido.flush(null, { status, statusText: 'x' });
+
+    expect(await resultado).toBe(esperado);
   });
 });

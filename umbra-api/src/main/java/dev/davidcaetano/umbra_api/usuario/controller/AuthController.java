@@ -1,7 +1,11 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
 import dev.davidcaetano.umbra_api.usuario.dto.request.ConfirmacaoDeEmailRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.PedidoDeLinkRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.RedefinicaoDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.service.ConfirmacaoDeEmailService;
+import dev.davidcaetano.umbra_api.usuario.service.CredenciaisDaContaService;
+import dev.davidcaetano.umbra_api.usuario.service.RecuperacaoDeSenhaService;
 import dev.davidcaetano.umbra_api.usuario.service.LimitesDaConta;
 import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.CadastroRequest;
@@ -29,6 +33,8 @@ public class AuthController implements AuthApi {
     private final LoginExternoService loginExternoService;
     private final ConfirmacaoDeEmailService confirmacaoDeEmail;
     private final LimitesDaConta limites;
+    private final RecuperacaoDeSenhaService recuperacaoDeSenha;
+    private final CredenciaisDaContaService credenciais;
 
     @Override
     @PostMapping("/cadastro")
@@ -57,5 +63,22 @@ public class AuthController implements AuthApi {
                                HttpServletRequest requisicao) {
         limites.exigirConfirmacao(requisicao.getRemoteAddr());
         confirmacaoDeEmail.confirmar(confirmacao.token());
+    }
+
+    @Override
+    @PostMapping("/senha/esqueci")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void esqueciASenha(@Valid @RequestBody PedidoDeLinkRequest pedido, HttpServletRequest requisicao) {
+        limites.exigirPedidoDeLink(requisicao.getRemoteAddr());
+        recuperacaoDeSenha.solicitar(pedido.email());
+    }
+
+    @Override
+    @PostMapping("/senha/redefinir")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void redefinirSenha(@Valid @RequestBody RedefinicaoDeSenhaRequest redefinicao,
+                               HttpServletRequest requisicao) {
+        limites.exigirUsoDeLink(requisicao.getRemoteAddr());
+        credenciais.redefinirPorLink(redefinicao.token(), redefinicao.novaSenha());
     }
 }

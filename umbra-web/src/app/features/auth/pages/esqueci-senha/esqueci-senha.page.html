@@ -1,0 +1,36 @@
+<umbra-moldura-entrada>
+  <h1 class="font-titulo text-secao">Esqueci minha senha</h1>
+  <p class="mt-1 mb-6 text-texto-secundario">Enviamos um link para criar uma senha nova.</p>
+
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate class="flex flex-col gap-4">
+    @switch (resultado()) {
+      @case ('enviado') {
+        <umbra-aviso-de-formulario>{{ 'Se houver conta com este email, o link chega em alguns minutos. Ele vale por 30 minutos.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+      }
+      @case ('aguarde') {
+        <umbra-aviso-de-formulario tipo="erro">{{ 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+      }
+      @case ('falha') {
+        <umbra-aviso-de-formulario tipo="erro">{{ 'Não foi possível enviar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+      }
+    }
+    <umbra-campo
+      idCampo="esqueci-email"
+      rotulo="Email"
+      tipo="email"
+      autocomplete="username"
+      [controle]="formulario.controls.email"
+      [erro]="mensagem(formulario.controls.email)"
+    />
+    <button
+      type="submit"
+      class="mt-2 inline-flex min-h-12 items-center justify-center gap-2 botao-principal px-4 text-valor"
+      [disabled]="enviando()"
+      [attr.aria-busy]="enviando() ? 'true' : null"
+    >
+      {{ enviando() ? 'Enviando…' : 'Enviar link' }}
+    </button>
+  </form>
+
+  <p class="mt-6 text-center"><a routerLink="/entrar" class="inline-flex min-h-11 items-center text-ambiente link-texto">Voltar para entrar</a></p>
+</umbra-moldura-entrada>

@@ -3,9 +3,11 @@
   <p class="mt-1 mb-6 text-texto-secundario">Acompanhe seus monitoramentos e receba os avisos.</p>
 
   @if (sessaoExpirada()) {
-    <umbra-aviso class="mb-6">{{ 'Sua sessão expirou. Entre de novo para voltar de onde parou.' | frasesEmLinhas }}</umbra-aviso>
+    <umbra-aviso-de-formulario class="mb-6">{{ 'Sua sessão expirou. Entre de novo para voltar de onde parou.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+  } @else if (senhaAlterada()) {
+    <umbra-aviso-de-formulario class="mb-6">{{ 'Senha alterada. Entre com a senha nova.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
   } @else if (contaCriada()) {
-    <umbra-aviso class="mb-6">{{ 'Conta criada. Entre com seu email e senha.' | frasesEmLinhas }}</umbra-aviso>
+    <umbra-aviso-de-formulario class="mb-6">{{ 'Conta criada. Entre com seu email e senha.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
   }
 
   <umbra-botoes-login-externo [provedores]="provedores" [saindo]="saindoPara()" (escolher)="entrarCom($event)" />
@@ -16,9 +18,9 @@
 
   <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate class="flex flex-col gap-4">
     @if (falha() === 'credenciais') {
-      <umbra-aviso tipo="erro">Email ou senha incorretos.</umbra-aviso>
+      <umbra-aviso-de-formulario tipo="erro">Email ou senha incorretos.</umbra-aviso-de-formulario>
     } @else if (falha() === 'falha') {
-      <umbra-aviso tipo="erro">{{ 'Não foi possível entrar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso>
+      <umbra-aviso-de-formulario tipo="erro">{{ 'Não foi possível entrar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
     }
     <umbra-campo
       idCampo="entrar-email"
@@ -36,6 +38,7 @@
       [controle]="formulario.controls.senha"
       [erro]="mensagem(formulario.controls.senha)"
     />
+    <p class="-mt-2 text-end"><a routerLink="/esqueci-senha" class="inline-flex min-h-11 items-center text-apoio text-ambiente link-texto">Esqueci minha senha</a></p>
     <button
       type="submit"
       class="mt-2 inline-flex min-h-12 items-center justify-center gap-2 botao-principal px-4 text-valor"

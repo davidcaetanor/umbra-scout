@@ -1,6 +1,7 @@
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { Api } from '../../api/api';
 import { buscarUsuarioAtual } from '../../api/fn/usuario/buscar-usuario-atual';
+import { UsuarioResponse } from '../../api/models/usuario-response';
 import { casoDe } from '../erro';
 import { nomeCurto } from './nome-curto';
 import { TokenDaSessao } from './token-da-sessao';
@@ -30,6 +31,10 @@ export class SessaoService {
     this.tokenDaSessao.limpar();
   }
 
+  atualizarUsuario(resposta: UsuarioResponse): void {
+    this.atual.set(paraUsuarioDaSessao(resposta));
+  }
+
   marcarEmailConfirmado(): void {
     this.atual.update((usuario) => (usuario === null ? null : { ...usuario, emailConfirmado: true }));
   }
@@ -38,12 +43,7 @@ export class SessaoService {
     try {
       const resposta = await this.api.invoke(buscarUsuarioAtual);
       if (this.tokenDaSessao.token() === token) {
-        this.atual.set({
-          nome: nomeCurto(resposta.nomeExibicao) || resposta.email,
-          nomeCompleto: resposta.nomeExibicao,
-          email: resposta.email,
-          emailConfirmado: resposta.emailConfirmado,
-        });
+        this.atualizarUsuario(resposta);
       }
     } catch (erro) {
       if (casoDe(erro).tipo === 'nao-encontrado') {
@@ -51,4 +51,13 @@ export class SessaoService {
       }
     }
   }
+}
+
+function paraUsuarioDaSessao(resposta: UsuarioResponse): UsuarioDaSessao {
+  return {
+    nome: nomeCurto(resposta.nomeExibicao) || resposta.email,
+    nomeCompleto: resposta.nomeExibicao,
+    email: resposta.email,
+    emailConfirmado: resposta.emailConfirmado,
+  };
 }

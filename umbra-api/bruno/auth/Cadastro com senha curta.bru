@@ -13,7 +13,7 @@ post {
 body:json {
   {
     "email": "senha-curta@umbra.invalid",
-    "senha": "curta12",
+    "senha": "quatorze-chars",
     "nomeExibicao": "Senha curta"
   }
 }
@@ -21,4 +21,8 @@ body:json {
 assert {
   res.status: eq 400
   res.body.type: eq https://umbra.dev/erros/parametro-invalido
+}
+
+docs {
+  A senha nova precisa de pelo menos 15 caracteres; esta tem 14.
 }

@@ -41,9 +41,18 @@ function casoDoErroHttp(erro: unknown, rotaDeAutenticacao: boolean): CasoDeErro 
   }
 }
 
+// Rota sem corpo de sucesso é gerada com responseType 'text', e o Angular entrega o ProblemDetail do erro como texto.
 function problemaDe(erro: HttpErrorResponse): Partial<Problema> | null {
-  const corpo: unknown = erro.error;
+  const corpo = typeof erro.error === 'string' ? jsonOuNulo(erro.error) : (erro.error as unknown);
   return typeof corpo === 'object' && corpo !== null ? (corpo as Partial<Problema>) : null;
+}
+
+function jsonOuNulo(texto: string): unknown {
+  try {
+    return JSON.parse(texto) as unknown;
+  } catch {
+    return null;
+  }
 }
 
 function detalheDe(problema: Partial<Problema> | null): string | null {

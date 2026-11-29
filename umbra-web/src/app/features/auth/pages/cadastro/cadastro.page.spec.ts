@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AuthService } from '../../data/auth.service';
 import { CadastroPage } from './cadastro.page';
+import { OUTRA_SENHA_VALIDA, SENHA_VALIDA } from '../../../../shared/formulario/senhas-de-teste';
 
 describe('CadastroPage', () => {
   let fixture: ComponentFixture<CadastroPage>;
@@ -35,8 +36,8 @@ describe('CadastroPage', () => {
   async function preencherEEnviar(tela: HTMLElement): Promise<void> {
     preencher(tela, 'cadastro-nome', 'Ana');
     preencher(tela, 'cadastro-email', 'ana@exemplo.com');
-    preencher(tela, 'cadastro-senha', 'segredo123');
-    preencher(tela, 'cadastro-confirmacao', 'segredo123');
+    preencher(tela, 'cadastro-senha', SENHA_VALIDA);
+    preencher(tela, 'cadastro-confirmacao', SENHA_VALIDA);
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
   }
@@ -53,16 +54,16 @@ describe('CadastroPage', () => {
     const tela = await abrir();
 
     expect(tela.querySelector('umbra-botoes-login-externo button')?.textContent).toContain('Continuar com Discord');
-    expect(erroDe(tela, 'cadastro-senha')).toContain('Mínimo de 8 caracteres.');
+    expect(erroDe(tela, 'cadastro-senha')).toContain('Mínimo de 15 caracteres.');
   });
 
   it('exige senha com o minimo do contrato', async () => {
     const tela = await abrir();
 
-    preencher(tela, 'cadastro-senha', 'curta');
+    preencher(tela, 'cadastro-senha', 'a'.repeat(14));
     await fixture.whenStable();
 
-    expect(erroDe(tela, 'cadastro-senha')).toContain('Use pelo menos 8 caracteres.');
+    expect(erroDe(tela, 'cadastro-senha')).toContain('Use pelo menos 15 caracteres.');
   });
 
   it('recusa senha acima do limite do bcrypt', async () => {
@@ -89,7 +90,7 @@ describe('CadastroPage', () => {
 
     preencher(tela, 'cadastro-nome', 'Ana');
     preencher(tela, 'cadastro-email', 'ana@exemplo.com');
-    preencher(tela, 'cadastro-senha', 'segredo123');
+    preencher(tela, 'cadastro-senha', SENHA_VALIDA);
     preencher(tela, 'cadastro-confirmacao', 'segredo124');
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
@@ -101,10 +102,10 @@ describe('CadastroPage', () => {
 
   it('confere de novo a senha repetida quando a senha muda depois', async () => {
     const tela = await abrir();
-    preencher(tela, 'cadastro-senha', 'segredo123');
-    preencher(tela, 'cadastro-confirmacao', 'segredo123');
+    preencher(tela, 'cadastro-senha', SENHA_VALIDA);
+    preencher(tela, 'cadastro-confirmacao', SENHA_VALIDA);
 
-    preencher(tela, 'cadastro-senha', 'segredo999');
+    preencher(tela, 'cadastro-senha', OUTRA_SENHA_VALIDA);
     await fixture.whenStable();
 
     expect(erroDe(tela, 'cadastro-confirmacao')).toContain('As senhas não são iguais.');
@@ -116,7 +117,7 @@ describe('CadastroPage', () => {
 
     await preencherEEnviar(tela);
 
-    expect(auth.cadastrar).toHaveBeenCalledWith({ nome: 'Ana', email: 'ana@exemplo.com', senha: 'segredo123' });
+    expect(auth.cadastrar).toHaveBeenCalledWith({ nome: 'Ana', email: 'ana@exemplo.com', senha: SENHA_VALIDA });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/monitoramentos');
   });
 
@@ -168,8 +169,8 @@ describe('CadastroPage', () => {
 
     preencher(tela, 'cadastro-nome', 'Ana');
     preencher(tela, 'cadastro-email', 'ana@exemplo.com');
-    preencher(tela, 'cadastro-senha', 'segredo123');
-    preencher(tela, 'cadastro-confirmacao', 'segredo123');
+    preencher(tela, 'cadastro-senha', SENHA_VALIDA);
+    preencher(tela, 'cadastro-confirmacao', SENHA_VALIDA);
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
 

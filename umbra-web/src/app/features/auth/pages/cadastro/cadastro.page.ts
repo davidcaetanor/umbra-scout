@@ -4,9 +4,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { ROTA_DE_ENTRADA, destinoInterno } from '../../../../core/navegacao/destino-interno';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
-import { AvisoComponent } from '../../components/aviso/aviso.component';
+import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
 import { BotoesLoginExternoComponent } from '../../components/botoes-login-externo/botoes-login-externo.component';
-import { CampoComponent } from '../../components/campo/campo.component';
+import { CampoComponent } from '../../../../shared/formulario/campo/campo.component';
 import { MolduraEntradaComponent } from '../../components/moldura-entrada/moldura-entrada.component';
 import { ProvedorExterno, ResultadoCadastro } from '../../data/auth.modelos';
 import { AuthService } from '../../data/auth.service';
@@ -15,12 +15,11 @@ import { destravarAoVoltar } from '../destravar-ao-voltar';
 import {
   MAXIMO_DO_EMAIL,
   MAXIMO_DO_NOME,
-  MINIMO_DA_SENHA,
   focarPrimeiroInvalido,
   igualAoCampo,
   mensagemDoCampo,
-  senhaDentroDoLimite,
-} from '../formulario';
+} from '../../../../shared/formulario/formulario';
+import { MINIMO_DA_SENHA, validadoresDaSenhaNova } from '../../../../shared/formulario/senha';
 
 @Component({
   selector: 'umbra-cadastro-page',
@@ -28,7 +27,7 @@ import {
     FrasesEmLinhasPipe,
     ReactiveFormsModule,
     RouterLink,
-    AvisoComponent,
+    AvisoDeFormularioComponent,
     BotoesLoginExternoComponent,
     CampoComponent,
     MolduraEntradaComponent,
@@ -46,7 +45,7 @@ export class CadastroPage {
   protected readonly formulario = inject(NonNullableFormBuilder).group({
     nome: ['', [Validators.required, Validators.maxLength(MAXIMO_DO_NOME)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(MAXIMO_DO_EMAIL)]],
-    senha: ['', [Validators.required, Validators.minLength(MINIMO_DA_SENHA), senhaDentroDoLimite]],
+    senha: ['', [Validators.required, ...validadoresDaSenhaNova]],
     confirmacao: ['', [Validators.required, igualAoCampo('senha')]],
   });
 

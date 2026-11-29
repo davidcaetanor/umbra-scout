@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { Router, RouterLink } from '@angular/router';
 import { destinoInterno } from '../../../../core/navegacao/destino-interno';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
-import { AvisoComponent } from '../../components/aviso/aviso.component';
+import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
 import { BotoesLoginExternoComponent } from '../../components/botoes-login-externo/botoes-login-externo.component';
 import { MolduraEntradaComponent } from '../../components/moldura-entrada/moldura-entrada.component';
 import { ProvedorExterno } from '../../data/auth.modelos';
@@ -31,7 +31,7 @@ export function mensagemDoMotivo(motivo: string): string {
 
 @Component({
   selector: 'umbra-retorno-page',
-  imports: [FrasesEmLinhasPipe, RouterLink, AvisoComponent, BotoesLoginExternoComponent, MolduraEntradaComponent],
+  imports: [FrasesEmLinhasPipe, RouterLink, AvisoDeFormularioComponent, BotoesLoginExternoComponent, MolduraEntradaComponent],
   templateUrl: './retorno.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

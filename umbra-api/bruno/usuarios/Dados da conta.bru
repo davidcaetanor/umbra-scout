@@ -1,0 +1,33 @@
+meta {
+  name: Dados da conta
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/usuarios/eu
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nomeExibicao": "Nome alterado pelo Bruno",
+    "cep": "01310-100"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.nomeExibicao: eq Nome alterado pelo Bruno
+  res.body.cep: eq "01310100"
+  res.body.temSenha: eq true
+}
+
+docs {
+  CEP ausente, nulo ou vazio remove CEP, cidade e UF. CEP que o ViaCEP não conhece é gravado sem cidade e UF.
+}

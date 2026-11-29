@@ -19,7 +19,8 @@ class LimitesDaContaTest {
     private static final Duration JANELA = Duration.ofHours(1);
 
     private final LimitesDaConta limites = new LimitesDaConta(new LimitePorIp("cadastro", 2, JANELA),
-            new LimitePorIp("confirmacao-de-email", 1, JANELA), new LimitePorIp("reenvio-de-confirmacao", 1, JANELA));
+            new LimitePorIp("confirmacao-de-email", 1, JANELA), new LimitePorIp("reenvio-de-confirmacao", 1, JANELA),
+            new LimitePorIp("pedido-de-link", 1, JANELA), new LimitePorIp("uso-de-link", 1, JANELA));
 
     @Test
     void deveRecusarCom429DepoisDoLimiteDoIpERegistrarQualLimiteBateu(CapturedOutput saida) {
@@ -41,6 +42,17 @@ class LimitesDaContaTest {
         assertThatThrownBy(() -> limites.exigirConfirmacao("203.0.113.7"))
                 .isInstanceOf(TentativasDemaisException.class);
         assertThatThrownBy(() -> limites.exigirReenvio("203.0.113.7"))
+                .isInstanceOf(TentativasDemaisException.class);
+    }
+
+    @Test
+    void pedidoEUsoDeLinkDevemTerBaldesProprios() {
+        limites.exigirPedidoDeLink("203.0.113.7");
+        limites.exigirUsoDeLink("203.0.113.7");
+
+        assertThatThrownBy(() -> limites.exigirPedidoDeLink("203.0.113.7"))
+                .isInstanceOf(TentativasDemaisException.class);
+        assertThatThrownBy(() -> limites.exigirUsoDeLink("203.0.113.7"))
                 .isInstanceOf(TentativasDemaisException.class);
     }
 }

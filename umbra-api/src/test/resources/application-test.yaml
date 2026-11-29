@@ -23,6 +23,8 @@ umbra:
       cadastro: 100000
       confirmacao: 100000
       reenvio: 100000
+      pedido-de-link: 100000
+      uso-de-link: 100000
   ofertas:
     validade-dos-destaques: 0s
   cors:

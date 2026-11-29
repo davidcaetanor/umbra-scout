@@ -26,6 +26,12 @@ describe('converterErroHttp', () => {
     expect(caso(resposta(400, corpo))).toEqual({ tipo: 'invalido', campos: [{ campo: 'email', mensagem: 'inválido' }] });
   });
 
+  it('le o ProblemDetail que chega como texto em rota sem corpo de sucesso', () => {
+    const corpo = JSON.stringify({ status: 409, detail: 'Esta conta ainda não tem senha.' });
+
+    expect(caso(resposta(409, corpo))).toEqual({ tipo: 'conflito', detalhe: 'Esta conta ainda não tem senha.' });
+  });
+
   it('400 sem ProblemDetail vira invalido sem campos', () => {
     expect(caso(resposta(400, 'texto'))).toEqual({ tipo: 'invalido', campos: [] });
   });

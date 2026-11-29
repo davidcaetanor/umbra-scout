@@ -1,5 +1,7 @@
 package dev.davidcaetano.umbra_api.usuario.dto.request;
 
+import dev.davidcaetano.umbra_api.comum.SenhasDeTeste;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -16,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CadastroRequestTest {
 
     private static final String EMAIL = "usuario_xanisvaldo@exemplo.com";
-    private static final String SENHA = "senha-forte";
+    private static final String SENHA = SenhasDeTeste.VALIDA;
 
     private static ValidatorFactory fabrica;
     private static Validator validador;
@@ -42,16 +44,17 @@ class CadastroRequestTest {
     }
 
     @Test
-    void deveRecusarSenhaComMenosDe8Caracteres() {
-        assertThat(camposInvalidos(cadastro(EMAIL, "1234567", "Xanisvaldo")))
+    void deveRecusarSenhaAbaixoDoMinimoEAceitarNoMinimo() {
+        assertThat(camposInvalidos(cadastro(EMAIL, SenhasDeTeste.ABAIXO_DO_MINIMO, "Xanisvaldo")))
                 .containsExactly("senha");
+        assertThat(camposInvalidos(cadastro(EMAIL, SenhasDeTeste.NO_MINIMO, "Xanisvaldo"))).isEmpty();
     }
 
     @Test
     void deveAceitarSenhaDe72BytesERecusarDe73() {
         assertThat(camposInvalidos(cadastro(EMAIL, "a".repeat(72), "Xanisvaldo"))).isEmpty();
         assertThat(camposInvalidos(cadastro(EMAIL, "a".repeat(73), "Xanisvaldo")))
-                .containsExactly("senhaDentroDoLimiteDoBcrypt");
+                .containsExactly("senha");
     }
 
     @Test
@@ -59,7 +62,7 @@ class CadastroRequestTest {
         String trintaESeteCaracteresComDoisBytesCada = "ç".repeat(37);
 
         assertThat(camposInvalidos(cadastro(EMAIL, trintaESeteCaracteresComDoisBytesCada,
-                "Xanisvaldo"))).containsExactly("senhaDentroDoLimiteDoBcrypt");
+                "Xanisvaldo"))).containsExactly("senha");
     }
 
     @Test

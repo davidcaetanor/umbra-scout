@@ -1,0 +1,57 @@
+<section class="rounded-bloco border-2 border-filete bg-superficie p-4 tablet:p-6" aria-labelledby="dados-titulo">
+  <div class="flex items-baseline justify-between gap-4">
+    <h2 id="dados-titulo" class="font-titulo text-subtitulo">Seus dados</h2>
+    @if (!editando()) {
+      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" (click)="editar()">Editar</button>
+    }
+  </div>
+
+  @if (!editando()) {
+    <dl class="mt-4 grid gap-x-8 gap-y-4 tablet:grid-cols-[max-content_1fr]">
+      <dt class="text-apoio text-texto-secundario">Nome</dt>
+      <dd class="min-w-0 break-words">{{ dados().nome }}</dd>
+      <dt class="text-apoio text-texto-secundario">Região</dt>
+      <dd>{{ dados().regiao ?? (cepExibido() ? 'CEP ' + cepExibido() : 'Não informada') }}</dd>
+      <dt class="text-apoio text-texto-secundario">No Umbra desde</dt>
+      <dd>{{ dados().membroDesde }}</dd>
+    </dl>
+    @if (cepSemRegiao()) {
+      <umbra-aviso-de-formulario class="mt-4">{{ 'Não achamos a cidade deste CEP. Ele foi salvo assim mesmo.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+    }
+  } @else {
+    <form class="mt-4 flex flex-col gap-4" novalidate [formGroup]="formulario" (ngSubmit)="enviar()">
+      <umbra-campo
+        idCampo="dados-nome"
+        rotulo="Nome"
+        autocomplete="name"
+        [controle]="formulario.controls.nome"
+        [erro]="mensagem(formulario.controls.nome)"
+      />
+      <umbra-campo
+        idCampo="dados-cep"
+        rotulo="CEP (opcional)"
+        autocomplete="postal-code"
+        dica="Serve só para mostrar sua região. Apague o campo para remover."
+        [controle]="formulario.controls.cep"
+        [erro]="mensagem(formulario.controls.cep)"
+      />
+      @if (falha(); as texto) {
+        <umbra-aviso-de-formulario tipo="erro">{{ texto | frasesEmLinhas }}</umbra-aviso-de-formulario>
+      }
+      <div class="flex flex-col gap-3 tablet:flex-row">
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center justify-center botao-principal px-4"
+          [disabled]="salvando()"
+          [attr.aria-busy]="salvando() ? 'true' : null"
+        >
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+        <button type="button" class="inline-flex min-h-11 items-center justify-center botao-secundario px-4" [disabled]="salvando()" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  }
+  <p role="status" aria-live="polite" class="mt-4 text-apoio text-texto-secundario empty:hidden">@if (salvo()) {Dados salvos.}</p>
+</section>

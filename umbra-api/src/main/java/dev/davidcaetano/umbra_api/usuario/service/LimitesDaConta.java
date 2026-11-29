@@ -15,6 +15,8 @@ public class LimitesDaConta {
     private final LimitePorIp cadastro;
     private final LimitePorIp confirmacao;
     private final LimitePorIp reenvio;
+    private final LimitePorIp pedidoDeLink;
+    private final LimitePorIp usoDeLink;
 
     @Autowired
     public LimitesDaConta(ContaProperties propriedades) {
@@ -22,13 +24,20 @@ public class LimitesDaConta {
                 new LimitePorIp("confirmacao-de-email", propriedades.limitePorIp().confirmacao(),
                         propriedades.limitePorIp().janela()),
                 new LimitePorIp("reenvio-de-confirmacao", propriedades.limitePorIp().reenvio(),
+                        propriedades.limitePorIp().janela()),
+                new LimitePorIp("pedido-de-link", propriedades.limitePorIp().pedidoDeLink(),
+                        propriedades.limitePorIp().janela()),
+                new LimitePorIp("uso-de-link", propriedades.limitePorIp().usoDeLink(),
                         propriedades.limitePorIp().janela()));
     }
 
-    LimitesDaConta(LimitePorIp cadastro, LimitePorIp confirmacao, LimitePorIp reenvio) {
+    LimitesDaConta(LimitePorIp cadastro, LimitePorIp confirmacao, LimitePorIp reenvio, LimitePorIp pedidoDeLink,
+                   LimitePorIp usoDeLink) {
         this.cadastro = cadastro;
         this.confirmacao = confirmacao;
         this.reenvio = reenvio;
+        this.pedidoDeLink = pedidoDeLink;
+        this.usoDeLink = usoDeLink;
     }
 
     public void exigirCadastro(String ip) {
@@ -41,6 +50,14 @@ public class LimitesDaConta {
 
     public void exigirReenvio(String ip) {
         exigir(reenvio, ip);
+    }
+
+    public void exigirPedidoDeLink(String ip) {
+        exigir(pedidoDeLink, ip);
+    }
+
+    public void exigirUsoDeLink(String ip) {
+        exigir(usoDeLink, ip);
     }
 
     private static void exigir(LimitePorIp limite, String ip) {

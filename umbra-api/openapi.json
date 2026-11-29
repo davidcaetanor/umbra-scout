@@ -165,8 +165,8 @@
             "type" : "string"
           },
           "senha" : {
-            "maxLength" : 2147483647,
-            "minLength" : 8,
+            "description" : "De 15 caracteres a 72 bytes, sem regra de composição.",
+            "minLength" : 15,
             "type" : "string"
           }
         },
@@ -203,6 +203,22 @@
           }
         },
         "required" : [ "precoAlvoCentavos" ],
+        "type" : "object"
+      },
+      "DadosDaContaRequest" : {
+        "properties" : {
+          "cep" : {
+            "description" : "Ausente, nulo ou vazio remove o CEP, a cidade e a UF.",
+            "pattern" : "[0-9]{8}",
+            "type" : [ "string", "null" ]
+          },
+          "nomeExibicao" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nomeExibicao" ],
         "type" : "object"
       },
       "DestaquesResponse" : {
@@ -424,6 +440,18 @@
         "required" : [ "coletadoEm", "descontoPct", "expiraEm", "gratuito", "loja", "situacao", "url", "valorCentavos", "valorOriginalCentavos", "verificadoEm" ],
         "type" : "object"
       },
+      "PedidoDeLinkRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 320,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
       "PontoHistoricoResponse" : {
         "properties" : {
           "instante" : {
@@ -562,6 +590,22 @@
         "required" : [ "categoria", "id", "imagemUrl", "melhorPreco", "nome", "tipo" ],
         "type" : "object"
       },
+      "RedefinicaoDeSenhaRequest" : {
+        "properties" : {
+          "novaSenha" : {
+            "description" : "De 15 caracteres a 72 bytes, sem regra de composição.",
+            "minLength" : 15,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "novaSenha", "token" ],
+        "type" : "object"
+      },
       "SerieLojaResponse" : {
         "properties" : {
           "loja" : {
@@ -604,6 +648,22 @@
         "required" : [ "codigo" ],
         "type" : "object"
       },
+      "TrocaDeSenhaRequest" : {
+        "properties" : {
+          "novaSenha" : {
+            "description" : "De 15 caracteres a 72 bytes, sem regra de composição.",
+            "minLength" : 15,
+            "type" : "string"
+          },
+          "senhaAtual" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "novaSenha", "senhaAtual" ],
+        "type" : "object"
+      },
       "UsuarioResponse" : {
         "properties" : {
           "cep" : {
@@ -629,11 +689,14 @@
           "nomeExibicao" : {
             "type" : "string"
           },
+          "temSenha" : {
+            "type" : "boolean"
+          },
           "uf" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "cep", "cidade", "criadoEm", "email", "emailConfirmado", "id", "nomeExibicao", "uf" ],
+        "required" : [ "cep", "cidade", "criadoEm", "email", "emailConfirmado", "id", "nomeExibicao", "temSenha", "uf" ],
         "type" : "object"
       },
       "VariacaoResponse" : {
@@ -821,6 +884,72 @@
         },
         "security" : [ ],
         "summary" : "Troca o código do login externo por token",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/auth/senha/esqueci" : {
+      "post" : {
+        "description" : "Responde 202 com o mesmo corpo exista a conta ou não, para não revelar email cadastrado. Conta ativa recebe um link de uso único que vence em 30 minutos; conta só Discord ou Google recebe o link para criar a primeira senha. Pedidos acima do limite da conta são descartados em silêncio; o limite por IP responde 429.",
+        "operationId" : "esqueciASenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Pedido aceito."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Pede o link para criar uma senha nova",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/auth/senha/redefinir" : {
+      "post" : {
+        "description" : "O token chega no fragmento do link, vale uma vez e vence no prazo; recusa responde sempre o mesmo 400. A senha nova confirma o email, invalida os outros links e encerra todas as sessões.",
+        "operationId" : "redefinirSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedefinicaoDeSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Senha gravada; entre com a senha nova."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Grava a senha nova pelo token do link",
         "tags" : [ "Autenticação" ]
       }
     },
@@ -1354,6 +1483,46 @@
         },
         "summary" : "Conta do usuário do token",
         "tags" : [ "Usuário" ]
+      },
+      "patch" : {
+        "description" : "O CEP passa pelo mesmo enriquecimento do cadastro; CEP não encontrado ou ViaCEP fora do ar gravam o CEP sem cidade e UF. CEP ausente, nulo ou vazio remove CEP, cidade e UF.",
+        "operationId" : "atualizarDadosDaConta",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DadosDaContaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioResponse"
+                }
+              }
+            },
+            "description" : "Dados alterados."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Altera o nome e o CEP da conta",
+        "tags" : [ "Usuário" ]
       }
     },
     "/usuarios/eu/confirmacao-de-email" : {
@@ -1381,6 +1550,72 @@
           }
         },
         "summary" : "Envia de novo o link de confirmação do email",
+        "tags" : [ "Usuário" ]
+      }
+    },
+    "/usuarios/eu/senha" : {
+      "patch" : {
+        "description" : "Exige a senha atual. Encerra todas as sessões da conta, inclusive a desta requisição, e avisa o email da conta. Senha atual errada responde 400 com erro no campo `senhaAtual`.",
+        "operationId" : "trocarSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrocaDeSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Senha trocada; entre de novo com a senha nova."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Troca a senha de quem já tem senha",
+        "tags" : [ "Usuário" ]
+      }
+    },
+    "/usuarios/eu/senha/definicao" : {
+      "post" : {
+        "description" : "A senha nunca é criada direto pela sessão: o link vai ao email da conta, vale uma vez e vence em 30 minutos. Um pedido por minuto e cinco por dia por conta, além do limite por IP.",
+        "operationId" : "pedirDefinicaoDeSenha",
+        "responses" : {
+          "202" : {
+            "description" : "Link enviado."
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Envia o link para a conta só Discord ou Google criar senha",
         "tags" : [ "Usuário" ]
       }
     }

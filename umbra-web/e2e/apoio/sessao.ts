@@ -11,6 +11,7 @@ export const USUARIO = {
   uf: null,
   criadoEm: '2026-11-01T00:00:00Z',
   emailConfirmado: true,
+  temSenha: true,
 };
 
 export function tokenQueExpiraEm(segundos: number): string {

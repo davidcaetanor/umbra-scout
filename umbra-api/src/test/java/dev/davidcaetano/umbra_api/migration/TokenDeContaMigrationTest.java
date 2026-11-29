@@ -1,8 +1,11 @@
 package dev.davidcaetano.umbra_api.migration;
 
 import dev.davidcaetano.umbra_api.comum.IntegrationTestBase;
+import dev.davidcaetano.umbra_api.usuario.enums.FinalidadeDoToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;
@@ -43,6 +46,15 @@ class TokenDeContaMigrationTest extends IntegrationTestBase {
         assertThatThrownBy(() -> inserirToken("REDEFINICAO_SEM_MIGRATION", HASH, "interval '1 hour'"))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("ck_token_conta_finalidade");
+    }
+
+    @ParameterizedTest
+    @EnumSource(FinalidadeDoToken.class)
+    void deveAceitarCadaFinalidadeDoEnum(FinalidadeDoToken finalidade) {
+        inserirToken(finalidade.name(), HASH, "interval '1 hour'");
+
+        assertThat(jdbc.queryForObject("SELECT finalidade FROM token_de_conta", String.class))
+                .isEqualTo(finalidade.name());
     }
 
     @Test

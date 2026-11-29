@@ -9,3 +9,7 @@
 274893b0b4990eeb202180f46088d35b9d5a4970:umbra-web/e2e/larguras.spec.ts:generic-api-key:16
 274893b0b4990eeb202180f46088d35b9d5a4970:umbra-web/src/app/features/auth/pages/confirmar-email/confirmar-email.page.spec.ts:generic-api-key:9
 669a40a26908aa0f7a45524819244ccc89e09a97:umbra-api/src/test/java/dev/davidcaetano/umbra_api/usuario/email/EnvioDaConfirmacaoDeEmailTest.java:generic-api-key:23
+
+# Token ficticio de redefinicao de senha nos testes da T5.2b, conferido em 29/11/2026
+5f7dd25f9b57fac0aa294e92b150b66e3e0e0b68:umbra-web/e2e/recuperacao-de-senha.spec.ts:generic-api-key:5
+5f7dd25f9b57fac0aa294e92b150b66e3e0e0b68:umbra-web/src/app/features/auth/pages/redefinir-senha/redefinir-senha.page.spec.ts:generic-api-key:8

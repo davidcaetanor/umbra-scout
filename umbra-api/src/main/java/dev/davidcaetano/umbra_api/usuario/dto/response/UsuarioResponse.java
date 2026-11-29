@@ -9,6 +9,7 @@ public record UsuarioResponse(
         String email,
         String nomeExibicao,
         boolean emailConfirmado,
+        boolean temSenha,
         @Nullable String cep,
         @Nullable String cidade,
         @Nullable String uf,

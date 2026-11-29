@@ -16,10 +16,10 @@
 		-Server
 	}
 
-	@semReferer path /login/callback /confirmar-email
+	@semReferer path /login/callback /confirmar-email /redefinir-senha
 	header @semReferer Referrer-Policy no-referrer
 
-	@comReferer not path /login/callback /confirmar-email
+	@comReferer not path /login/callback /confirmar-email /redefinir-senha
 	header @comReferer Referrer-Policy strict-origin-when-cross-origin
 
 	map {http.request.orig_uri.path} {origem_da_imagem} {politica_de_cache} {

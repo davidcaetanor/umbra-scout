@@ -27,9 +27,9 @@
       <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
         <h1 class="font-titulo text-secao">Confirmar email</h1>
         @if (estado() === 'aguarde') {
-          <umbra-aviso tipo="erro">{{ 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.' | frasesEmLinhas }}</umbra-aviso>
+          <umbra-aviso-de-formulario tipo="erro">{{ 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
         } @else if (estado() === 'falha') {
-          <umbra-aviso tipo="erro">{{ 'Não foi possível confirmar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso>
+          <umbra-aviso-de-formulario tipo="erro">{{ 'Não foi possível confirmar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
         }
         <button
           type="button"

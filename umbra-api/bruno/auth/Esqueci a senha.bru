@@ -1,0 +1,26 @@
+meta {
+  name: Esqueci a senha
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/auth/senha/esqueci
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{emailDoTeste}}"
+  }
+}
+
+assert {
+  res.status: eq 202
+}
+
+docs {
+  Responde 202 com o mesmo corpo exista a conta ou não. Com o envio de email ligado, o link chega com o token depois de
+  `#token=`; copie para a variável `tokenDeRedefinicao` e rode "Redefinicao de senha".
+}

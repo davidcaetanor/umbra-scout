@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { API, USUARIO, comSessao, esperarOAngularAssumir } from './apoio/sessao';
+import { OUTRA_SENHA_VALIDA, SENHA_VALIDA } from './apoio/senhas';
 
 const TOKEN = 'Tq3vVv0f2mJqk9cX8b7Zq1W4e5R6t7Y8u9I0o1P2a3S';
 const NAO_CONFIRMADO = { ...USUARIO, emailConfirmado: false };
@@ -78,8 +79,8 @@ test.describe('T5.2c, confirmação do email', () => {
     await page.goto('/cadastro');
     await page.getByLabel('Nome').fill('Ana');
     await page.getByLabel('Email').fill('ana@exemplo.com');
-    await page.getByLabel('Senha', { exact: true }).fill('segredo123');
-    await page.getByLabel('Repita a senha').fill('segredo124');
+    await page.getByLabel('Senha', { exact: true }).fill(SENHA_VALIDA);
+    await page.getByLabel('Repita a senha').fill(OUTRA_SENHA_VALIDA);
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
     await expect(page.getByText('As senhas não são iguais.')).toBeVisible();

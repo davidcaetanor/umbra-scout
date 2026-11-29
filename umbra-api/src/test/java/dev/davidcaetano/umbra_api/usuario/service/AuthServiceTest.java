@@ -1,5 +1,7 @@
 package dev.davidcaetano.umbra_api.usuario.service;
 
+import dev.davidcaetano.umbra_api.comum.SenhasDeTeste;
+
 import dev.davidcaetano.umbra_api.comum.IntegrationTestBase;
 import dev.davidcaetano.umbra_api.usuario.CredenciaisInvalidasException;
 import dev.davidcaetano.umbra_api.usuario.EmailJaCadastradoException;
@@ -56,9 +58,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ExtendWith(OutputCaptureExtension.class)
 class AuthServiceTest extends IntegrationTestBase {
 
+    private static final ContaProperties.LinkPorEmail LINK_SEM_USO =
+            new ContaProperties.LinkPorEmail(Duration.ofMinutes(30), Duration.ofMinutes(1), 5);
+
     private static final String EMAIL = "usuario_xanisvaldo@exemplo.com";
     private static final Instant AGORA = Instant.parse("2026-11-13T15:00:00Z");
-    private static final String SENHA = "senha-forte-de-teste";
+    private static final String SENHA = SenhasDeTeste.VALIDA;
     private static final String CEP = "01310100";
     private static final RegiaoDoCep REGIAO = new RegiaoDoCep("São Paulo", "SP");
 
@@ -126,7 +131,7 @@ class AuthServiceTest extends IntegrationTestBase {
                 OffsetDateTime.ofInstant(AGORA, ZoneOffset.UTC)));
         AuthService servicoQueNaoViuOOutroCadastro =
                 new AuthService(repositorioQueNaoEncontraEmail(), new UsuarioMapperImpl(), passwordEncoder,
-                        cep -> Optional.empty(), jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager),
+                        new RegiaoPorCep(cep -> Optional.empty()), jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager),
                         clock);
 
         assertThatThrownBy(() -> servicoQueNaoViuOOutroCadastro.cadastrar(cadastro(EMAIL, "Xanisvaldo")))
@@ -258,15 +263,17 @@ class AuthServiceTest extends IntegrationTestBase {
             cepsConsultados.add(cep);
             return consultaDeCep.consultar(cep);
         };
-        return new AuthService(usuarioRepository, new UsuarioMapperImpl(), passwordEncoder, registrandoConsultas,
+        return new AuthService(usuarioRepository, new UsuarioMapperImpl(), passwordEncoder, new RegiaoPorCep(registrandoConsultas),
                 jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager), clock);
     }
 
     private ConfirmacaoDeEmailService confirmacaoDeEmail() {
         ContaProperties propriedades = new ContaProperties(
-                new ContaProperties.ConfirmacaoDeEmail(Duration.ofHours(24), Duration.ofSeconds(60), 5),
-                new ContaProperties.LimitePorIp(Duration.ofHours(1), 10, 20, 10));
-        return new ConfirmacaoDeEmailService(usuarioRepository, new TokensDeConta(tokenDeContaRepository),
+                new ContaProperties.LinkPorEmail(Duration.ofHours(24), Duration.ofSeconds(60), 5),
+                LINK_SEM_USO, LINK_SEM_USO, LINK_SEM_USO,
+                new ContaProperties.LimitePorIp(Duration.ofHours(1), 10, 20, 10, 10, 20));
+        TokensDeConta tokens = new TokensDeConta(tokenDeContaRepository);
+        return new ConfirmacaoDeEmailService(usuarioRepository, tokens, new LimiteDeEnvios(tokens),
                 eventos::add, propriedades, clock);
     }
 

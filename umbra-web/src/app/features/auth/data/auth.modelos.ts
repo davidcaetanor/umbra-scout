@@ -26,3 +26,7 @@ export type ResultadoCadastro =
 export type ResultadoTroca = 'ok' | 'codigo-invalido' | 'falha';
 
 export type ResultadoConfirmacao = 'confirmado' | 'recusado' | 'aguarde' | 'falha';
+
+export type ResultadoDoPedidoDeLink = 'enviado' | 'aguarde' | 'falha';
+
+export type ResultadoDaRedefinicao = 'redefinida' | 'recusado' | 'senha-recusada' | 'aguarde' | 'falha';

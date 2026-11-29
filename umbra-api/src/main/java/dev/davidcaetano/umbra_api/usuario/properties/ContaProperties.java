@@ -12,19 +12,28 @@ import java.time.Duration;
 @Validated
 public record ContaProperties(
         @Valid @NotNull(message = "umbra.conta.confirmacao-de-email é obrigatório")
-        ConfirmacaoDeEmail confirmacaoDeEmail,
+        LinkPorEmail confirmacaoDeEmail,
+
+        @Valid @NotNull(message = "umbra.conta.redefinicao-de-senha é obrigatório")
+        LinkPorEmail redefinicaoDeSenha,
+
+        @Valid @NotNull(message = "umbra.conta.troca-de-email é obrigatório")
+        LinkPorEmail trocaDeEmail,
+
+        @Valid @NotNull(message = "umbra.conta.exclusao-de-conta é obrigatório")
+        LinkPorEmail exclusaoDeConta,
 
         @Valid @NotNull(message = "umbra.conta.limite-por-ip é obrigatório")
         LimitePorIp limitePorIp) {
 
-    public record ConfirmacaoDeEmail(
-            @NotNull(message = "umbra.conta.confirmacao-de-email.validade é obrigatório")
+    public record LinkPorEmail(
+            @NotNull(message = "a validade do link é obrigatória")
             Duration validade,
 
-            @NotNull(message = "umbra.conta.confirmacao-de-email.intervalo-entre-envios é obrigatório")
+            @NotNull(message = "o intervalo entre envios do link é obrigatório")
             Duration intervaloEntreEnvios,
 
-            @Min(value = 1, message = "umbra.conta.confirmacao-de-email.envios-por-dia deve ser maior ou igual a 1")
+            @Min(value = 1, message = "os envios por dia do link devem ser maior ou igual a 1")
             int enviosPorDia) {
     }
 
@@ -39,6 +48,12 @@ public record ContaProperties(
             int confirmacao,
 
             @Min(value = 1, message = "umbra.conta.limite-por-ip.reenvio deve ser maior ou igual a 1")
-            int reenvio) {
+            int reenvio,
+
+            @Min(value = 1, message = "umbra.conta.limite-por-ip.pedido-de-link deve ser maior ou igual a 1")
+            int pedidoDeLink,
+
+            @Min(value = 1, message = "umbra.conta.limite-por-ip.uso-de-link deve ser maior ou igual a 1")
+            int usoDeLink) {
     }
 }

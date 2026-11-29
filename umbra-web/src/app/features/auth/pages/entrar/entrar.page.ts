@@ -2,15 +2,17 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, injec
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MOTIVO_SESSAO_EXPIRADA } from '../../../../core/http';
+import { MOTIVO_SENHA_ALTERADA } from '../../../../core/sessao';
 import { destinoInterno } from '../../../../core/navegacao/destino-interno';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
-import { AvisoComponent } from '../../components/aviso/aviso.component';
+import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
 import { BotoesLoginExternoComponent } from '../../components/botoes-login-externo/botoes-login-externo.component';
-import { CampoComponent } from '../../components/campo/campo.component';
+import { CampoComponent } from '../../../../shared/formulario/campo/campo.component';
 import { MolduraEntradaComponent } from '../../components/moldura-entrada/moldura-entrada.component';
 import { ProvedorExterno } from '../../data/auth.modelos';
 import { AuthService } from '../../data/auth.service';
-import { MAXIMO_DO_EMAIL, focarPrimeiroInvalido, mensagemDoCampo, senhaDentroDoLimite } from '../formulario';
+import { MAXIMO_DO_EMAIL, focarPrimeiroInvalido, mensagemDoCampo } from '../../../../shared/formulario/formulario';
+import { senhaDentroDoLimite } from '../../../../shared/formulario/senha';
 import { destravarAoVoltar } from '../destravar-ao-voltar';
 
 export const CONTA_CRIADA = 'criada';
@@ -23,7 +25,7 @@ type FalhaDaEntrada = 'credenciais' | 'falha';
     FrasesEmLinhasPipe,
     ReactiveFormsModule,
     RouterLink,
-    AvisoComponent,
+    AvisoDeFormularioComponent,
     BotoesLoginExternoComponent,
     CampoComponent,
     MolduraEntradaComponent,
@@ -55,6 +57,7 @@ export class EntrarPage implements OnInit {
   }
   protected readonly falha = signal<FalhaDaEntrada | null>(null);
   protected readonly sessaoExpirada = computed(() => this.motivo() === MOTIVO_SESSAO_EXPIRADA);
+  protected readonly senhaAlterada = computed(() => this.motivo() === MOTIVO_SENHA_ALTERADA);
   protected readonly contaCriada = computed(() => this.conta() === CONTA_CRIADA);
   protected readonly destino = computed(() => destinoInterno(this.returnUrl()));
   protected readonly mensagem = mensagemDoCampo;

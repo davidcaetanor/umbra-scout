@@ -1,5 +1,7 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
+import dev.davidcaetano.umbra_api.comum.SenhasDeTeste;
+
 import dev.davidcaetano.umbra_api.comum.WireMockIntegrationTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AuthControllerTest extends WireMockIntegrationTestBase {
 
     private static final String EMAIL = "usuario_xanisvaldo@exemplo.com";
-    private static final String SENHA = "senha-forte-do-teste";
+    private static final String SENHA = SenhasDeTeste.VALIDA;
     private static final String TIPO_PARAMETRO_INVALIDO = "https://umbra.dev/erros/parametro-invalido";
     private static final String CEP = "01310100";
     private static final String TIPO_RECURSO_EM_CONFLITO = "https://umbra.dev/erros/recurso-em-conflito";
@@ -83,13 +85,13 @@ class AuthControllerTest extends WireMockIntegrationTestBase {
 
     @Test
     void senhaFraca_deveResponder400SemEcoarASenhaENaoGravar() throws Exception {
-        String corpo = cadastrar(EMAIL, "curta12", "Xanisvaldo")
+        String corpo = cadastrar(EMAIL, SenhasDeTeste.ABAIXO_DO_MINIMO, "Xanisvaldo")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value(TIPO_PARAMETRO_INVALIDO))
                 .andExpect(jsonPath("$.erros[*].campo").value(hasItem("senha")))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(corpo).doesNotContain("curta12");
+        assertThat(corpo).doesNotContain(SenhasDeTeste.ABAIXO_DO_MINIMO);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM usuario", Long.class)).isZero();
     }
 
@@ -97,7 +99,7 @@ class AuthControllerTest extends WireMockIntegrationTestBase {
     void senhaAcimaDoLimiteDoBcrypt_deveResponder400EmVezDe500() throws Exception {
         cadastrar(EMAIL, "a".repeat(73), "Xanisvaldo")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros[*].campo").value(hasItem("senhaDentroDoLimiteDoBcrypt")));
+                .andExpect(jsonPath("$.erros[*].campo").value(hasItem("senha")));
     }
 
     @Test
@@ -117,7 +119,7 @@ class AuthControllerTest extends WireMockIntegrationTestBase {
         String hash = jdbc.queryForObject("SELECT senha_hash FROM usuario WHERE email = ?", String.class, EMAIL);
         assertThat(saida.getAll())
                 .doesNotContain(SENHA)
-                .doesNotContain("curta12")
+                .doesNotContain(SenhasDeTeste.ABAIXO_DO_MINIMO)
                 .doesNotContain("senha-do-conflito")
                 .doesNotContain(hash);
     }
