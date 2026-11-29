@@ -27,7 +27,7 @@ public class ConfirmacaoDeEmailService {
     private final TokensDeConta tokens;
     private final LimiteDeEnvios limiteDeEnvios;
     private final ApplicationEventPublisher eventos;
-    private final ContaProperties.ConfirmacaoDeEmail regras;
+    private final ContaProperties.LinkPorEmail regras;
     private final RegraDeEnvios regraDeEnvios;
     private final Clock clock;
 

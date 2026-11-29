@@ -20,14 +20,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(OutputCaptureExtension.class)
 class EnvioDaConfirmacaoDeEmailTest {
 
+    private static final ContaProperties.LinkPorEmail LINK_SEM_USO =
+            new ContaProperties.LinkPorEmail(Duration.ofMinutes(30), Duration.ofMinutes(1), 5);
+
     private static final String TOKEN = "Tq3vVv0f2mJqk9cX8b7Zq1W4e5R6t7Y8u9I0o1P2a3S";
     private static final ConfirmacaoDeEmailSolicitada SOLICITACAO =
             new ConfirmacaoDeEmailSolicitada(7L, "pessoa@umbra.test", TOKEN);
 
     private final RedacaoDoEmailDeConfirmacao redacao = new RedacaoDoEmailDeConfirmacao(
             new EmailConfig().motorDoEmail(), new EmailProperties(true, "avisos@umbra.test", "https://umbra.test"),
-            new ContaProperties(new ContaProperties.ConfirmacaoDeEmail(Duration.ofHours(24), Duration.ofMinutes(1), 5),
-                    new ContaProperties.LimitePorIp(Duration.ofHours(1), 1, 1, 1)));
+            new ContaProperties(new ContaProperties.LinkPorEmail(Duration.ofHours(24), Duration.ofMinutes(1), 5),
+                    LINK_SEM_USO, LINK_SEM_USO, LINK_SEM_USO,
+                    new ContaProperties.LimitePorIp(Duration.ofHours(1), 1, 1, 1, 1, 1)));
 
     @Test
     void deveMandarOLinkComOTokenNoFragmentoParaOEmailDaConta(CapturedOutput saida) {

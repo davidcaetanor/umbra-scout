@@ -58,6 +58,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ExtendWith(OutputCaptureExtension.class)
 class AuthServiceTest extends IntegrationTestBase {
 
+    private static final ContaProperties.LinkPorEmail LINK_SEM_USO =
+            new ContaProperties.LinkPorEmail(Duration.ofMinutes(30), Duration.ofMinutes(1), 5);
+
     private static final String EMAIL = "usuario_xanisvaldo@exemplo.com";
     private static final Instant AGORA = Instant.parse("2026-11-13T15:00:00Z");
     private static final String SENHA = SenhasDeTeste.VALIDA;
@@ -266,8 +269,9 @@ class AuthServiceTest extends IntegrationTestBase {
 
     private ConfirmacaoDeEmailService confirmacaoDeEmail() {
         ContaProperties propriedades = new ContaProperties(
-                new ContaProperties.ConfirmacaoDeEmail(Duration.ofHours(24), Duration.ofSeconds(60), 5),
-                new ContaProperties.LimitePorIp(Duration.ofHours(1), 10, 20, 10));
+                new ContaProperties.LinkPorEmail(Duration.ofHours(24), Duration.ofSeconds(60), 5),
+                LINK_SEM_USO, LINK_SEM_USO, LINK_SEM_USO,
+                new ContaProperties.LimitePorIp(Duration.ofHours(1), 10, 20, 10, 10, 20));
         TokensDeConta tokens = new TokensDeConta(tokenDeContaRepository);
         return new ConfirmacaoDeEmailService(usuarioRepository, tokens, new LimiteDeEnvios(tokens),
                 eventos::add, propriedades, clock);
