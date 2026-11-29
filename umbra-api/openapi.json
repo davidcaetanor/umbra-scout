@@ -620,6 +620,22 @@
         "required" : [ "codigo" ],
         "type" : "object"
       },
+      "TrocaDeSenhaRequest" : {
+        "properties" : {
+          "novaSenha" : {
+            "description" : "De 15 caracteres a 72 bytes, sem regra de composição.",
+            "minLength" : 15,
+            "type" : "string"
+          },
+          "senhaAtual" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "novaSenha", "senhaAtual" ],
+        "type" : "object"
+      },
       "UsuarioResponse" : {
         "properties" : {
           "cep" : {
@@ -645,11 +661,14 @@
           "nomeExibicao" : {
             "type" : "string"
           },
+          "temSenha" : {
+            "type" : "boolean"
+          },
           "uf" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "cep", "cidade", "criadoEm", "email", "emailConfirmado", "id", "nomeExibicao", "uf" ],
+        "required" : [ "cep", "cidade", "criadoEm", "email", "emailConfirmado", "id", "nomeExibicao", "temSenha", "uf" ],
         "type" : "object"
       },
       "VariacaoResponse" : {
@@ -1437,6 +1456,44 @@
           }
         },
         "summary" : "Envia de novo o link de confirmação do email",
+        "tags" : [ "Usuário" ]
+      }
+    },
+    "/usuarios/eu/senha" : {
+      "patch" : {
+        "description" : "Exige a senha atual. Encerra todas as sessões da conta, inclusive a desta requisição, e avisa o email da conta. Senha atual errada responde 400 com erro no campo `senhaAtual`.",
+        "operationId" : "trocarSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrocaDeSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Senha trocada; entre de novo com a senha nova."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/ParametroInvalido"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NaoAutenticado"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NaoEncontrado"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/EmConflito"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/ErroInterno"
+          }
+        },
+        "summary" : "Troca a senha de quem já tem senha",
         "tags" : [ "Usuário" ]
       }
     }

@@ -1,0 +1,56 @@
+<section class="rounded-bloco border-2 border-filete bg-superficie p-4 tablet:p-6" aria-labelledby="senha-titulo">
+  <div class="flex items-baseline justify-between gap-4">
+    <h2 id="senha-titulo" class="font-titulo text-subtitulo">Senha</h2>
+    @if (temSenha() && !editando()) {
+      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" (click)="abrir()">Trocar</button>
+    }
+  </div>
+
+  @if (!temSenha()) {
+    <p class="mt-4 text-apoio text-texto-secundario">Sua conta entra pelo Discord ou pelo Google.</p>
+  } @else if (editando()) {
+    <form class="mt-4 flex flex-col gap-4" novalidate [formGroup]="formulario" (ngSubmit)="enviar()">
+      <umbra-campo
+        idCampo="senha-atual"
+        rotulo="Senha atual"
+        tipo="password"
+        autocomplete="current-password"
+        [controle]="formulario.controls.atual"
+        [erro]="mensagem(formulario.controls.atual)"
+      />
+      <umbra-campo
+        idCampo="senha-nova"
+        rotulo="Nova senha"
+        tipo="password"
+        autocomplete="new-password"
+        [dica]="dicaDaSenha"
+        [controle]="formulario.controls.nova"
+        [erro]="mensagem(formulario.controls.nova)"
+      />
+      <umbra-campo
+        idCampo="senha-repetida"
+        rotulo="Repita a nova senha"
+        tipo="password"
+        autocomplete="new-password"
+        [controle]="formulario.controls.repetida"
+        [erro]="mensagem(formulario.controls.repetida)"
+      />
+      @if (falha(); as texto) {
+        <umbra-aviso-de-formulario tipo="erro">{{ texto | frasesEmLinhas }}</umbra-aviso-de-formulario>
+      }
+      <div class="flex flex-col gap-3 tablet:flex-row">
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center justify-center botao-principal px-4"
+          [disabled]="salvando()"
+          [attr.aria-busy]="salvando() ? 'true' : null"
+        >
+          {{ salvando() ? 'Trocando…' : 'Trocar senha' }}
+        </button>
+        <button type="button" class="inline-flex min-h-11 items-center justify-center botao-secundario px-4" [disabled]="salvando()" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  }
+</section>

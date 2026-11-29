@@ -17,6 +17,7 @@ const USUARIO = {
   uf: 'SP',
   criadoEm: '2026-11-19T12:00:00Z',
   emailConfirmado: false,
+  temSenha: true,
 };
 
 describe('ContaService', () => {
@@ -24,10 +25,12 @@ describe('ContaService', () => {
   let conta: ContaService;
   let marcarEmailConfirmado: ReturnType<typeof vi.fn>;
   let atualizarUsuario: ReturnType<typeof vi.fn>;
+  let sair: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     marcarEmailConfirmado = vi.fn();
     atualizarUsuario = vi.fn();
+    sair = vi.fn();
     const api = new ApiConfiguration();
     api.rootUrl = API;
     TestBed.configureTestingModule({
@@ -36,7 +39,7 @@ describe('ContaService', () => {
         provideHttpClientTesting(),
         { provide: ApiConfiguration, useValue: api },
         { provide: CONFIGURACAO_AMBIENTE, useValue: { apiUrl: API, loginGoogle: false } },
-        { provide: SessaoService, useValue: { marcarEmailConfirmado, atualizarUsuario } },
+        { provide: SessaoService, useValue: { marcarEmailConfirmado, atualizarUsuario, sair } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -53,6 +56,7 @@ describe('ContaService', () => {
       nome: 'Ana Maria da Silva',
       email: 'ana@exemplo.com',
       emailConfirmado: false,
+      temSenha: true,
       cep: '01310100',
       regiao: 'São Paulo/SP',
       membroDesde: '19 de novembro de 2026',
@@ -124,5 +128,27 @@ describe('ContaService', () => {
 
     const recebido = await resultado;
     expect(recebido.tipo).toBe('falha');
+  });
+
+  it('troca a senha e encerra a sessao local', async () => {
+    const resultado = conta.trocarSenha({ senhaAtual: 'atual-do-teste-123', novaSenha: 'nova-do-teste-1234' });
+    const pedido = http.expectOne(`${API}/usuarios/eu/senha`);
+    expect(pedido.request.method).toBe('PATCH');
+    expect(pedido.request.body).toEqual({ senhaAtual: 'atual-do-teste-123', novaSenha: 'nova-do-teste-1234' });
+    pedido.flush(null, { status: 204, statusText: 'ok' });
+
+    expect(await resultado).toEqual({ tipo: 'ok' });
+    expect(sair).toHaveBeenCalledTimes(1);
+  });
+
+  it('senha atual recusada nao encerra a sessao', async () => {
+    const resultado = conta.trocarSenha({ senhaAtual: 'errada-do-teste-12', novaSenha: 'nova-do-teste-1234' });
+    http.expectOne(`${API}/usuarios/eu/senha`).flush(
+      { status: 400, erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] },
+      { status: 400, statusText: 'erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+
+    expect(await resultado).toEqual({ tipo: 'invalido', erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] });
+    expect(sair).not.toHaveBeenCalled();
   });
 });

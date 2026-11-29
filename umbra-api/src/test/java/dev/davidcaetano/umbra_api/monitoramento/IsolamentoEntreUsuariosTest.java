@@ -62,6 +62,7 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
             Map.entry("DELETE /monitoramentos/{id}", "apagar_monitoramentoAlheioDeveResponderOMesmo404DeUmInexistenteESemEfeito"),
             Map.entry("GET /usuarios/eu", "eu_deveDevolverSomenteAContaDoToken"),
             Map.entry("PATCH /usuarios/eu", "dados_deveAlterarSomenteAContaDoToken"),
+            Map.entry("PATCH /usuarios/eu/senha", "senha_deveConferirSomenteASenhaDaContaDoToken"),
             Map.entry("POST /usuarios/eu/confirmacao-de-email", "reenvio_deveEmitirOLinkSomenteParaAContaDoToken"));
 
     @Autowired
@@ -212,6 +213,18 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.id").value(intruso));
 
         como(dono, get("/usuarios/eu")).andExpect(jsonPath("$.nomeExibicao").value(not("Renomeado")));
+    }
+
+    @Test
+    void senha_deveConferirSomenteASenhaDaContaDoToken() throws Exception {
+        String hashDoDono = jdbc.queryForObject("SELECT senha_hash FROM usuario WHERE id = ?", String.class, dono);
+
+        como(intruso, patch("/usuarios/eu/senha").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"senhaAtual\": \"qualquer-senha-do-teste\", \"novaSenha\": \"senha-nova-do-intruso\"}"))
+                .andExpect(status().is4xxClientError());
+
+        assertThat(jdbc.queryForObject("SELECT senha_hash FROM usuario WHERE id = ?", String.class, dono))
+                .isEqualTo(hashDoDono);
     }
 
     @Test

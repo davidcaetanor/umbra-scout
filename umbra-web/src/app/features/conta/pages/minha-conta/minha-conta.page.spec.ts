@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { ErroDaApi } from '../../../../core/erro';
 import { ContaService } from '../../data/conta.service';
 import { MinhaContaPage } from './minha-conta.page';
@@ -7,6 +8,7 @@ const DADOS = {
   nome: 'Ana Maria da Silva',
   email: 'ana@exemplo.com',
   emailConfirmado: true,
+  temSenha: true,
   cep: null,
   regiao: null,
   membroDesde: '19 de novembro de 2026',
@@ -17,6 +19,7 @@ describe('MinhaContaPage', () => {
   let carregar: ReturnType<typeof vi.fn>;
   let reenviarConfirmacao: ReturnType<typeof vi.fn>;
   let atualizarDados: ReturnType<typeof vi.fn> = vi.fn();
+  let trocarSenha: ReturnType<typeof vi.fn> = vi.fn();
 
   async function estabilizar(): Promise<void> {
     await new Promise((pronto) => setTimeout(pronto));
@@ -26,7 +29,7 @@ describe('MinhaContaPage', () => {
   async function abrir(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [MinhaContaPage],
-      providers: [{ provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados } }],
+      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha } }],
     });
     fixture = TestBed.createComponent(MinhaContaPage);
     await estabilizar();
@@ -177,5 +180,46 @@ describe('MinhaContaPage', () => {
 
     expect(tela.textContent).toContain(mensagem);
     expect(tela.querySelector('form')).not.toBeNull();
+  });
+
+  it('depois da troca de senha leva ao login com o aviso', async () => {
+    carregar = vi.fn().mockResolvedValue(DADOS);
+    trocarSenha = vi.fn().mockResolvedValue({ tipo: 'ok' });
+    const tela = await abrir();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Trocar')!.click();
+    await estabilizar();
+    for (const [id, valor] of [['senha-atual', 'atual-do-teste-123'], ['senha-nova', 'nova-do-teste-1234'], ['senha-repetida', 'nova-do-teste-1234']]) {
+      const campo = tela.querySelector<HTMLInputElement>(`#${id}`)!;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+    }
+    tela.querySelectorAll('form')[0].dispatchEvent(new Event('submit'));
+    await estabilizar();
+
+    expect(trocarSenha).toHaveBeenCalledWith({ senhaAtual: 'atual-do-teste-123', novaSenha: 'nova-do-teste-1234' });
+    expect(navegar).toHaveBeenCalledWith(['/entrar'], { queryParams: { motivo: 'senha-alterada' } });
+  });
+
+  it.each([
+    [{ tipo: 'invalido', erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] }, 'Senha atual incorreta.'],
+    [{ tipo: 'falha', mensagem: 'Não foi possível trocar agora.' }, 'Não foi possível trocar agora.'],
+  ])('mantem o formulario da senha quando a troca nao passa', async (resultado, mensagem) => {
+    carregar = vi.fn().mockResolvedValue(DADOS);
+    trocarSenha = vi.fn().mockResolvedValue(resultado);
+    const tela = await abrir();
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Trocar')!.click();
+    await estabilizar();
+    for (const [id, valor] of [['senha-atual', 'atual-do-teste-123'], ['senha-nova', 'nova-do-teste-1234'], ['senha-repetida', 'nova-do-teste-1234']]) {
+      const campo = tela.querySelector<HTMLInputElement>(`#${id}`)!;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+    }
+    tela.querySelectorAll('form')[0].dispatchEvent(new Event('submit'));
+    await estabilizar();
+
+    expect(tela.textContent).toContain(mensagem);
   });
 });

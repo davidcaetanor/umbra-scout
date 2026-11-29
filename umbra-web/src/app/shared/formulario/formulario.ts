@@ -19,6 +19,7 @@ const MENSAGENS: Readonly<Record<string, (detalhe: unknown) => string>> = {
   senhaLonga: () => 'Senha longa demais. Use uma mais curta.',
   diferente: () => 'As senhas não são iguais.',
   cep: () => 'O CEP tem 8 dígitos.',
+  senhaAtualIncorreta: () => 'Senha atual incorreta.',
   emUso: () => 'Este email já tem conta. Entre com ele ou use outro.',
   servidor: (detalhe) => `Este campo ${String(detalhe)}.`,
 };

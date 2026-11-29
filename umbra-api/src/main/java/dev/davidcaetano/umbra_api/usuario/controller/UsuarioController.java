@@ -1,8 +1,10 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
 import dev.davidcaetano.umbra_api.usuario.dto.request.DadosDaContaRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
 import dev.davidcaetano.umbra_api.usuario.service.ConfirmacaoDeEmailService;
+import dev.davidcaetano.umbra_api.usuario.service.CredenciaisDaContaService;
 import dev.davidcaetano.umbra_api.usuario.service.LimitesDaConta;
 import dev.davidcaetano.umbra_api.usuario.service.UsuarioAutenticado;
 import dev.davidcaetano.umbra_api.usuario.service.UsuarioService;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController implements UsuarioApi {
 
     private final UsuarioService usuarioService;
+    private final CredenciaisDaContaService credenciais;
     private final ConfirmacaoDeEmailService confirmacaoDeEmail;
     private final LimitesDaConta limites;
 
@@ -39,6 +42,14 @@ public class UsuarioController implements UsuarioApi {
     public UsuarioResponse atualizarDados(@AuthenticationPrincipal UsuarioAutenticado usuario,
                                           @Valid @RequestBody DadosDaContaRequest dados) {
         return usuarioService.atualizarDados(usuario, dados);
+    }
+
+    @Override
+    @PatchMapping("/eu/senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void trocarSenha(@AuthenticationPrincipal UsuarioAutenticado usuario,
+                            @Valid @RequestBody TrocaDeSenhaRequest troca) {
+        credenciais.trocarSenha(usuario.id(), troca);
     }
 
     @Override

@@ -5,6 +5,7 @@ import dev.davidcaetano.umbra_api.comum.excecao.NaoAutenticadoException;
 import dev.davidcaetano.umbra_api.comum.excecao.RecursoEmConflitoException;
 import dev.davidcaetano.umbra_api.comum.excecao.RecursoNaoEncontradoException;
 import dev.davidcaetano.umbra_api.comum.excecao.RegraDeNegocioVioladaException;
+import dev.davidcaetano.umbra_api.comum.excecao.CampoRecusadoException;
 import dev.davidcaetano.umbra_api.comum.excecao.LimiteDeTentativasException;
 import dev.davidcaetano.umbra_api.comum.excecao.ParametroInvalidoException;
 import dev.davidcaetano.umbra_api.comum.excecao.ServicoIndisponivelException;
@@ -111,6 +112,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ParametroInvalidoException.class)
     public ProblemDetail tratarParametroInvalido(ParametroInvalidoException ex, HttpServletRequest request) {
         ProblemDetail problema = parametroInvalido(ex.getMessage());
+        if (ex instanceof CampoRecusadoException recusa) {
+            problema.setProperty("erros", List.of(erro(recusa.campo(), recusa.motivo())));
+        }
         problema.setInstance(URI.create(request.getRequestURI()));
         return problema;
     }

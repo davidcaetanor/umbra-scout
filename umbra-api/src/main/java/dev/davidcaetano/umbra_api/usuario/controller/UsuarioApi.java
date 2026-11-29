@@ -3,6 +3,7 @@ package dev.davidcaetano.umbra_api.usuario.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.comum.openapi.RespostaDeErro;
 import dev.davidcaetano.umbra_api.usuario.dto.request.DadosDaContaRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
 import dev.davidcaetano.umbra_api.usuario.service.UsuarioAutenticado;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +26,15 @@ public interface UsuarioApi {
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
     UsuarioResponse atualizarDados(@Parameter(hidden = true) UsuarioAutenticado usuario, DadosDaContaRequest dados);
+
+    @Operation(operationId = "trocarSenha", summary = "Troca a senha de quem já tem senha",
+            description = "Exige a senha atual. Encerra todas as sessões da conta, inclusive a desta requisição, e "
+                    + "avisa o email da conta. Senha atual errada responde 400 com erro no campo `senhaAtual`.")
+    @ApiResponse(responseCode = "204", description = "Senha trocada; entre de novo com a senha nova.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
+    @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
+    void trocarSenha(@Parameter(hidden = true) UsuarioAutenticado usuario, TrocaDeSenhaRequest troca);
 
     @Operation(operationId = "reenviarConfirmacaoDeEmail", summary = "Envia de novo o link de confirmação do email",
             description = "Só para o email da própria conta. O link anterior deixa de valer. Um pedido por minuto e "

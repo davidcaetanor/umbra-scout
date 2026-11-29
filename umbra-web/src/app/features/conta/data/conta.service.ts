@@ -2,12 +2,21 @@ import { Injectable, inject } from '@angular/core';
 import { Api } from '../../../api/api';
 import { atualizarDadosDaConta } from '../../../api/fn/usuario/atualizar-dados-da-conta';
 import { buscarUsuarioAtual } from '../../../api/fn/usuario/buscar-usuario-atual';
+import { trocarSenha } from '../../../api/fn/usuario/trocar-senha';
 import { reenviarConfirmacaoDeEmail } from '../../../api/fn/usuario/reenviar-confirmacao-de-email';
 import { UsuarioResponse } from '../../../api/models/usuario-response';
 import { TipoDeErro, casoDe, mensagemDoCaso } from '../../../core/erro';
 import { SessaoService } from '../../../core/sessao';
 import { dataPorExtenso } from '../../../shared/formatacao/data-por-extenso';
-import { AlteracaoDosDados, DadosDaConta, ResultadoDosDados, ResultadoReenvio } from './dados-da-conta';
+import {
+  AlteracaoDosDados,
+  DadosDaConta,
+  ResultadoDaTroca,
+  ResultadoDosDados,
+  RecusaOuFalha,
+  ResultadoReenvio,
+  TrocaDeSenha,
+} from './dados-da-conta';
 
 const MENSAGEM_DE_FALHA = 'Não foi possível salvar agora. Tente de novo em instantes.';
 
@@ -33,11 +42,17 @@ export class ContaService {
       this.sessao.atualizarUsuario(resposta);
       return { tipo: 'ok', dados: paraDadosDaConta(resposta) };
     } catch (erro) {
-      const caso = casoDe(erro);
-      if (caso.tipo === 'invalido') {
-        return { tipo: 'invalido', erros: caso.campos };
-      }
-      return { tipo: 'falha', mensagem: mensagemDoCaso(caso) ?? MENSAGEM_DE_FALHA };
+      return recusaOuFalha(erro);
+    }
+  }
+
+  async trocarSenha(troca: TrocaDeSenha): Promise<ResultadoDaTroca> {
+    try {
+      await this.api.invoke(trocarSenha, { body: troca });
+      this.sessao.sair();
+      return { tipo: 'ok' };
+    } catch (erro) {
+      return recusaOuFalha(erro);
     }
   }
 
@@ -60,8 +75,17 @@ function paraDadosDaConta(usuario: UsuarioResponse): DadosDaConta {
     nome: usuario.nomeExibicao,
     email: usuario.email,
     emailConfirmado: usuario.emailConfirmado,
+    temSenha: usuario.temSenha,
     cep: usuario.cep ?? null,
     regiao: usuario.cidade && usuario.uf ? `${usuario.cidade}/${usuario.uf}` : null,
     membroDesde: dataPorExtenso(usuario.criadoEm),
   };
+}
+
+function recusaOuFalha(erro: unknown): RecusaOuFalha {
+  const caso = casoDe(erro);
+  if (caso.tipo === 'invalido') {
+    return { tipo: 'invalido', erros: caso.campos };
+  }
+  return { tipo: 'falha', mensagem: mensagemDoCaso(caso) ?? MENSAGEM_DE_FALHA };
 }

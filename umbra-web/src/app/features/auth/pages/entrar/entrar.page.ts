@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, injec
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MOTIVO_SESSAO_EXPIRADA } from '../../../../core/http';
+import { MOTIVO_SENHA_ALTERADA } from '../../../../core/sessao';
 import { destinoInterno } from '../../../../core/navegacao/destino-interno';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
 import { AvisoDeFormularioComponent } from '../../../../shared/formulario/aviso/aviso-de-formulario.component';
@@ -56,6 +57,7 @@ export class EntrarPage implements OnInit {
   }
   protected readonly falha = signal<FalhaDaEntrada | null>(null);
   protected readonly sessaoExpirada = computed(() => this.motivo() === MOTIVO_SESSAO_EXPIRADA);
+  protected readonly senhaAlterada = computed(() => this.motivo() === MOTIVO_SENHA_ALTERADA);
   protected readonly contaCriada = computed(() => this.conta() === CONTA_CRIADA);
   protected readonly destino = computed(() => destinoInterno(this.returnUrl()));
   protected readonly mensagem = mensagemDoCampo;

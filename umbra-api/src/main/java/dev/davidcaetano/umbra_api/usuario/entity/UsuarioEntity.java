@@ -135,6 +135,18 @@ public class UsuarioEntity {
         this.uf = obrigatorio(uf, "uf");
     }
 
+    // O JWT guarda o iat em segundos: marcar o segundo seguinte encerra também a sessão aberta no mesmo segundo da
+    // troca, o que obriga a entrar de novo com a senha nova.
+    public void substituirSenha(String senhaHash, OffsetDateTime dataHoraAgora) {
+        this.senhaHash = obrigatorio(senhaHash, "senhaHash");
+        this.credenciaisAlteradasEm = noSegundo(dataHoraAgora).plusSeconds(1);
+        this.atualizadoEm = dataHoraAgora;
+    }
+
+    public boolean temSenha() {
+        return senhaHash != null;
+    }
+
     public void removerCep() {
         this.cep = null;
         this.cidade = null;

@@ -31,6 +31,8 @@
             </dd>
           </dl>
         </section>
+
+        <umbra-senha-da-conta [temSenha]="dados.temSenha" [envio]="envioDaSenha()" (trocar)="trocarSenha($event)" />
       </div>
     }
   </umbra-estado-do-bloco>

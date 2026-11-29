@@ -4,6 +4,8 @@
 
   @if (sessaoExpirada()) {
     <umbra-aviso-de-formulario class="mb-6">{{ 'Sua sessão expirou. Entre de novo para voltar de onde parou.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+  } @else if (senhaAlterada()) {
+    <umbra-aviso-de-formulario class="mb-6">{{ 'Senha alterada. Entre com a senha nova.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
   } @else if (contaCriada()) {
     <umbra-aviso-de-formulario class="mb-6">{{ 'Conta criada. Entre com seu email e senha.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
   }

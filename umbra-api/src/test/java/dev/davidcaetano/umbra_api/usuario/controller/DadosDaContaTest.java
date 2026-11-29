@@ -75,7 +75,8 @@ class DadosDaContaTest extends WireMockIntegrationTestBase {
                 .andExpect(jsonPath("$.nomeExibicao").value("Nome Novo"))
                 .andExpect(jsonPath("$.cep").value(CEP))
                 .andExpect(jsonPath("$.cidade").value("São Paulo"))
-                .andExpect(jsonPath("$.uf").value("SP"));
+                .andExpect(jsonPath("$.uf").value("SP"))
+                .andExpect(jsonPath("$.temSenha").value(true));
 
         assertThat(linha()).containsEntry("nome_exibicao", "Nome Novo").containsEntry("cep", CEP);
     }

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { API, USUARIO, comSessao } from './apoio/sessao';
+import { OUTRA_SENHA_VALIDA, SENHA_VALIDA } from './apoio/senhas';
 
 const LARGURAS = [
   { nome: 'celular', width: 360, height: 800 },
@@ -55,5 +56,37 @@ test.describe('T5.2b, Minha conta', () => {
     await page.getByRole('button', { name: 'Tentar de novo' }).click();
 
     await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
+  });
+
+  test('troca a senha, encerra a sessão e leva ao login com o aviso', async ({ page }) => {
+    await comSessao(page);
+    await page.route(`${API}/usuarios/eu`, (rota) => rota.fulfill({ json: { ...USUARIO, temSenha: true } }));
+    let tentativas = 0;
+    await page.route(`${API}/usuarios/eu/senha`, (rota) => {
+      tentativas += 1;
+      return tentativas === 1
+        ? rota.fulfill({
+            status: 400,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({ status: 400, erros: [{ campo: 'senhaAtual', mensagem: 'não confere' }] }),
+          })
+        : rota.fulfill({ status: 204 });
+    });
+
+    await page.goto('/conta');
+    await page.getByRole('button', { name: 'Trocar' }).click();
+    await page.getByLabel('Senha atual').fill(SENHA_VALIDA);
+    await page.getByLabel('Nova senha', { exact: true }).fill(OUTRA_SENHA_VALIDA);
+    await page.getByLabel('Repita a nova senha').fill(OUTRA_SENHA_VALIDA);
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
+    await expect(page.getByText('Senha atual incorreta.')).toBeVisible();
+    await expect(page.getByLabel('Senha atual')).toBeFocused();
+
+    await page.getByLabel('Senha atual').fill(`${SENHA_VALIDA}-corrigida`);
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
+
+    await expect(page).toHaveURL(/\/entrar\?motivo=senha-alterada/);
+    await expect(page.getByText('Senha alterada.')).toBeVisible();
+    expect(await page.evaluate(() => window.localStorage.getItem('umbra.sessao.token'))).toBeNull();
   });
 });

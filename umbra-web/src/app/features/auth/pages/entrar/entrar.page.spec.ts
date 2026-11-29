@@ -46,6 +46,12 @@ describe('EntrarPage', () => {
     expect(tela.querySelector('[role="status"]')?.textContent).toContain('Sua sessão expirou');
   });
 
+  it('avisa a senha alterada', async () => {
+    const tela = await abrir({ motivo: 'senha-alterada' });
+
+    expect(tela.textContent).toContain('Senha alterada.');
+  });
+
   it('avisa a conta criada e preenche o email', async () => {
     const tela = await abrir({ conta: 'criada', email: 'ana@exemplo.com' });
 
