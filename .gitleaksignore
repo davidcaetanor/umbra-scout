@@ -3,3 +3,9 @@
 3e7a4c0153daa9c4d6d7db83d4bf8f7c7a331d44:umbra-api/src/test/java/dev/davidcaetano/umbra_api/comum/IntegrationTestBase.java:generic-api-key:9
 3e7a4c0153daa9c4d6d7db83d4bf8f7c7a331d44:umbra-api/src/test/java/dev/davidcaetano/umbra_api/actuator/PerfilProdTest.java:generic-api-key:26
 3e7a4c0153daa9c4d6d7db83d4bf8f7c7a331d44:umbra-api/src/test/resources/application-test.yaml:generic-api-key:13
+
+# Token ficticio de confirmacao de email nos testes da T5.2c, conferido em 29/11/2026
+995c845f0adb75af718d61fd63e90895f8528909:umbra-web/e2e/confirmacao-de-email.spec.ts:generic-api-key:4
+274893b0b4990eeb202180f46088d35b9d5a4970:umbra-web/e2e/larguras.spec.ts:generic-api-key:16
+274893b0b4990eeb202180f46088d35b9d5a4970:umbra-web/src/app/features/auth/pages/confirmar-email/confirmar-email.page.spec.ts:generic-api-key:9
+669a40a26908aa0f7a45524819244ccc89e09a97:umbra-api/src/test/java/dev/davidcaetano/umbra_api/usuario/email/EnvioDaConfirmacaoDeEmailTest.java:generic-api-key:23
