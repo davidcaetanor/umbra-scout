@@ -143,6 +143,14 @@ public class UsuarioEntity {
         this.atualizadoEm = dataHoraAgora;
     }
 
+    // O email novo chega confirmado pelo link enviado a ele; as sessões abertas com o email antigo terminam.
+    public void trocarEmail(String novoEmail, OffsetDateTime dataHoraAgora) {
+        this.email = normalizarEmail(novoEmail);
+        this.emailConfirmadoEm = dataHoraAgora;
+        this.credenciaisAlteradasEm = noSegundo(dataHoraAgora).plusSeconds(1);
+        this.atualizadoEm = dataHoraAgora;
+    }
+
     public boolean temSenha() {
         return senhaHash != null;
     }

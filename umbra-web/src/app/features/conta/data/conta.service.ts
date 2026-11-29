@@ -3,6 +3,7 @@ import { Api } from '../../../api/api';
 import { atualizarDadosDaConta } from '../../../api/fn/usuario/atualizar-dados-da-conta';
 import { buscarUsuarioAtual } from '../../../api/fn/usuario/buscar-usuario-atual';
 import { pedirDefinicaoDeSenha } from '../../../api/fn/usuario/pedir-definicao-de-senha';
+import { pedirTrocaDeEmail } from '../../../api/fn/usuario/pedir-troca-de-email';
 import { trocarSenha } from '../../../api/fn/usuario/trocar-senha';
 import { reenviarConfirmacaoDeEmail } from '../../../api/fn/usuario/reenviar-confirmacao-de-email';
 import { UsuarioResponse } from '../../../api/models/usuario-response';
@@ -12,6 +13,7 @@ import { dataPorExtenso } from '../../../shared/formatacao/data-por-extenso';
 import {
   AlteracaoDosDados,
   DadosDaConta,
+  PedidoDeTrocaDeEmail,
   ResultadoDaTroca,
   ResultadoDosDados,
   RecusaOuFalha,
@@ -20,6 +22,10 @@ import {
   TrocaDeSenha,
 } from './dados-da-conta';
 
+const EMAIL_EM_USO: RecusaOuFalha = {
+  tipo: 'invalido',
+  erros: [{ campo: 'novoEmail', mensagem: 'já é usado por outra conta' }],
+};
 const MENSAGEM_DE_FALHA = 'Não foi possível salvar agora. Tente de novo em instantes.';
 
 const RESULTADO_DO_REENVIO: Partial<Record<TipoDeErro, ResultadoReenvio>> = {
@@ -55,6 +61,15 @@ export class ContaService {
       return { tipo: 'ok' };
     } catch (erro) {
       return recusaOuFalha(erro);
+    }
+  }
+
+  async pedirTrocaDeEmail(pedido: PedidoDeTrocaDeEmail): Promise<ResultadoDaTroca> {
+    try {
+      await this.api.invoke(pedirTrocaDeEmail, { body: pedido });
+      return { tipo: 'ok' };
+    } catch (erro) {
+      return casoDe(erro).tipo === 'conflito' ? EMAIL_EM_USO : recusaOuFalha(erro);
     }
   }
 

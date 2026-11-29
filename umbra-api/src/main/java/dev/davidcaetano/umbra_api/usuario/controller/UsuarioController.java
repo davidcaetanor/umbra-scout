@@ -1,12 +1,14 @@
 package dev.davidcaetano.umbra_api.usuario.controller;
 
 import dev.davidcaetano.umbra_api.usuario.dto.request.DadosDaContaRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeEmailRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
 import dev.davidcaetano.umbra_api.usuario.service.ConfirmacaoDeEmailService;
 import dev.davidcaetano.umbra_api.usuario.service.CredenciaisDaContaService;
 import dev.davidcaetano.umbra_api.usuario.service.LimitesDaConta;
 import dev.davidcaetano.umbra_api.usuario.service.RecuperacaoDeSenhaService;
+import dev.davidcaetano.umbra_api.usuario.service.TrocaDeEmailService;
 import dev.davidcaetano.umbra_api.usuario.service.UsuarioAutenticado;
 import dev.davidcaetano.umbra_api.usuario.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +32,7 @@ public class UsuarioController implements UsuarioApi {
     private final UsuarioService usuarioService;
     private final CredenciaisDaContaService credenciais;
     private final RecuperacaoDeSenhaService recuperacaoDeSenha;
+    private final TrocaDeEmailService trocaDeEmail;
     private final ConfirmacaoDeEmailService confirmacaoDeEmail;
     private final LimitesDaConta limites;
 
@@ -61,6 +64,15 @@ public class UsuarioController implements UsuarioApi {
                                       HttpServletRequest requisicao) {
         limites.exigirPedidoDeLink(requisicao.getRemoteAddr());
         recuperacaoDeSenha.solicitarDefinicao(usuario.id());
+    }
+
+    @Override
+    @PostMapping("/eu/email")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void pedirTrocaDeEmail(@AuthenticationPrincipal UsuarioAutenticado usuario,
+                                  @Valid @RequestBody TrocaDeEmailRequest troca, HttpServletRequest requisicao) {
+        limites.exigirPedidoDeLink(requisicao.getRemoteAddr());
+        trocaDeEmail.solicitar(usuario.id(), troca);
     }
 
     @Override

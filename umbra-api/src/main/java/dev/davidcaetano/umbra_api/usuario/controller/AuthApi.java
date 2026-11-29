@@ -50,6 +50,17 @@ public interface AuthApi {
     @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
     void confirmarEmail(ConfirmacaoDeEmailRequest confirmacao, @Parameter(hidden = true) HttpServletRequest requisicao);
 
+    @Operation(operationId = "confirmarTrocaDeEmail", summary = "Troca o email da conta pelo token do link",
+            description = "O token chega no fragmento do link enviado ao email novo. Confirmar troca o email, marca o "
+                    + "novo como confirmado, encerra todas as sessões e avisa o email antigo. Token recusado responde "
+                    + "sempre o mesmo 400; email novo tomado por outra conta no meio do caminho, 409.")
+    @ApiResponse(responseCode = "204", description = "Email trocado; entre com o email novo.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void confirmarTrocaDeEmail(ConfirmacaoDeEmailRequest confirmacao,
+                               @Parameter(hidden = true) HttpServletRequest requisicao);
+
     @Operation(operationId = "esqueciASenha", summary = "Pede o link para criar uma senha nova",
             description = "Responde 202 com o mesmo corpo exista a conta ou não, para não revelar email cadastrado. "
                     + "Conta ativa recebe um link de uso único que vence em 30 minutos; conta só Discord ou Google "

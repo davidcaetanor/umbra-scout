@@ -2,7 +2,7 @@
   <div class="flex items-baseline justify-between gap-4">
     <h2 id="dados-titulo" class="font-titulo text-subtitulo">Seus dados</h2>
     @if (!editando()) {
-      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" (click)="editar()">Editar</button>
+      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" aria-label="Editar seus dados" (click)="editar()">Editar</button>
     }
   </div>
 

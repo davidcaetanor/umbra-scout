@@ -3,6 +3,7 @@ package dev.davidcaetano.umbra_api.usuario.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.comum.openapi.RespostaDeErro;
 import dev.davidcaetano.umbra_api.usuario.dto.request.DadosDaContaRequest;
+import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeEmailRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.TrocaDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
 import dev.davidcaetano.umbra_api.usuario.service.UsuarioAutenticado;
@@ -45,6 +46,18 @@ public interface UsuarioApi {
     @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
     void pedirDefinicaoDeSenha(@Parameter(hidden = true) UsuarioAutenticado usuario,
                                @Parameter(hidden = true) HttpServletRequest requisicao);
+
+    @Operation(operationId = "pedirTrocaDeEmail", summary = "Envia o link de confirmação ao email novo",
+            description = "Exige a senha atual. O email só muda depois do clique no link enviado ao endereço novo, "
+                    + "que vence em 1 hora. Email já usado por outra conta responde 409; senha atual errada, 400 no "
+                    + "campo `senhaAtual`; conta só Discord ou Google, 409 até criar uma senha.")
+    @ApiResponse(responseCode = "202", description = "Link enviado ao email novo.")
+    @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
+    @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
+    @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void pedirTrocaDeEmail(@Parameter(hidden = true) UsuarioAutenticado usuario, TrocaDeEmailRequest troca,
+                           @Parameter(hidden = true) HttpServletRequest requisicao);
 
     @Operation(operationId = "reenviarConfirmacaoDeEmail", summary = "Envia de novo o link de confirmação do email",
             description = "Só para o email da própria conta. O link anterior deixa de valer. Um pedido por minuto e "

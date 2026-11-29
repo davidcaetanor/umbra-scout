@@ -64,6 +64,7 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
             Map.entry("PATCH /usuarios/eu", "dados_deveAlterarSomenteAContaDoToken"),
             Map.entry("PATCH /usuarios/eu/senha", "senha_deveConferirSomenteASenhaDaContaDoToken"),
             Map.entry("POST /usuarios/eu/senha/definicao", "definicao_deveConsultarSomenteAContaDoToken"),
+            Map.entry("POST /usuarios/eu/email", "trocaDeEmail_deveConferirSomenteASenhaDaContaDoToken"),
             Map.entry("POST /usuarios/eu/confirmacao-de-email", "reenvio_deveEmitirOLinkSomenteParaAContaDoToken"));
 
     @Autowired
@@ -233,6 +234,16 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
         jdbc.update("UPDATE usuario SET senha_hash = NULL, discord_id = 'discord-do-dono' WHERE id = ?", dono);
 
         como(intruso, post("/usuarios/eu/senha/definicao")).andExpect(status().isConflict());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
+                .isZero();
+    }
+
+    @Test
+    void trocaDeEmail_deveConferirSomenteASenhaDaContaDoToken() throws Exception {
+        como(intruso, post("/usuarios/eu/email").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"novoEmail\": \"tomado@umbra.dev\", \"senhaAtual\": \"qualquer-senha-do-teste\"}"))
+                .andExpect(status().is4xxClientError());
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
                 .isZero();

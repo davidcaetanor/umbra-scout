@@ -6,6 +6,7 @@ import dev.davidcaetano.umbra_api.usuario.dto.request.RedefinicaoDeSenhaRequest;
 import dev.davidcaetano.umbra_api.usuario.service.ConfirmacaoDeEmailService;
 import dev.davidcaetano.umbra_api.usuario.service.CredenciaisDaContaService;
 import dev.davidcaetano.umbra_api.usuario.service.RecuperacaoDeSenhaService;
+import dev.davidcaetano.umbra_api.usuario.service.TrocaDeEmailService;
 import dev.davidcaetano.umbra_api.usuario.service.LimitesDaConta;
 import jakarta.servlet.http.HttpServletRequest;
 import dev.davidcaetano.umbra_api.usuario.dto.request.CadastroRequest;
@@ -35,6 +36,7 @@ public class AuthController implements AuthApi {
     private final LimitesDaConta limites;
     private final RecuperacaoDeSenhaService recuperacaoDeSenha;
     private final CredenciaisDaContaService credenciais;
+    private final TrocaDeEmailService trocaDeEmail;
 
     @Override
     @PostMapping("/cadastro")
@@ -63,6 +65,15 @@ public class AuthController implements AuthApi {
                                HttpServletRequest requisicao) {
         limites.exigirConfirmacao(requisicao.getRemoteAddr());
         confirmacaoDeEmail.confirmar(confirmacao.token());
+    }
+
+    @Override
+    @PostMapping("/email/troca/confirmar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmarTrocaDeEmail(@Valid @RequestBody ConfirmacaoDeEmailRequest confirmacao,
+                                      HttpServletRequest requisicao) {
+        limites.exigirUsoDeLink(requisicao.getRemoteAddr());
+        trocaDeEmail.confirmar(confirmacao.token());
     }
 
     @Override

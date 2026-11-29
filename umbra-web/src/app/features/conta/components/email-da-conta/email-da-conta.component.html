@@ -1,0 +1,71 @@
+<section class="rounded-bloco border-2 border-filete bg-superficie p-4 tablet:p-6" aria-labelledby="email-titulo">
+  <div class="flex items-baseline justify-between gap-4">
+    <h2 id="email-titulo" class="font-titulo text-subtitulo">Email</h2>
+    @if (conta().temSenha && !editando()) {
+      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" aria-label="Trocar email" (click)="abrir()">Trocar</button>
+    }
+  </div>
+
+  <p class="mt-4 min-w-0 break-words">
+    <span>{{ conta().email }}</span>
+    @if (!conta().emailConfirmado) {
+      <span class="ms-2 inline-flex items-center rounded-controle border border-ambiente bg-ambiente-fundo px-2 text-apoio text-texto">não confirmado</span>
+    }
+  </p>
+
+  @if (!conta().emailConfirmado) {
+    <div class="mt-2 flex flex-col items-start gap-2">
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center gap-2 botao-secundario px-4"
+        [disabled]="reenvio() === 'enviando'"
+        [attr.aria-busy]="reenvio() === 'enviando' ? 'true' : null"
+        (click)="reenviar.emit()"
+      >
+        {{ reenvio() === 'enviando' ? 'Enviando…' : 'Reenviar link' }}
+      </button>
+      <span role="status" aria-live="polite" class="whitespace-pre-line text-apoio" [class.text-erro]="reenvio() === 'falha'" [class.text-texto-secundario]="reenvio() !== 'falha'">{{ mensagemDoReenvio() | frasesEmLinhas }}</span>
+    </div>
+  }
+
+  @if (pendente(); as novoEmail) {
+    <umbra-aviso-de-formulario class="mt-4">{{ 'Enviamos um link para ' + novoEmail + '. O email só muda depois do clique.' | frasesEmLinhas }}</umbra-aviso-de-formulario>
+  }
+
+  @if (editando()) {
+    <form class="mt-4 flex flex-col gap-4" novalidate [formGroup]="formulario" (ngSubmit)="enviar()">
+      <umbra-campo
+        idCampo="email-novo"
+        rotulo="Novo email"
+        tipo="email"
+        autocomplete="email"
+        [controle]="formulario.controls.novo"
+        [erro]="mensagem(formulario.controls.novo)"
+      />
+      <umbra-campo
+        idCampo="email-senha"
+        rotulo="Senha atual"
+        tipo="password"
+        autocomplete="current-password"
+        [controle]="formulario.controls.senha"
+        [erro]="mensagem(formulario.controls.senha)"
+      />
+      @if (falha(); as texto) {
+        <umbra-aviso-de-formulario tipo="erro">{{ texto | frasesEmLinhas }}</umbra-aviso-de-formulario>
+      }
+      <div class="flex flex-col gap-3 tablet:flex-row">
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center justify-center botao-principal px-4"
+          [disabled]="enviando()"
+          [attr.aria-busy]="enviando() ? 'true' : null"
+        >
+          {{ enviando() ? 'Enviando…' : 'Enviar link' }}
+        </button>
+        <button type="button" class="inline-flex min-h-11 items-center justify-center botao-secundario px-4" [disabled]="enviando()" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  }
+</section>

@@ -30,3 +30,7 @@ export type ResultadoConfirmacao = 'confirmado' | 'recusado' | 'aguarde' | 'falh
 export type ResultadoDoPedidoDeLink = 'enviado' | 'aguarde' | 'falha';
 
 export type ResultadoDaRedefinicao = 'redefinida' | 'recusado' | 'senha-recusada' | 'aguarde' | 'falha';
+
+export type ResultadoDoLink = 'confirmado' | 'recusado' | 'conflito' | 'aguarde' | 'falha';
+
+export type AcaoPorLink = 'troca-de-email';

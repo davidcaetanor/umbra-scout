@@ -74,7 +74,7 @@ test.describe('T5.2b, Minha conta', () => {
     });
 
     await page.goto('/conta');
-    await page.getByRole('button', { name: 'Trocar' }).click();
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
     await page.getByLabel('Senha atual').fill(SENHA_VALIDA);
     await page.getByLabel('Nova senha', { exact: true }).fill(OUTRA_SENHA_VALIDA);
     await page.getByLabel('Repita a nova senha').fill(OUTRA_SENHA_VALIDA);
@@ -100,10 +100,38 @@ test.describe('T5.2b, Minha conta', () => {
     });
 
     await page.goto('/conta');
-    await expect(page.getByRole('button', { name: 'Trocar' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Trocar senha' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Enviar link' }).click();
 
     await expect(page.getByText('Ele vale por 30 minutos.')).toBeVisible();
     expect(pedidos).toBe(1);
+  });
+
+  test('pede a troca de email com a senha atual e mostra o pedido pendente', async ({ page }) => {
+    await comSessao(page);
+    await page.route(`${API}/usuarios/eu`, (rota) => rota.fulfill({ json: { ...USUARIO, temSenha: true } }));
+    const pedidos: unknown[] = [];
+    await page.route(`${API}/usuarios/eu/email`, (rota) => {
+      pedidos.push(rota.request().postDataJSON());
+      return pedidos.length === 1
+        ? rota.fulfill({ status: 409, contentType: 'application/problem+json', body: JSON.stringify({ status: 409 }) })
+        : rota.fulfill({ status: 202 });
+    });
+
+    await page.goto('/conta');
+    await page.getByRole('button', { name: 'Trocar email' }).click();
+    await page.getByLabel('Novo email').fill('tomado@exemplo.com');
+    await page.getByLabel('Senha atual').fill(SENHA_VALIDA);
+    await page.getByRole('button', { name: 'Enviar link' }).click();
+    await expect(page.getByText('Este campo já é usado por outra conta.')).toBeVisible();
+
+    await page.getByLabel('Novo email').fill('novo@exemplo.com');
+    await page.getByRole('button', { name: 'Enviar link' }).click();
+
+    await expect(page.getByText('Enviamos um link para novo@exemplo.com.')).toBeVisible();
+    expect(pedidos).toEqual([
+      { novoEmail: 'tomado@exemplo.com', senhaAtual: SENHA_VALIDA },
+      { novoEmail: 'novo@exemplo.com', senhaAtual: SENHA_VALIDA },
+    ]);
   });
 });

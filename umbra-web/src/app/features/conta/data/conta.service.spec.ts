@@ -164,4 +164,23 @@ describe('ContaService', () => {
 
     expect(await resultado).toBe(esperado);
   });
+
+  it('pede a troca de email', async () => {
+    const resultado = conta.pedirTrocaDeEmail({ novoEmail: 'novo@exemplo.com', senhaAtual: 'atual-do-teste-123' });
+    const pedido = http.expectOne(`${API}/usuarios/eu/email`);
+    expect(pedido.request.body).toEqual({ novoEmail: 'novo@exemplo.com', senhaAtual: 'atual-do-teste-123' });
+    pedido.flush(null, { status: 202, statusText: 'ok' });
+
+    expect(await resultado).toEqual({ tipo: 'ok' });
+  });
+
+  it('email em uso vira recusa no campo do email novo', async () => {
+    const resultado = conta.pedirTrocaDeEmail({ novoEmail: 'tomado@exemplo.com', senhaAtual: 'atual-do-teste-123' });
+    http.expectOne(`${API}/usuarios/eu/email`).flush(null, { status: 409, statusText: 'erro' });
+
+    expect(await resultado).toEqual({
+      tipo: 'invalido',
+      erros: [{ campo: 'novoEmail', mensagem: 'já é usado por outra conta' }],
+    });
+  });
 });
