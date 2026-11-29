@@ -60,7 +60,7 @@ test.describe('T4.6d, fonte sem salto', () => {
         await page.route(`${API}/**`, (pedido) => pedido.fulfill({ json: UM_JOGO }));
         let liberarFontes = () => {};
         const fontesLiberadas = new Promise<void>((pronto) => (liberarFontes = pronto));
-        await page.route('**/fontes/v1/*.woff2', async (pedido) => {
+        await page.route('**/fontes/v*/*.woff2', async (pedido) => {
           await fontesLiberadas;
           await pedido.continue();
         });
