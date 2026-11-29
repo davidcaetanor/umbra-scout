@@ -32,6 +32,8 @@ function casoDoErroHttp(erro: unknown, rotaDeAutenticacao: boolean): CasoDeErro 
       return { tipo: 'conflito', detalhe: detalheDe(problema) };
     case 422:
       return { tipo: 'regra', detalhe: detalheDe(problema) };
+    case 429:
+      return { tipo: 'muitas-tentativas', tentarDeNovoEmSegundos: segundosDoRetryAfter(erro.headers) };
     case 503:
       return { tipo: 'indisponivel', tentarDeNovoEmSegundos: segundosDoRetryAfter(erro.headers) };
     default:

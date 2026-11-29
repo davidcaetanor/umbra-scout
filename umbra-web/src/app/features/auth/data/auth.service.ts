@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Api } from '../../../api/api';
 import { cadastrar } from '../../../api/fn/autenticacao/cadastrar';
+import { confirmarEmail } from '../../../api/fn/autenticacao/confirmar-email';
 import { entrar } from '../../../api/fn/autenticacao/entrar';
 import { iniciarLoginExterno } from '../../../api/fn/autenticacao/iniciar-login-externo';
 import { trocarCodigoDeLoginExterno } from '../../../api/fn/autenticacao/trocar-codigo-de-login-externo';
@@ -14,12 +15,17 @@ import {
   ErroDeCampo,
   ProvedorExterno,
   ResultadoCadastro,
+  ResultadoConfirmacao,
   ResultadoEntrada,
   ResultadoTroca,
 } from './auth.modelos';
 
 const RECUSA_DE_CREDENCIAL: readonly TipoDeErro[] = ['credencial-recusada', 'invalido'];
 const CHAVE_DO_DESTINO = 'umbra.login-externo.destino';
+const RESULTADO_DA_CONFIRMACAO: Partial<Record<TipoDeErro, ResultadoConfirmacao>> = {
+  invalido: 'recusado',
+  'muitas-tentativas': 'aguarde',
+};
 
 export const SAIR_PARA = new InjectionToken<(endereco: string) => void>('SAIR_PARA', {
   providedIn: 'root',
@@ -83,6 +89,16 @@ export class AuthService {
       return 'ok';
     } catch (erro) {
       return RECUSA_DE_CREDENCIAL.includes(casoDe(erro).tipo) ? 'codigo-invalido' : 'falha';
+    }
+  }
+
+  async confirmarEmail(token: string): Promise<ResultadoConfirmacao> {
+    try {
+      await this.api.invoke(confirmarEmail, { body: { token } });
+      this.sessao.marcarEmailConfirmado();
+      return 'confirmado';
+    } catch (erro) {
+      return RESULTADO_DA_CONFIRMACAO[casoDe(erro).tipo] ?? 'falha';
     }
   }
 

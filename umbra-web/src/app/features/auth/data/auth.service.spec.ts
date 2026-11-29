@@ -15,19 +15,21 @@ describe('AuthService', () => {
   let http: HttpTestingController;
   let entrarNaSessao: ReturnType<typeof vi.fn>;
   let sairPara: ReturnType<typeof vi.fn>;
+  let marcarEmailConfirmado: ReturnType<typeof vi.fn>;
 
   function criar(loginGoogle = true): AuthService {
     const api = new ApiConfiguration();
     api.rootUrl = API;
     entrarNaSessao = vi.fn();
     sairPara = vi.fn();
+    marcarEmailConfirmado = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([erroInterceptor])),
         provideHttpClientTesting(),
         { provide: ApiConfiguration, useValue: api },
         { provide: CONFIGURACAO_AMBIENTE, useValue: { apiUrl: API, loginGoogle } },
-        { provide: SessaoService, useValue: { entrar: entrarNaSessao } },
+        { provide: SessaoService, useValue: { entrar: entrarNaSessao, marcarEmailConfirmado } },
         { provide: SAIR_PARA, useValue: sairPara },
       ],
     });
@@ -53,6 +55,33 @@ describe('AuthService', () => {
     expect(criar(true).provedores).toEqual(['discord', 'google']);
     TestBed.resetTestingModule();
     expect(criar(false).provedores).toEqual(['discord']);
+  });
+
+  describe('confirmarEmail', () => {
+    it('confirma e marca a sessao sem pedir o usuario de novo', async () => {
+      const auth = criar();
+      const resultado = auth.confirmarEmail('token-do-link');
+      const pedido = http.expectOne(`${API}/auth/email/confirmar`);
+      expect(pedido.request.body).toEqual({ token: 'token-do-link' });
+      pedido.flush(null, { status: 204, statusText: 'ok' });
+
+      expect(await resultado).toBe('confirmado');
+      expect(marcarEmailConfirmado).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      [400, 'recusado'],
+      [429, 'aguarde'],
+      [503, 'falha'],
+      [500, 'falha'],
+    ])('trata %i como %s', async (status, esperado) => {
+      const auth = criar();
+      const resultado = auth.confirmarEmail('token-do-link');
+      responder('/auth/email/confirmar', status);
+
+      expect(await resultado).toBe(esperado);
+      expect(marcarEmailConfirmado).not.toHaveBeenCalled();
+    });
   });
 
   describe('entrar', () => {

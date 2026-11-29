@@ -1,0 +1,49 @@
+<section class="flex flex-col items-center gap-6 py-8 text-center tablet:flex-row tablet:justify-center tablet:gap-10 tablet:py-16 tablet:text-start">
+  @switch (true) {
+    @case (estado() === 'confirmado') {
+      <div class="shrink-0"><umbra-mascote estado="comemorando" tamanho="grande" /></div>
+      <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
+        <h1 class="font-titulo text-secao">Email confirmado</h1>
+        <umbra-balao-fala ponta="esquerda" [fechavel]="false">{{ 'Agora eu aviso você por lá.' | frasesEmLinhas }}</umbra-balao-fala>
+        <a routerLink="/monitoramentos" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Ver meus monitoramentos</a>
+      </div>
+    }
+    @case (recusado()) {
+      <div class="shrink-0"><umbra-mascote estado="perdido" tamanho="grande" /></div>
+      <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
+        <h1 class="font-titulo text-secao">Link sem validade</h1>
+        <umbra-balao-fala ponta="esquerda" [fechavel]="false">
+          {{ (autenticado() ? 'Esse link não vale mais. Peça outro em Minha conta.' : 'Esse link não vale mais. Entre e peça outro em Minha conta.') | frasesEmLinhas }}
+        </umbra-balao-fala>
+        @if (autenticado()) {
+          <a routerLink="/conta" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Ir para Minha conta</a>
+        } @else {
+          <a routerLink="/entrar" [queryParams]="{ returnUrl: '/conta' }" class="inline-flex min-h-12 items-center justify-center botao-principal px-5 text-valor">Entrar</a>
+        }
+      </div>
+    }
+    @default {
+      <div class="shrink-0"><umbra-mascote estado="acenando" tamanho="grande" /></div>
+      <div class="flex max-w-md flex-col items-center gap-4 tablet:items-start">
+        <h1 class="font-titulo text-secao">Confirmar email</h1>
+        @if (estado() === 'aguarde') {
+          <umbra-aviso tipo="erro">{{ 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.' | frasesEmLinhas }}</umbra-aviso>
+        } @else if (estado() === 'falha') {
+          <umbra-aviso tipo="erro">{{ 'Não foi possível confirmar agora. Tente de novo em instantes.' | frasesEmLinhas }}</umbra-aviso>
+        }
+        <button
+          type="button"
+          class="inline-flex min-h-12 items-center justify-center gap-2 botao-principal px-5 text-valor"
+          [disabled]="estado() === 'confirmando'"
+          [attr.aria-busy]="estado() === 'confirmando' ? 'true' : null"
+          (click)="confirmar()"
+        >
+          @if (estado() === 'confirmando') {
+            <svg viewBox="0 0 24 24" class="size-5 motion-safe:animate-spin" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+          }
+          {{ estado() === 'confirmando' ? 'Confirmando…' : 'Confirmar email' }}
+        </button>
+      </div>
+    }
+  }
+</section>

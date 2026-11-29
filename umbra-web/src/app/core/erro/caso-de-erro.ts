@@ -10,6 +10,7 @@ export type CasoDeErro =
   | { readonly tipo: 'invalido'; readonly campos: readonly ErroDeCampo[] }
   | { readonly tipo: 'conflito'; readonly detalhe: string | null }
   | { readonly tipo: 'regra'; readonly detalhe: string | null }
+  | { readonly tipo: 'muitas-tentativas'; readonly tentarDeNovoEmSegundos: number | null }
   | { readonly tipo: 'indisponivel'; readonly tentarDeNovoEmSegundos: number | null }
   | { readonly tipo: 'inesperado' };
 

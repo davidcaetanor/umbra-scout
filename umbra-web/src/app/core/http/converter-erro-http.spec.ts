@@ -49,6 +49,13 @@ describe('converterErroHttp', () => {
     expect(caso(resposta(422, { detail: '  ' }))).toEqual({ tipo: 'regra', detalhe: null });
   });
 
+  it('429 le o Retry-After em segundos', () => {
+    const comPrazo = resposta(429, null, new HttpHeaders({ 'Retry-After': '60' }));
+
+    expect(caso(comPrazo)).toEqual({ tipo: 'muitas-tentativas', tentarDeNovoEmSegundos: 60 });
+    expect(caso(resposta(429))).toEqual({ tipo: 'muitas-tentativas', tentarDeNovoEmSegundos: null });
+  });
+
   it('503 le o Retry-After em segundos', () => {
     const comPrazo = resposta(503, null, new HttpHeaders({ 'Retry-After': '30' }));
     const comData = resposta(503, null, new HttpHeaders({ 'Retry-After': 'Wed, 21 Oct 2026 07:28:00 GMT' }));

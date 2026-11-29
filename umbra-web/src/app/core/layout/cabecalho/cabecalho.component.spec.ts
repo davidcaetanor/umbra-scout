@@ -28,7 +28,7 @@ describe('CabecalhoComponent', () => {
 
   async function entrarComo(nome: string): Promise<HTMLButtonElement> {
     autenticado.set(true);
-    usuario.set({ nome, nomeCompleto: `${nome} da Silva`, email: 'ana@exemplo.com' });
+    usuario.set({ nome, nomeCompleto: `${nome} da Silva`, email: 'ana@exemplo.com', emailConfirmado: true });
     await fixture.whenStable();
     return tela.querySelector<HTMLButtonElement>('button[aria-controls="menu-da-conta"]')!;
   }
