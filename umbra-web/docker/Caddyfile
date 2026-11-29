@@ -16,11 +16,11 @@
 		-Server
 	}
 
-	@callback path /login/callback
-	header @callback Referrer-Policy no-referrer
+	@semReferer path /login/callback /confirmar-email
+	header @semReferer Referrer-Policy no-referrer
 
-	@foraDoCallback not path /login/callback
-	header @foraDoCallback Referrer-Policy strict-origin-when-cross-origin
+	@comReferer not path /login/callback /confirmar-email
+	header @comReferer Referrer-Policy strict-origin-when-cross-origin
 
 	map {http.request.orig_uri.path} {origem_da_imagem} {politica_de_cache} {
 		~^/imagens/(?:[0-9]+/)?itad/ https://assets.isthereanydeal.com "public, max-age=31536000, immutable"
