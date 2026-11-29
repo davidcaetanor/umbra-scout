@@ -47,9 +47,13 @@ for invalido in '' 'TRUE' 'sim' '1'; do
   conferir "login google recusado: '$invalido'" "$([ $? -eq 1 ]; echo $?)"
 done
 
-printf '<html></html>\n' > "$TRABALHO/sem-marcador.html"
-mkdir -p "$TRABALHO/saida2"
-UMBRA_WEB_API_URL='https://api.exemplo.com' UMBRA_WEB_LOGIN_GOOGLE=true sh "$SCRIPT" "$TRABALHO/sem-marcador.html" "$TRABALHO/saida2" 2>/dev/null
-conferir 'index sem marcador recusado' "$([ $? -eq 1 ]; echo $?)"
+printf '<html></html>\n' > "$TRABALHO/paginas/catalogo/index.html"
+gerar 'https://api.exemplo.com' true
+conferir 'pagina sem marcador recusa a partida inteira' "$([ $? -eq 1 ]; echo $?)"
+conferir 'nada gerado quando uma pagina nao tem marcador' "$([ ! -e "$TRABALHO/saida/index.html" ]; echo $?)"
+
+mkdir -p "$TRABALHO/vazio"
+UMBRA_WEB_API_URL='https://api.exemplo.com' UMBRA_WEB_LOGIN_GOOGLE=true sh "$SCRIPT" "$TRABALHO/vazio" "$TRABALHO/saida" 2>/dev/null
+conferir 'diretorio sem pagina recusado' "$([ $? -eq 1 ]; echo $?)"
 
 [ "$FALHAS" -eq 0 ]
