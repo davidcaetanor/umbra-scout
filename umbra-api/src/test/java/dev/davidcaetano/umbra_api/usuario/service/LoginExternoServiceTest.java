@@ -70,6 +70,8 @@ class LoginExternoServiceTest extends IntegrationTestBase {
         assertThat(criado.getSenhaHash()).isNull();
         assertThat(provedor.buscar(usuarioRepository, ID_EXTERNO)).map(UsuarioEntity::getId).contains(id);
         assertThat(criado.getNomeExibicao()).isEqualTo("Jogadora");
+        assertThat(criado.isEmailConfirmado()).isTrue();
+        assertThat(criado.getCredenciaisAlteradasEm()).isNull();
     }
 
     @ParameterizedTest
@@ -85,9 +87,10 @@ class LoginExternoServiceTest extends IntegrationTestBase {
 
     @ParameterizedTest
     @EnumSource(ProvedorDeIdentidade.class)
-    void emailDeContaLocal_deveVincularEmVezDeDuplicar(ProvedorDeIdentidade provedor) {
-        UsuarioEntity local = usuarioRepository.saveAndFlush(
-                UsuarioEntity.comSenha(EMAIL, "$2a$12$hash", "Local", OffsetDateTime.now(CLOCK)));
+    void emailDeContaLocalConfirmada_deveVincularEmVezDeDuplicarEManterASenha(ProvedorDeIdentidade provedor) {
+        UsuarioEntity local = UsuarioEntity.comSenha(EMAIL, "$2a$12$hash", "Local", OffsetDateTime.now(CLOCK));
+        local.confirmarEmail(OffsetDateTime.now(CLOCK));
+        local = usuarioRepository.saveAndFlush(local);
 
         Long id = service.resolverConta(identidade(provedor, "Jogadora@Exemplo.com", true));
 
@@ -96,6 +99,23 @@ class LoginExternoServiceTest extends IntegrationTestBase {
         UsuarioEntity vinculado = provedor.buscar(usuarioRepository, ID_EXTERNO).orElseThrow();
         assertThat(vinculado.getSenhaHash()).isEqualTo("$2a$12$hash");
         assertThat(vinculado.getNomeExibicao()).isEqualTo("Local");
+        assertThat(vinculado.getCredenciaisAlteradasEm()).isNull();
+    }
+
+    @ParameterizedTest
+    @EnumSource(ProvedorDeIdentidade.class)
+    void emailDeContaLocalNaoConfirmada_deveVincularTirarASenhaEEncerrarAsSessoes(ProvedorDeIdentidade provedor) {
+        UsuarioEntity local = usuarioRepository.saveAndFlush(
+                UsuarioEntity.comSenha(EMAIL, "$2a$12$hash-de-quem-cadastrou", "Local", OffsetDateTime.now(CLOCK)));
+
+        Long id = service.resolverConta(identidade(provedor, EMAIL, true));
+        entityManager.clear();
+
+        UsuarioEntity vinculado = usuarioRepository.findById(id).orElseThrow();
+        assertThat(id).isEqualTo(local.getId());
+        assertThat(vinculado.getSenhaHash()).isNull();
+        assertThat(vinculado.isEmailConfirmado()).isTrue();
+        assertThat(vinculado.getCredenciaisAlteradasEm()).isEqualTo(OffsetDateTime.ofInstant(AGORA, ZoneOffset.UTC));
     }
 
     @ParameterizedTest
@@ -224,7 +244,7 @@ class LoginExternoServiceTest extends IntegrationTestBase {
                 "HmacSHA256");
         var jwtService = new JwtService(NimbusJwtEncoder.withSecretKey(chave).algorithm(MacAlgorithm.HS256).build(),
                 "umbra-api", Duration.ofHours(1), CLOCK);
-        return new LoginExternoService(repositorio, codigosDeTroca, jwtService, CLOCK);
+        return new LoginExternoService(repositorio, codigosDeTroca, jwtService, new RevogacaoDeSessao(repositorio), CLOCK);
     }
 
     private static IdentidadeExterna identidade(ProvedorDeIdentidade provedor, String email, boolean verificado) {

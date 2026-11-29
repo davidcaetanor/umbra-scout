@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -30,6 +31,7 @@ import org.springframework.web.context.WebApplicationContext;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 
@@ -54,6 +56,9 @@ class SecurityConfigTest extends WireMockIntegrationTestBase {
     @Autowired
     private JwtEncoder jwtEncoder;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -73,7 +78,29 @@ class SecurityConfigTest extends WireMockIntegrationTestBase {
 
     @Test
     void tokenValido_devePassarPeloFiltroEChegarAoRoteamento() throws Exception {
-        comToken(get(ROTA_PROTEGIDA), token(SecurityConfig.EMISSOR_DO_TOKEN, daquiAUmaHora()))
+        String conta = contaAtiva("valido@exemplo.com", null).toString();
+
+        comToken(get(ROTA_PROTEGIDA), token(jwtEncoder, conta, SecurityConfig.EMISSOR_DO_TOKEN, daquiAUmaHora()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void tokenEmitidoAntesDaTrocaDeCredencial_deveResponder401() throws Exception {
+        Instant trocaEm = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        String conta = contaAtiva("trocou@exemplo.com", trocaEm).toString();
+        Instant emitidoUmSegundoAntes = trocaEm.minusSeconds(1);
+
+        comToken(get(ROTA_PROTEGIDA), tokenEmitidoEm(conta, emitidoUmSegundoAntes))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.type").value(TIPO_NAO_AUTENTICADO));
+    }
+
+    @Test
+    void tokenEmitidoNoMesmoSegundoDaTrocaDeCredencial_devePassar() throws Exception {
+        Instant trocaEm = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        String conta = contaAtiva("mesmo-segundo@exemplo.com", trocaEm).toString();
+
+        comToken(get(ROTA_PROTEGIDA), tokenEmitidoEm(conta, trocaEm.plusMillis(900)))
                 .andExpect(status().isNotFound());
     }
 
@@ -187,14 +214,38 @@ class SecurityConfigTest extends WireMockIntegrationTestBase {
         return mockMvc.perform(requisicao.header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
+    private Long contaAtiva(String email, Instant credenciaisAlteradasEm) {
+        return jdbc.queryForObject("""
+                INSERT INTO usuario (email, senha_hash, nome_exibicao, credenciais_alteradas_em)
+                VALUES (?, 'hash', 'Pessoa', ?)
+                RETURNING id
+                """, Long.class, email,
+                credenciaisAlteradasEm == null ? null : credenciaisAlteradasEm.atOffset(ZoneOffset.UTC));
+    }
+
+    private String tokenEmitidoEm(String assunto, Instant emitidoEm) {
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(SecurityConfig.EMISSOR_DO_TOKEN)
+                .subject(assunto)
+                .issuedAt(emitidoEm)
+                .expiresAt(emitidoEm.plus(1, ChronoUnit.HOURS))
+                .build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
+    }
+
     private String token(String emissor, Instant expiraEm) {
         return token(jwtEncoder, emissor, expiraEm);
     }
 
     private static String token(JwtEncoder encoder, String emissor, Instant expiraEm) {
+        return token(encoder, "1", emissor, expiraEm);
+    }
+
+    private static String token(JwtEncoder encoder, String assunto, String emissor, Instant expiraEm) {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(emissor)
-                .subject("1")
+                .subject(assunto)
                 .issuedAt(expiraEm.minus(1, ChronoUnit.HOURS))
                 .expiresAt(expiraEm)
                 .build();

@@ -15,6 +15,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -110,7 +111,14 @@ public class UsuarioEntity {
         return emailConfirmadoEm != null;
     }
 
+    // A senha de conta sem email confirmado pode ter sido criada por quem não é dono do email; o provedor que verificou
+    // o email decide a posse, e a senha e as sessões abertas por ela deixam de valer.
     private void assumirPorEmailVerificado(OffsetDateTime dataHoraAgora) {
+        Objects.requireNonNull(dataHoraAgora, "dataHoraAgora é obrigatório");
+        if (emailConfirmadoEm == null && senhaHash != null) {
+            this.senhaHash = null;
+            this.credenciaisAlteradasEm = noSegundo(dataHoraAgora);
+        }
         confirmarEmail(dataHoraAgora);
         this.atualizadoEm = dataHoraAgora;
     }
@@ -140,6 +148,12 @@ public class UsuarioEntity {
         usuario.criadoEm = dataHoraAgora;
         usuario.atualizadoEm = dataHoraAgora;
         return usuario;
+    }
+
+    // O iat do JWT tem precisão de segundo; a marca de troca de credencial também, para o token emitido logo depois
+    // da troca não ser recusado.
+    private static OffsetDateTime noSegundo(OffsetDateTime dataHora) {
+        return dataHora.truncatedTo(ChronoUnit.SECONDS);
     }
 
     private static String obrigatorio(String valor, String campo) {

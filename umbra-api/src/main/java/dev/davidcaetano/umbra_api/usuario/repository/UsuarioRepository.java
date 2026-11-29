@@ -23,6 +23,12 @@ public interface UsuarioRepository extends JpaRepository<UsuarioEntity, Long> {
     @Query("SELECT u FROM UsuarioEntity u WHERE u.id = :id AND u.ativo = true")
     Optional<UsuarioEntity> travarAtivo(@Param("id") Long id);
 
+    @Query("""
+            SELECT new dev.davidcaetano.umbra_api.usuario.repository.CredenciaisDaConta(u.credenciaisAlteradasEm)
+              FROM UsuarioEntity u
+             WHERE u.id = :id
+            """)
+    Optional<CredenciaisDaConta> credenciaisDe(@Param("id") Long id);
 
     Optional<UsuarioEntity> findByDiscordId(String discordId);
 
