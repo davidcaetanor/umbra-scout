@@ -3,6 +3,8 @@ import { carregarEstado } from '../../../../core/erro';
 import { FrasesEmLinhasPipe } from '../../../../shared/formatacao/frases-em-linhas.pipe';
 import { EstadoDoBloco, dadosDe } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco';
 import { EstadoDoBlocoComponent } from '../../../../shared/ui/estado-do-bloco/estado-do-bloco.component';
+import { DadosDaContaComponent } from '../../components/dados-da-conta/dados-da-conta.component';
+import { DadosEditados, EnvioDosDados } from '../../components/dados-exibidos';
 import { DadosDaConta, ResultadoReenvio } from '../../data/dados-da-conta';
 import { ContaService } from '../../data/conta.service';
 
@@ -14,7 +16,7 @@ const MENSAGEM_DO_REENVIO: Partial<Record<string, string>> = {
 
 @Component({
   selector: 'umbra-minha-conta-page',
-  imports: [EstadoDoBlocoComponent, FrasesEmLinhasPipe],
+  imports: [DadosDaContaComponent, EstadoDoBlocoComponent, FrasesEmLinhasPipe],
   templateUrl: './minha-conta.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -23,6 +25,7 @@ export class MinhaContaPage implements OnInit {
 
   protected readonly estado = signal<EstadoDoBloco<DadosDaConta>>({ tipo: 'carregando' });
   protected readonly dados = computed(() => dadosDe(this.estado()));
+  protected readonly envioDosDados = signal<EnvioDosDados>({ tipo: 'parado' });
   protected readonly reenvio = signal<'parado' | 'enviando' | ResultadoReenvio>('parado');
   protected readonly mensagemDoReenvio = computed(() => MENSAGEM_DO_REENVIO[this.reenvio()] ?? null);
 
@@ -41,6 +44,23 @@ export class MinhaContaPage implements OnInit {
       this.estado.update((estado) =>
         estado.tipo === 'sucesso' ? { tipo: 'sucesso', dados: { ...estado.dados, emailConfirmado: true } } : estado,
       );
+    }
+  }
+
+  protected async salvarDados(alteracao: DadosEditados): Promise<void> {
+    this.envioDosDados.set({ tipo: 'salvando' });
+    const resultado = await this.conta.atualizarDados(alteracao);
+    switch (resultado.tipo) {
+      case 'ok':
+        this.estado.set({ tipo: 'sucesso', dados: resultado.dados });
+        this.envioDosDados.set({ tipo: 'salvo' });
+        return;
+      case 'invalido':
+        this.envioDosDados.set({ tipo: 'recusado', recusas: resultado.erros });
+        return;
+      case 'falha':
+        this.envioDosDados.set({ tipo: 'falhou', mensagem: resultado.mensagem });
+        return;
     }
   }
 

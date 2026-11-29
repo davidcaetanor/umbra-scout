@@ -23,9 +23,11 @@ describe('ContaService', () => {
   let http: HttpTestingController;
   let conta: ContaService;
   let marcarEmailConfirmado: ReturnType<typeof vi.fn>;
+  let atualizarUsuario: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     marcarEmailConfirmado = vi.fn();
+    atualizarUsuario = vi.fn();
     const api = new ApiConfiguration();
     api.rootUrl = API;
     TestBed.configureTestingModule({
@@ -34,7 +36,7 @@ describe('ContaService', () => {
         provideHttpClientTesting(),
         { provide: ApiConfiguration, useValue: api },
         { provide: CONFIGURACAO_AMBIENTE, useValue: { apiUrl: API, loginGoogle: false } },
-        { provide: SessaoService, useValue: { marcarEmailConfirmado } },
+        { provide: SessaoService, useValue: { marcarEmailConfirmado, atualizarUsuario } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -51,6 +53,7 @@ describe('ContaService', () => {
       nome: 'Ana Maria da Silva',
       email: 'ana@exemplo.com',
       emailConfirmado: false,
+      cep: '01310100',
       regiao: 'São Paulo/SP',
       membroDesde: '19 de novembro de 2026',
     });
@@ -89,5 +92,37 @@ describe('ContaService', () => {
 
     expect(await resultado).toBe('ja-confirmado');
     expect(marcarEmailConfirmado).toHaveBeenCalledTimes(1);
+  });
+
+  it('altera os dados e atualiza o nome na sessao', async () => {
+    const resultado = conta.atualizarDados({ nome: 'Ana', cep: null });
+    const pedido = http.expectOne(`${API}/usuarios/eu`);
+    expect(pedido.request.method).toBe('PATCH');
+    expect(pedido.request.body).toEqual({ nomeExibicao: 'Ana', cep: null });
+    const resposta = { ...USUARIO, nomeExibicao: 'Ana', cep: null, cidade: null, uf: null };
+    pedido.flush(resposta);
+
+    const recebido = await resultado;
+    expect(recebido.tipo === 'ok' && recebido.dados.nome).toBe('Ana');
+    expect(atualizarUsuario).toHaveBeenCalledWith(resposta);
+  });
+
+  it('devolve os campos recusados pela API', async () => {
+    const resultado = conta.atualizarDados({ nome: 'Ana', cep: '0131' });
+    http.expectOne(`${API}/usuarios/eu`).flush(
+      { status: 400, erros: [{ campo: 'cep', mensagem: 'deve ter 8 dígitos' }] },
+      { status: 400, statusText: 'erro', headers: { 'Content-Type': 'application/problem+json' } },
+    );
+
+    expect(await resultado).toEqual({ tipo: 'invalido', erros: [{ campo: 'cep', mensagem: 'deve ter 8 dígitos' }] });
+    expect(atualizarUsuario).not.toHaveBeenCalled();
+  });
+
+  it('traduz a falha em mensagem legivel', async () => {
+    const resultado = conta.atualizarDados({ nome: 'Ana', cep: null });
+    http.expectOne(`${API}/usuarios/eu`).flush(null, { status: 500, statusText: 'erro' });
+
+    const recebido = await resultado;
+    expect(recebido.tipo).toBe('falha');
   });
 });

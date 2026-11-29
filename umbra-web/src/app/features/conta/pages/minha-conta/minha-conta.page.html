@@ -1,40 +1,37 @@
 <h1 class="font-titulo text-secao">Minha conta</h1>
 
-<section class="mt-6 max-w-2xl rounded-bloco border-2 border-filete bg-superficie p-4 tablet:p-6" aria-label="Seus dados">
+<div class="mt-6 flex max-w-2xl flex-col gap-4">
   <umbra-estado-do-bloco [estado]="estado()" (tentarDeNovo)="carregar()">
     <p carregando>Carregando seus dados…</p>
     @if (dados(); as dados) {
-      <dl class="grid gap-x-8 gap-y-4 tablet:grid-cols-[max-content_1fr]">
-        <dt class="text-apoio text-texto-secundario">Nome</dt>
-        <dd class="min-w-0 break-words">{{ dados.nome }}</dd>
-        <dt class="text-apoio text-texto-secundario">Email</dt>
-        <dd class="min-w-0 break-words">
-          <span>{{ dados.email }}</span>
-          @if (!dados.emailConfirmado) {
-            <span class="ms-2 inline-flex items-center rounded-controle border border-ambiente bg-ambiente-fundo px-2 text-apoio text-texto">não confirmado</span>
-            <span class="mt-2 flex flex-col items-start gap-2">
-              <button
-                type="button"
-                class="inline-flex min-h-11 items-center gap-2 botao-secundario px-4"
-                [disabled]="reenvio() === 'enviando'"
-                [attr.aria-busy]="reenvio() === 'enviando' ? 'true' : null"
-                (click)="reenviar()"
-              >
-                {{ reenvio() === 'enviando' ? 'Enviando…' : 'Reenviar link' }}
-              </button>
-              <span role="status" aria-live="polite" class="whitespace-pre-line text-apoio" [class.text-erro]="reenvio() === 'falha'" [class.text-texto-secundario]="reenvio() !== 'falha'">{{ mensagemDoReenvio() | frasesEmLinhas }}</span>
-            </span>
-          }
-        </dd>
-        <dt class="text-apoio text-texto-secundario">Região</dt>
-        <dd>{{ dados.regiao ?? 'Não informada' }}</dd>
-        <dt class="text-apoio text-texto-secundario">No Umbra desde</dt>
-        <dd>{{ dados.membroDesde }}</dd>
-      </dl>
+      <div class="flex flex-col gap-4">
+        <umbra-dados-da-conta [dados]="dados" [envio]="envioDosDados()" (salvar)="salvarDados($event)" />
+
+        <section class="rounded-bloco border-2 border-filete bg-superficie p-4 tablet:p-6" aria-labelledby="email-titulo">
+          <h2 id="email-titulo" class="font-titulo text-subtitulo">Email</h2>
+          <dl class="mt-4 grid gap-x-8 gap-y-4 tablet:grid-cols-[max-content_1fr]">
+            <dt class="text-apoio text-texto-secundario">Email</dt>
+            <dd class="min-w-0 break-words">
+              <span>{{ dados.email }}</span>
+              @if (!dados.emailConfirmado) {
+                <span class="ms-2 inline-flex items-center rounded-controle border border-ambiente bg-ambiente-fundo px-2 text-apoio text-texto">não confirmado</span>
+                <span class="mt-2 flex flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    class="inline-flex min-h-11 items-center gap-2 botao-secundario px-4"
+                    [disabled]="reenvio() === 'enviando'"
+                    [attr.aria-busy]="reenvio() === 'enviando' ? 'true' : null"
+                    (click)="reenviar()"
+                  >
+                    {{ reenvio() === 'enviando' ? 'Enviando…' : 'Reenviar link' }}
+                  </button>
+                  <span role="status" aria-live="polite" class="whitespace-pre-line text-apoio" [class.text-erro]="reenvio() === 'falha'" [class.text-texto-secundario]="reenvio() !== 'falha'">{{ mensagemDoReenvio() | frasesEmLinhas }}</span>
+                </span>
+              }
+            </dd>
+          </dl>
+        </section>
+      </div>
     }
   </umbra-estado-do-bloco>
-</section>
-
-<p class="mt-4 max-w-2xl text-apoio text-texto-secundario">
-  <span class="block">Editar seus dados, informar o CEP e excluir a conta chegam em breve.</span>
-</p>
+</div>

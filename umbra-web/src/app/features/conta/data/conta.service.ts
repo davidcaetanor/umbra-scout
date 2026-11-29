@@ -1,12 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../../../api/api';
+import { atualizarDadosDaConta } from '../../../api/fn/usuario/atualizar-dados-da-conta';
 import { buscarUsuarioAtual } from '../../../api/fn/usuario/buscar-usuario-atual';
 import { reenviarConfirmacaoDeEmail } from '../../../api/fn/usuario/reenviar-confirmacao-de-email';
 import { UsuarioResponse } from '../../../api/models/usuario-response';
-import { TipoDeErro, casoDe } from '../../../core/erro';
+import { TipoDeErro, casoDe, mensagemDoCaso } from '../../../core/erro';
 import { SessaoService } from '../../../core/sessao';
 import { dataPorExtenso } from '../../../shared/formatacao/data-por-extenso';
-import { DadosDaConta, ResultadoReenvio } from './dados-da-conta';
+import { AlteracaoDosDados, DadosDaConta, ResultadoDosDados, ResultadoReenvio } from './dados-da-conta';
+
+const MENSAGEM_DE_FALHA = 'Não foi possível salvar agora. Tente de novo em instantes.';
 
 const RESULTADO_DO_REENVIO: Partial<Record<TipoDeErro, ResultadoReenvio>> = {
   'muitas-tentativas': 'aguarde',
@@ -20,6 +23,22 @@ export class ContaService {
 
   async carregar(): Promise<DadosDaConta> {
     return paraDadosDaConta(await this.api.invoke(buscarUsuarioAtual));
+  }
+
+  async atualizarDados(alteracao: AlteracaoDosDados): Promise<ResultadoDosDados> {
+    try {
+      const resposta = await this.api.invoke(atualizarDadosDaConta, {
+        body: { nomeExibicao: alteracao.nome, cep: alteracao.cep },
+      });
+      this.sessao.atualizarUsuario(resposta);
+      return { tipo: 'ok', dados: paraDadosDaConta(resposta) };
+    } catch (erro) {
+      const caso = casoDe(erro);
+      if (caso.tipo === 'invalido') {
+        return { tipo: 'invalido', erros: caso.campos };
+      }
+      return { tipo: 'falha', mensagem: mensagemDoCaso(caso) ?? MENSAGEM_DE_FALHA };
+    }
   }
 
   async reenviarConfirmacao(): Promise<ResultadoReenvio> {
@@ -41,6 +60,7 @@ function paraDadosDaConta(usuario: UsuarioResponse): DadosDaConta {
     nome: usuario.nomeExibicao,
     email: usuario.email,
     emailConfirmado: usuario.emailConfirmado,
+    cep: usuario.cep ?? null,
     regiao: usuario.cidade && usuario.uf ? `${usuario.cidade}/${usuario.uf}` : null,
     membroDesde: dataPorExtenso(usuario.criadoEm),
   };

@@ -131,7 +131,7 @@ class AuthServiceTest extends IntegrationTestBase {
                 OffsetDateTime.ofInstant(AGORA, ZoneOffset.UTC)));
         AuthService servicoQueNaoViuOOutroCadastro =
                 new AuthService(repositorioQueNaoEncontraEmail(), new UsuarioMapperImpl(), passwordEncoder,
-                        cep -> Optional.empty(), jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager),
+                        new RegiaoPorCep(cep -> Optional.empty()), jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager),
                         clock);
 
         assertThatThrownBy(() -> servicoQueNaoViuOOutroCadastro.cadastrar(cadastro(EMAIL, "Xanisvaldo")))
@@ -263,7 +263,7 @@ class AuthServiceTest extends IntegrationTestBase {
             cepsConsultados.add(cep);
             return consultaDeCep.consultar(cep);
         };
-        return new AuthService(usuarioRepository, new UsuarioMapperImpl(), passwordEncoder, registrandoConsultas,
+        return new AuthService(usuarioRepository, new UsuarioMapperImpl(), passwordEncoder, new RegiaoPorCep(registrandoConsultas),
                 jwtService, confirmacaoDeEmail(), new TransactionTemplate(transactionManager), clock);
     }
 

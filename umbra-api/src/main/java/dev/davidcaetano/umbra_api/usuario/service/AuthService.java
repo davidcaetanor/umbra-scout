@@ -9,7 +9,6 @@ import dev.davidcaetano.umbra_api.usuario.dto.response.UsuarioResponse;
 import dev.davidcaetano.umbra_api.usuario.entity.UsuarioEntity;
 import dev.davidcaetano.umbra_api.usuario.mapper.UsuarioMapper;
 import dev.davidcaetano.umbra_api.usuario.repository.UsuarioRepository;
-import lombok.extern.slf4j.Slf4j;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,7 +20,6 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-@Slf4j
 @Service
 public class AuthService {
 
@@ -30,7 +28,7 @@ public class AuthService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
-    private final ConsultaDeCep consultaDeCep;
+    private final RegiaoPorCep regiaoPorCep;
     private final JwtService jwtService;
     private final ConfirmacaoDeEmailService confirmacaoDeEmail;
     private final TransactionTemplate transacao;
@@ -38,12 +36,12 @@ public class AuthService {
     private final String hashParaEmailDesconhecido;
 
     public AuthService(UsuarioRepository usuarioRepository, UsuarioMapper usuarioMapper,
-                       PasswordEncoder passwordEncoder, ConsultaDeCep consultaDeCep, JwtService jwtService,
+                       PasswordEncoder passwordEncoder, RegiaoPorCep regiaoPorCep, JwtService jwtService,
                        ConfirmacaoDeEmailService confirmacaoDeEmail, TransactionTemplate transacao, Clock clock) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioMapper = usuarioMapper;
         this.passwordEncoder = passwordEncoder;
-        this.consultaDeCep = consultaDeCep;
+        this.regiaoPorCep = regiaoPorCep;
         this.jwtService = jwtService;
         this.confirmacaoDeEmail = confirmacaoDeEmail;
         this.transacao = transacao;
@@ -60,7 +58,7 @@ public class AuthService {
 
         UsuarioEntity usuario = UsuarioEntity.comSenha(emailNormalizado, passwordEncoder.encode(cadastro.senha()),
                 cadastro.nomeExibicao(), OffsetDateTime.now(clock));
-        informarCep(usuario, cadastro.cep());
+        regiaoPorCep.resolver(cadastro.cep()).aplicarEm(usuario);
 
         try {
             return transacao.execute(status -> {
@@ -87,24 +85,6 @@ public class AuthService {
         }
 
         return TokenResponse.bearer(jwtService.emitir(usuario.get().getId()), clock.getZone());
-    }
-
-    private void informarCep(UsuarioEntity usuario, String cep) {
-        if (cep == null) {
-            return;
-        }
-        consultarRegiao(cep).ifPresentOrElse(
-                regiao -> usuario.informarCepComRegiao(cep, regiao.cidade(), regiao.uf()),
-                () -> usuario.informarCep(cep));
-    }
-
-    private Optional<RegiaoDoCep> consultarRegiao(String cep) {
-        try {
-            return consultaDeCep.consultar(cep);
-        } catch (ConsultaDeCepIndisponivelException ex) {
-            log.warn("Consulta de CEP indisponível, cadastro segue sem cidade e UF: causa={}", ex.getMessage());
-            return Optional.empty();
-        }
     }
 
     private static boolean violouEmailUnico(DataIntegrityViolationException ex) {

@@ -7,6 +7,7 @@ const DADOS = {
   nome: 'Ana Maria da Silva',
   email: 'ana@exemplo.com',
   emailConfirmado: true,
+  cep: null,
   regiao: null,
   membroDesde: '19 de novembro de 2026',
 };
@@ -15,6 +16,7 @@ describe('MinhaContaPage', () => {
   let fixture: ComponentFixture<MinhaContaPage>;
   let carregar: ReturnType<typeof vi.fn>;
   let reenviarConfirmacao: ReturnType<typeof vi.fn>;
+  let atualizarDados: ReturnType<typeof vi.fn> = vi.fn();
 
   async function estabilizar(): Promise<void> {
     await new Promise((pronto) => setTimeout(pronto));
@@ -24,7 +26,7 @@ describe('MinhaContaPage', () => {
   async function abrir(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [MinhaContaPage],
-      providers: [{ provide: ContaService, useValue: { carregar, reenviarConfirmacao } }],
+      providers: [{ provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados } }],
     });
     fixture = TestBed.createComponent(MinhaContaPage);
     await estabilizar();
@@ -144,5 +146,36 @@ describe('MinhaContaPage', () => {
       expect(termos(tela)['Email']).toBe('ana@exemplo.com');
       expect(botaoDeReenvio(tela)).toBeNull();
     });
+  });
+
+  it('salva os dados pelo servico e mostra o resultado', async () => {
+    carregar = vi.fn().mockResolvedValue(DADOS);
+    atualizarDados = vi.fn().mockResolvedValue({ tipo: 'ok', dados: { ...DADOS, nome: 'Ana', regiao: 'Recife/PE' } });
+    const tela = await abrir();
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Editar')!.click();
+    await estabilizar();
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await estabilizar();
+
+    expect(atualizarDados).toHaveBeenCalledWith({ nome: 'Ana Maria da Silva', cep: null });
+    expect(termos(tela)['Região']).toBe('Recife/PE');
+  });
+
+  it.each([
+    [{ tipo: 'invalido', erros: [{ campo: 'cep', mensagem: 'deve ter 8 dígitos' }] }, 'Este campo deve ter 8 dígitos.'],
+    [{ tipo: 'falha', mensagem: 'Não foi possível salvar agora.' }, 'Não foi possível salvar agora.'],
+  ])('mantem o formulario quando o servico recusa', async (resultado, mensagem) => {
+    carregar = vi.fn().mockResolvedValue(DADOS);
+    atualizarDados = vi.fn().mockResolvedValue(resultado);
+    const tela = await abrir();
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Editar')!.click();
+    await estabilizar();
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await estabilizar();
+
+    expect(tela.textContent).toContain(mensagem);
+    expect(tela.querySelector('form')).not.toBeNull();
   });
 });

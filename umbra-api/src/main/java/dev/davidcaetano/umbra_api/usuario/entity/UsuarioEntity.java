@@ -135,6 +135,17 @@ public class UsuarioEntity {
         this.uf = obrigatorio(uf, "uf");
     }
 
+    public void removerCep() {
+        this.cep = null;
+        this.cidade = null;
+        this.uf = null;
+    }
+
+    public void renomear(String nomeExibicao, OffsetDateTime dataHoraAgora) {
+        this.nomeExibicao = obrigatorio(nomeExibicao, "nomeExibicao");
+        this.atualizadoEm = Objects.requireNonNull(dataHoraAgora, "dataHoraAgora é obrigatório");
+    }
+
     public static String normalizarEmail(String email) {
         return obrigatorio(email, "email").toLowerCase(Locale.ROOT);
     }

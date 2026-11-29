@@ -18,6 +18,7 @@ const MENSAGENS: Readonly<Record<string, (detalhe: unknown) => string>> = {
   senhaCurta: (detalhe) => `Use pelo menos ${(detalhe as { minimo: number }).minimo} caracteres.`,
   senhaLonga: () => 'Senha longa demais. Use uma mais curta.',
   diferente: () => 'As senhas não são iguais.',
+  cep: () => 'O CEP tem 8 dígitos.',
   emUso: () => 'Este email já tem conta. Entre com ele ou use outro.',
   servidor: (detalhe) => `Este campo ${String(detalhe)}.`,
 };
