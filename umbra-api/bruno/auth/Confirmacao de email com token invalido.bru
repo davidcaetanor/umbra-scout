@@ -1,0 +1,23 @@
+meta {
+  name: Confirmacao de email com token invalido
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/email/confirmar
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.type: eq https://umbra.dev/erros/parametro-invalido
+  res.body.detail: eq Link inválido ou vencido.
+}
