@@ -109,7 +109,7 @@ O commit precisa ter o `deploy/backup.sh`; para um anterior a ele, fixe `UMBRA_I
 ~/umbra/backup.sh
 ```
 
-Gera `umbra-<data UTC>.dump` (`pg_dump -Fc`) em `UMBRA_BACKUP_PASTA`, confere o arquivo com `pg_restore --list` antes de aceitá-lo e apaga os dumps locais com mais de `UMBRA_BACKUP_DIAS` dias. Com `UMBRA_BACKUP_REMOTO` (um destino do `rclone`, como `r2:umbra-backup`), a cópia sai cifrada com `age` para a chave pública em `UMBRA_BACKUP_AGE_DESTINATARIO`; sem a chave, o script se recusa a enviar. A chave privada nunca fica no servidor. A retenção no destino remoto é uma regra de ciclo de vida do próprio armazenamento, com o mesmo número de dias.
+Gera `umbra-<data UTC>.dump` (`pg_dump -Fc`) em `UMBRA_BACKUP_PASTA`, confere o arquivo com `pg_restore --list` antes de aceitá-lo e apaga os dumps locais com mais de `UMBRA_BACKUP_DIAS` dias. Com `UMBRA_BACKUP_REMOTO` (um destino do `rclone`, como `r2:umbra-backup`), a cópia sai cifrada com `age` para a chave pública em `UMBRA_BACKUP_AGE_DESTINATARIO`; sem a chave, o script se recusa a enviar. O envio dispensa a consulta do objeto que o `rclone` faz depois do upload, que o R2 recusa com 501 em bucket com Bucket Lock, e confere o tamanho pela listagem do destino. A chave privada nunca fica no servidor. A retenção no destino remoto é uma regra de ciclo de vida do próprio armazenamento, com o mesmo número de dias.
 
 Agendamento diário, fora dos horários da coleta:
 
