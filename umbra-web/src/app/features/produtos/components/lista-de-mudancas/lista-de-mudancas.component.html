@@ -14,6 +14,6 @@
 </ul>
 @if (temMais()) {
   <button type="button" class="link-texto text-apoio" [attr.aria-expanded]="expandida()" (click)="alternar()">
-    {{ expandida() ? 'Ver menos' : 'Ver todas (' + mudancas().length + ')' }}
+    {{ expandida() ? 'Ver menos' : rotuloDeExpandir() }}
   </button>
 }

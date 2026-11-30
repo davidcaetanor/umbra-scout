@@ -1,6 +1,7 @@
 import { MudancaExibida } from './mudanca-exibida';
 
 export const MUDANCAS_NO_RESUMO = 3;
+export const MUDANCAS_NA_LISTA_COMPLETA = 10;
 
 export function resumoDasMudancas(todas: readonly MudancaExibida[], limite = MUDANCAS_NO_RESUMO): MudancaExibida[] {
   const recentes = todas.slice(0, limite);

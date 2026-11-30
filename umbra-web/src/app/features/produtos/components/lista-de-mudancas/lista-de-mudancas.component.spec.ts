@@ -32,6 +32,19 @@ describe('ListaDeMudancasComponent', () => {
     expect(itens(tela)).toHaveLength(3);
   });
 
+  it('expande no máximo dez, mantendo a do menor preço mesmo quando é antiga', async () => {
+    const recentes = Array.from({ length: 14 }, (_, posicao) => mudanca(`${String(30 - posicao).padStart(2, '0')}/10`));
+    const { fixture, tela } = await montar([...recentes, mudanca('01/09', true)]);
+    const botao = () => tela.querySelector('button');
+
+    expect(botao()?.textContent?.trim()).toBe('Ver mais (10)');
+    botao()?.click();
+    await fixture.whenStable();
+
+    expect(itens(tela)).toHaveLength(10);
+    expect(itens(tela).at(-1)).toBe('01/09: Menor preço registrado: Steam mudou em 01/09');
+  });
+
   it('sem mais mudanças não mostra o botão', async () => {
     const { tela } = await montar([mudanca('20/11'), mudanca('17/11')]);
 

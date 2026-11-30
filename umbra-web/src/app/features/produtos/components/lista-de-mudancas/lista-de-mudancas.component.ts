@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { MudancaExibida } from './mudanca-exibida';
-import { resumoDasMudancas } from './resumo-das-mudancas';
+import { MUDANCAS_NA_LISTA_COMPLETA, resumoDasMudancas } from './resumo-das-mudancas';
 
 @Component({
   selector: 'umbra-lista-de-mudancas',
@@ -13,8 +13,12 @@ export class ListaDeMudancasComponent {
   protected readonly separador = ': ';
   protected readonly expandida = signal(false);
   protected readonly resumo = computed(() => resumoDasMudancas(this.mudancas()));
-  protected readonly visiveis = computed(() => (this.expandida() ? this.mudancas() : this.resumo()));
-  protected readonly temMais = computed(() => this.mudancas().length > this.resumo().length);
+  protected readonly completa = computed(() => resumoDasMudancas(this.mudancas(), MUDANCAS_NA_LISTA_COMPLETA));
+  protected readonly visiveis = computed(() => (this.expandida() ? this.completa() : this.resumo()));
+  protected readonly rotuloDeExpandir = computed(() =>
+    this.completa().length < this.mudancas().length ? `Ver mais (${this.completa().length})` : `Ver todas (${this.mudancas().length})`,
+  );
+  protected readonly temMais = computed(() => this.completa().length > this.resumo().length);
 
   protected alternar(): void {
     this.expandida.update((atual) => !atual);
