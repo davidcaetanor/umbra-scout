@@ -31,9 +31,16 @@ if [ -n "$REMOTO" ]; then
     exit 1
   fi
   age -r "$DESTINATARIO" -o "$ARQUIVO.age" "$ARQUIVO"
-  rclone copyto "$ARQUIVO.age" "$REMOTO/$NOME.age"
+  # Com Bucket Lock, o R2 responde 501 ao HEAD que o rclone faz depois do upload; a conferência é feita pela listagem.
+  rclone copyto "$ARQUIVO.age" "$REMOTO/$NOME.age" --s3-no-head --retries 1
+  LOCAL=$(wc -c < "$ARQUIVO.age" | tr -d ' ')
+  REMOTO_TAMANHO=$(rclone lsf --format s --files-only --include "$NOME.age" "$REMOTO")
   rm -f "$ARQUIVO.age"
-  echo "copia remota: $REMOTO/$NOME.age"
+  if [ "$REMOTO_TAMANHO" != "$LOCAL" ]; then
+    echo "copia remota com tamanho $REMOTO_TAMANHO, esperado $LOCAL: $REMOTO/$NOME.age" >&2
+    exit 1
+  fi
+  echo "copia remota: $REMOTO/$NOME.age ($LOCAL bytes conferidos)"
 fi
 
 find "$DESTINO" -name 'umbra-*.dump' -type f -mmin +$((DIAS * 1440)) -print -delete
