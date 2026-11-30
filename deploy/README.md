@@ -73,7 +73,7 @@ exemplo.com {
 
 O perfil `prod` confia no `X-Forwarded-For` apenas quando a conexão vem do próprio host, então o IP do cliente usado nos limites por IP é o informado pelo proxy, e um cabeçalho enviado direto de fora é ignorado.
 
-O projeto do compose se chama `umbra`; o volume do banco mantém o nome `deploy_umbra_pgdata`, de instalações anteriores ao nome explícito.
+O projeto do compose se chama `umbra`, e o volume do banco tem nome fixo no `compose.yaml`.
 
 Permissão: `chmod 700` no diretório e `chmod 600` no `.env`.
 
@@ -82,7 +82,7 @@ Permissão: `chmod 700` no diretório e `chmod 600` no `.env`.
 A pasta de deploy guarda só o `compose.yaml`, o `.env` e os dois scripts desta pasta. Para começar, baixe os scripts do commit que vai subir e escreva o `.env`:
 
 ```bash
-install -d -m 700 ~/umbra && cd ~/umbra
+install -d -m 700 <pasta> && cd <pasta>
 for f in attumbra.sh backup.sh; do curl -fsSL "https://raw.githubusercontent.com/davidcaetanor/umbra-scout/<commit>/deploy/$f" -o "$f"; done
 chmod 700 attumbra.sh backup.sh
 ```
@@ -90,7 +90,7 @@ chmod 700 attumbra.sh backup.sh
 ## Subir e atualizar
 
 ```bash
-~/umbra/attumbra.sh <commit>
+<pasta>/attumbra.sh <commit>
 ```
 
 O script baixa o `compose.yaml` e o `backup.sh` daquele commit, faz um backup, fixa `UMBRA_IMAGE_TAG` e `UMBRA_WEB_IMAGE_TAG` nos 7 primeiros caracteres do commit quando a imagem correspondente existe (o CI só publica a imagem da parte que mudou; sem imagem naquele commit, a atual é mantida), roda `pull` e `up -d` e espera `api` e `web` ficarem saudáveis por até 2 minutos.
@@ -98,7 +98,7 @@ O script baixa o `compose.yaml` e o `backup.sh` daquele commit, faz um backup, f
 ## Rollback
 
 ```bash
-~/umbra/attumbra.sh <commit anterior>
+<pasta>/attumbra.sh <commit anterior>
 ```
 
 O commit precisa ter o `deploy/backup.sh`; para um anterior a ele, fixe `UMBRA_IMAGE_TAG` e `UMBRA_WEB_IMAGE_TAG` à mão no `.env` e rode `docker compose up -d`. As tags estão em `ghcr.io/davidcaetanor/umbra-api` e `umbra-web`.
@@ -106,15 +106,15 @@ O commit precisa ter o `deploy/backup.sh`; para um anterior a ele, fixe `UMBRA_I
 ## Backup
 
 ```bash
-~/umbra/backup.sh
+<pasta>/backup.sh
 ```
 
-Gera `umbra-<data UTC>.dump` (`pg_dump -Fc`) em `UMBRA_BACKUP_PASTA`, confere o arquivo com `pg_restore --list` antes de aceitá-lo e apaga os dumps locais com mais de `UMBRA_BACKUP_DIAS` dias. Com `UMBRA_BACKUP_REMOTO` (um destino do `rclone`, como `r2:umbra-backup`), a cópia sai cifrada com `age` para a chave pública em `UMBRA_BACKUP_AGE_DESTINATARIO`; sem a chave, o script se recusa a enviar. O envio dispensa a consulta do objeto que o `rclone` faz depois do upload, que o R2 recusa com 501 em bucket com Bucket Lock, e confere o tamanho pela listagem do destino. A chave privada nunca fica no servidor. A retenção no destino remoto é uma regra de ciclo de vida do próprio armazenamento, com o mesmo número de dias.
+Gera `umbra-<data UTC>.dump` (`pg_dump -Fc`) em `UMBRA_BACKUP_PASTA`, confere o arquivo com `pg_restore --list` antes de aceitá-lo e apaga os dumps locais com mais de `UMBRA_BACKUP_DIAS` dias. Com `UMBRA_BACKUP_REMOTO` (um destino do `rclone`, no formato `remoto:caminho`), a cópia sai cifrada com `age` para a chave pública em `UMBRA_BACKUP_AGE_DESTINATARIO`; sem a chave, o script se recusa a enviar. O envio dispensa a consulta do objeto que o `rclone` faz depois do upload, que alguns armazenamentos S3 com retenção de objeto recusam, e confere o tamanho pela listagem do destino. A chave privada nunca fica no servidor. A retenção no destino remoto é uma regra de ciclo de vida do próprio armazenamento, com o mesmo número de dias.
 
-Agendamento diário, fora dos horários da coleta:
+Agendamento diário, fora dos horários da coleta, com a pasta e o horário da instalação:
 
 ```bash
-( crontab -l 2>/dev/null; echo '15 3 * * * $HOME/umbra/backup.sh >> $HOME/umbra/backups/backup.log 2>&1' ) | crontab -
+( crontab -l 2>/dev/null; echo '<minuto> <hora> * * * <pasta>/backup.sh >> <pasta>/backups/backup.log 2>&1' ) | crontab -
 ```
 
 Restaurar, depois de exportar a tabela `conta_excluida` do banco atual (se ele abrir) para reaplicar as exclusões posteriores ao backup:

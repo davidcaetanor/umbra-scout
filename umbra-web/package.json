@@ -38,19 +38,19 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.1.12",
-    "@vitest/coverage-v8": "5.0.0",
+    "@vitest/coverage-v8": "5.0.5",
     "angular-eslint": "22.8.0",
-    "eslint": "10.14.0",
+    "eslint": "10.16.0",
     "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-boundaries": "7.4.4",
     "jsdom": "31.0.0",
     "ng-openapi-gen": "1.1.0",
-    "postcss": "8.5.3",
+    "postcss": "8.5.34",
     "prettier": "3.8.1",
     "tailwindcss": "4.1.12",
     "typescript": "6.0.2",
-    "typescript-eslint": "8.72.2",
-    "vitest": "5.0.0"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.0.5"
   },
   "engines": {
     "node": "24.15.0"
