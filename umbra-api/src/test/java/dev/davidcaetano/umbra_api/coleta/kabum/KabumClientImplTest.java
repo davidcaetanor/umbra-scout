@@ -33,16 +33,13 @@ class KabumClientImplTest extends WireMockIntegrationTestBase {
     @Autowired
     private CircuitBreakerRegistry circuitBreakerRegistry;
 
-    // KabumClientConfig le com timeout de 5s
     private static final int ATRASO_ALEM_DO_TIMEOUT_DE_LEITURA_MS = 6_000;
     private static final String CENARIO_RETENTATIVA = "retentativa";
     private static final String ESTADO_APOS_FALHA = "apos-falha";
 
-    // base64('{"category":["Hardware"],"kabum_product":[true]}') — facets aceitos por meta.filters.string_filters
-    // e meta.filters.boolean_filters (KABUM-HARDWARE.md §2, CONTRATOS-FONTES.md §4.2.7)
+    // base64 de {"category":["Hardware"],"kabum_product":[true]}
     private static final String FACET_FILTERS_HARDWARE = "eyJjYXRlZ29yeSI6WyJIYXJkd2FyZSJdLCJrYWJ1bV9wcm9kdWN0IjpbdHJ1ZV19";
 
-    // Fixture — GET /catalog/v2/products?facet_filters=...&page_number=1&page_size=100
     private static final String FIXTURE_CATALOGO_HARDWARE = """
             {
               "meta": {

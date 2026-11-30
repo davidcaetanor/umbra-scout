@@ -58,8 +58,6 @@ public class CredenciaisDaContaService {
         log.info("Senha trocada e sessoes encerradas: usuarioId={}", usuarioId);
     }
 
-    // Consumir o link prova a posse do email (OWASP), então ele também confirma o email; e a conta pré-sequestrada por
-    // quem cadastrou o email alheio volta ao dono com a senha nova (DECISOES.md §2, T5.2b, item 1).
     public void redefinirPorLink(String token, String novaSenha) {
         String novoHash = passwordEncoder.encode(novaSenha);
         Long usuarioId = transacao.execute(status -> {

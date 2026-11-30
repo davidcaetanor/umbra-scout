@@ -14,10 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Os DTOs de resposta da API sempre serializam todos os campos, inclusive os nulos. Cada componente do
- * record vira campo obrigatório no contrato, e só o marcado com {@link Nullable} aceita {@code null}.
- */
 public class RespostaCompletaConverter implements ModelConverter {
 
     private static final String PACOTE_DA_API = "dev.davidcaetano.umbra_api.";

@@ -16,7 +16,6 @@ public class EnvioDoLinkDaConta {
         this.envio = envio;
     }
 
-    // Depois do commit, para não mandar link de token que não foi gravado.
     @TransactionalEventListener
     public void enviar(LinkDaContaSolicitado solicitacao) {
         MensagemDeEmail mensagem = redacao.redigir(solicitacao.link(), solicitacao.token());

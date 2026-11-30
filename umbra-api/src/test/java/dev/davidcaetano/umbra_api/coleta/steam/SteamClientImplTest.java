@@ -39,9 +39,6 @@ class SteamClientImplTest extends WireMockIntegrationTestBase {
     private static final String CENARIO_RETENTATIVA = "retentativa";
     private static final String ESTADO_APOS_FALHA = "apos-falha";
 
-    // Fixture 1 — GET /featuredcategories?cc=br&l=portuguese (capturada da API real em 08/09/2026).
-    // Mantido apenas o bloco "specials", os demais (spotlights, daily deal, coming soon etc.) não são mapeados por
-    // SteamDescobertaResponse e são descartados pelo @JsonIgnoreProperties(ignoreUnknown = true).
     private static final String FIXTURE_DESCOBERTA = """
             {
               "specials": {
@@ -242,7 +239,6 @@ class SteamClientImplTest extends WireMockIntegrationTestBase {
             }
             """;
 
-    // Fixture 2 — GET /appdetails?appids=1174180&cc=br
     private static final String FIXTURE_APPDETALHES = """
             {
               "1174180": {

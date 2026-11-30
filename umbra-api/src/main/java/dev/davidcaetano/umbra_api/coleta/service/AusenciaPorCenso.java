@@ -98,8 +98,6 @@ class AusenciaPorCenso {
                 resultado.fonte(), conhecidas.size(), aMarcar.size());
     }
 
-
-    // Estritamente maior: uma rodada que marca exatamente o teto ainda grava.
     private static boolean passaDoTeto(int aMarcar, int conhecidas, int tetoPercentual) {
         return (long) aMarcar * 100 > (long) tetoPercentual * conhecidas;
     }

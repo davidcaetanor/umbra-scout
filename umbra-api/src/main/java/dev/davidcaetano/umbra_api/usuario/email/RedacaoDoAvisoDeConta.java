@@ -10,7 +10,6 @@ import org.thymeleaf.context.Context;
 import java.util.List;
 import java.util.Locale;
 
-// Aviso sem link de ação (NIST SP 800-63B §4.6): um link aqui ensinaria a clicar em email de "alteração na conta".
 @Component
 public class RedacaoDoAvisoDeConta {
 

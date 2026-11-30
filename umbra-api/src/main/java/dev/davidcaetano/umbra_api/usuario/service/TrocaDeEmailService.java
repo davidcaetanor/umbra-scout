@@ -22,8 +22,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
-// OWASP Authentication Cheat Sheet: troca de email exige a senha atual, só vale depois do clique no endereço novo e
-// avisa o endereço antigo.
 @Slf4j
 @Service
 public class TrocaDeEmailService {

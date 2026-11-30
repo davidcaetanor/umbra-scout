@@ -42,10 +42,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Evidência do RNF-03. Toda rota protegida precisa de um caso de isolamento declarado em
- * {@link #CASOS_DE_ISOLAMENTO}; rota nova sem caso faz este teste falhar.
- */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional

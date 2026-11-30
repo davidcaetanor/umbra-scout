@@ -19,8 +19,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
-// LGPD (RF-11): exclusão física. Monitoramentos, avisos, emails de aviso e tokens saem pelo ON DELETE CASCADE das
-// chaves estrangeiras; a linha travada serializa a exclusão com o despacho de avisos.
 @Slf4j
 @Service
 public class ExclusaoDeContaService {
@@ -69,8 +67,6 @@ public class ExclusaoDeContaService {
         concluir(usuarioId);
     }
 
-    // Conta só Discord ou Google não tem senha para reautenticar, e o Discord não informa quando a pessoa entrou;
-    // o link no email faz esse papel (DECISOES.md §2, T5.2b, item 3).
     public void solicitarLink(Long usuarioId) {
         transacao.executeWithoutResult(status -> {
             UsuarioEntity usuario = usuarioRepository.travarAtivo(usuarioId)

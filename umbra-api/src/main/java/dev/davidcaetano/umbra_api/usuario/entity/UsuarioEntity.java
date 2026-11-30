@@ -143,7 +143,6 @@ public class UsuarioEntity {
         this.atualizadoEm = dataHoraAgora;
     }
 
-    // O email novo chega confirmado pelo link enviado a ele; as sessões abertas com o email antigo terminam.
     public void trocarEmail(String novoEmail, OffsetDateTime dataHoraAgora) {
         this.email = normalizarEmail(novoEmail);
         this.emailConfirmadoEm = dataHoraAgora;

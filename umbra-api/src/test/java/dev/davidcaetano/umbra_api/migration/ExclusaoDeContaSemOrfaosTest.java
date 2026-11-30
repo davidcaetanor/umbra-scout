@@ -17,9 +17,6 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// LGPD (RF-11): apagar a conta apaga tudo o que pende dela. A verificação pelo catálogo do Postgres protege as tabelas
-// que ainda não existem: uma chave estrangeira nova para usuario, ou para uma tabela que dependa dele, sem
-// ON DELETE CASCADE, faz este teste falhar antes de a exclusão passar a deixar linha órfã ou a ser recusada.
 @JdbcTest
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class ExclusaoDeContaSemOrfaosTest extends IntegrationTestBase {

@@ -143,7 +143,6 @@ class KabumScraperTest extends WireMockIntegrationTestBase {
                         .withBody(corpo)));
     }
 
-    // Fixture — resposta trimmada da Kabum, capturada da API real em 08/09/2026
     private static final String FIXTURE_PAGINA_UNICA = """
             {
               "meta": {
@@ -256,7 +255,6 @@ class KabumScraperTest extends WireMockIntegrationTestBase {
             OfertaColetada comPrime = resultado.ofertas().get(1);
             assertThat(comPrime.identificadorLoja()).isEqualTo("1059765");
             assertThat(comPrime.categoria()).isEqualTo("HD");
-            // Usa a price_with_discount publica (10199.99)
             assertThat(comPrime.valorCentavos()).isEqualTo(1019999L);
             assertThat(comPrime.valorOriginalCentavos()).isEqualTo(1133332L);
             assertThat(comPrime.descontoPct()).isEqualTo((short) 10);

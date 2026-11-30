@@ -58,7 +58,6 @@ class ItadClientImplTest extends WireMockIntegrationTestBase {
     private static final String CENARIO_RETENTATIVA = "retentativa";
     private static final String ESTADO_APOS_FALHA = "apos-falha";
 
-    // Fixture 1 — GET /deals/v2?shops=50 (real, Nuuvem, capturada em 05/09/2026)
     private static final String FIXTURE_DESCOBERTA = """
             {
               "nextOffset": 5,
@@ -116,20 +115,16 @@ class ItadClientImplTest extends WireMockIntegrationTestBase {
             }
             """;
 
-    // Fixture 2 — POST /lookup/shop/50/id/v1 (real, Nuuvem).
     private static final String FIXTURE_LOOKUP_REQUEST = "[\"018d937e-f8d2-7123-9942-85ddaff9efee\"]";
     private static final String FIXTURE_LOOKUP_RESPONSE =
             "{\"018d937e-f8d2-7123-9942-85ddaff9efee\":[\"14615\"]}";
 
-    // Fixture 3 — corpo de erro real, formato ItadErroResponse
     private static final String FIXTURE_ERRO =
             "{\"status_code\":400,\"reason_phrase\":\"country: Missing data for 'country'\"}";
 
-    // Fixture 3b — corpo de erro plausível pra 429 (rate limit), formato ItadErroResponse
     private static final String FIXTURE_ERRO_429 =
             "{\"status_code\":429,\"reason_phrase\":\"Too Many Requests\"}";
 
-    // Fixture 1b — GET /deals/v2?shops=61 (Steam), item único pra checar o lado Steam
     private static final String FIXTURE_DESCOBERTA_STEAM = """
             {
               "nextOffset": 1,
@@ -160,7 +155,6 @@ class ItadClientImplTest extends WireMockIntegrationTestBase {
             }
             """;
 
-    // Fixture 4 — POST /games/prices/v3
     private static final String FIXTURE_PRECOS = """
             [
               {
@@ -204,7 +198,6 @@ class ItadClientImplTest extends WireMockIntegrationTestBase {
 
         assertThat(dlc.type()).isEqualTo("dlc");
         assertThat(jogo.type()).isEqualTo("game");
-
 
         assertThat(dlc.deal().expiry()).isNotNull();
         assertThat(jogo.deal().expiry()).isNotNull();

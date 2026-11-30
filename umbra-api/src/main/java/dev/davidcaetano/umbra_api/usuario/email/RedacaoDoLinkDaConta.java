@@ -30,7 +30,6 @@ public class RedacaoDoLinkDaConta {
         this.conta = conta;
     }
 
-    // O token vai no fragmento: o navegador não o envia ao servidor, então não aparece em log de acesso nem em Referer.
     public MensagemDeEmail redigir(LinkDaConta link, String token) {
         Texto texto = textoDe(link);
         Context contexto = new Context(PT_BR);

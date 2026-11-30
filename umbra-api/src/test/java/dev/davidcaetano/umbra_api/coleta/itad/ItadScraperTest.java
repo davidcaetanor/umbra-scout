@@ -61,8 +61,6 @@ class ItadScraperTest extends WireMockIntegrationTestBase {
                 .toList();
     }
 
-    // ---- fabricantes de fixture — evita repetir o mesmo bloco JSON em cada teste ----
-
     private static String jogoDescoberta(UUID id, String titulo, String tipo, String imagemUrl,
                                           int shopId, String shopName, int precoAtual, int precoOriginal,
                                           int desconto, String expiryJson, String dealUrl) {
@@ -244,7 +242,6 @@ class ItadScraperTest extends WireMockIntegrationTestBase {
 
         stubLookup(50, lookupComEntrada(gid, "999"));
 
-        // /games/prices/v3 não traz nenhum jogo — a promoção acabou entre as duas chamadas.
         stubPrecos(precosResponse());
 
         ResultadoColeta resultado = itadScraper.coletar();

@@ -14,7 +14,6 @@ import java.util.Optional;
 @Component
 public class TetoDeBuscaExterna {
 
-    // Limite de memória contra quem varia o IP de origem: acima dele o Caffeine descarta os menos usados.
     private static final int MAXIMO_DE_IPS_EM_MEMORIA = 10_000;
 
     private final RateLimiter global;
