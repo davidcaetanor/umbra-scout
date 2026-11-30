@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+export const LINKEDIN_DO_AUTOR = 'https://www.linkedin.com/in/davidcaettano/';
 
 export const CANAL_DO_TITULAR = 'avisos@umbra.davidcaetano.tech';
 
@@ -18,6 +21,7 @@ export const SECOES_DA_POLITICA = [
 
 @Component({
   selector: 'umbra-privacidade-page',
+  imports: [RouterLink],
   templateUrl: './privacidade.page.html',
   styleUrl: './privacidade.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +29,7 @@ export const SECOES_DA_POLITICA = [
 export class PrivacidadePage {
   protected readonly secoes = SECOES_DA_POLITICA;
   protected readonly canal = CANAL_DO_TITULAR;
+  protected readonly linkedin = LINKEDIN_DO_AUTOR;
   protected readonly secaoAtual = signal<string>(SECOES_DA_POLITICA[0].id);
 
   constructor() {
