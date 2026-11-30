@@ -33,7 +33,7 @@ public final class LimitePorIp {
     }
 
     public boolean consumir(String ip) {
-        return porIp.get(Objects.requireNonNull(ip, "ip é obrigatório"), chave -> RateLimiter.of(nome, configuracao))
+        return porIp.get(ChaveDeIp.de(ip), chave -> RateLimiter.of(nome, configuracao))
                 .acquirePermission();
     }
 
