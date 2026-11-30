@@ -6,10 +6,6 @@
 }
 
 .secao-da-politica h2 {
-  font-family: var(--font-titulo);
-  font-variation-settings: var(--font-titulo--font-variation-settings);
-  font-size: var(--text-subtitulo);
-  line-height: var(--text-subtitulo--line-height);
   margin-bottom: 0.75rem;
 }
 
@@ -43,9 +39,9 @@
 }
 
 .tabela-da-politica thead th {
-  font-family: var(--font-mono);
-  font-size: var(--text-dado);
-  line-height: var(--text-dado--line-height);
+  font-size: var(--text-apoio);
+  line-height: var(--text-apoio--line-height);
+  font-weight: 600;
   color: var(--color-texto-secundario);
   background-color: var(--color-superficie-elevada);
 }
