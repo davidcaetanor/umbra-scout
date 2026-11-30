@@ -169,7 +169,7 @@ umbra:
       pedido-de-link: 10
       uso-de-link: 20
       verificacao-de-senha: 60
-    retencao-do-registro-de-exclusao: 8d
+    retencao-do-registro-de-exclusao: 11d
   email:
     habilitado: ${UMBRA_EMAIL_HABILITADO:false}
     remetente: ${UMBRA_SMTP_REMETENTE:}

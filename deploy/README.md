@@ -34,6 +34,10 @@ Produção: `compose.yaml`,
 | `UMBRA_WEB_API_URL`                 | sim (web)   | nenhum      |
 | `UMBRA_WEB_LOGIN_GOOGLE`            | não         | `false`     |
 | `UMBRA_WEB_IMAGE_TAG`               | não         | `latest`    |
+| `UMBRA_BACKUP_DIAS`                 | não         | `10`        |
+| `UMBRA_BACKUP_PASTA`                | não         | `./backups` |
+| `UMBRA_BACKUP_REMOTO`               | não         | nenhum      |
+| `UMBRA_BACKUP_AGE_DESTINATARIO`     | com remoto  | nenhum      |
 
 Sem qualquer uma das obrigatórias a aplicação morre na partida. `UMBRA_JWT_SECRET` precisa de pelo menos 32 caracteres (256 bits). `UMBRA_COLETA_CONTATO` tem que ser um email válido: ele vai no `User-Agent` da coleta.
 
@@ -73,25 +77,54 @@ O projeto do compose se chama `umbra`; o volume do banco mantém o nome `deploy_
 
 Permissão: `chmod 700` no diretório e `chmod 600` no `.env`.
 
-## Subir
+## Instalar
+
+A pasta de deploy guarda só o `compose.yaml`, o `.env` e os dois scripts desta pasta. Para começar, baixe os scripts do commit que vai subir e escreva o `.env`:
 
 ```bash
-docker compose pull
-docker compose up -d
-docker compose ps
-curl -fsS localhost:8080/actuator/health
+install -d -m 700 ~/umbra && cd ~/umbra
+for f in attumbra.sh backup.sh; do curl -fsSL "https://raw.githubusercontent.com/davidcaetanor/umbra-scout/<commit>/deploy/$f" -o "$f"; done
+chmod 700 attumbra.sh backup.sh
 ```
 
-## Atualizar
+## Subir e atualizar
 
 ```bash
-docker compose pull api
-docker compose up -d api
+~/umbra/attumbra.sh <commit>
 ```
+
+O script baixa o `compose.yaml` e o `backup.sh` daquele commit, faz um backup, fixa `UMBRA_IMAGE_TAG` e `UMBRA_WEB_IMAGE_TAG` nos 7 primeiros caracteres do commit quando a imagem correspondente existe (o CI só publica a imagem da parte que mudou; sem imagem naquele commit, a atual é mantida), roda `pull` e `up -d` e espera `api` e `web` ficarem saudáveis por até 2 minutos.
 
 ## Rollback
 
-`UMBRA_IMAGE_TAG=<sha anterior>` no `.env`, depois `up -d api`. As tags estão em `ghcr.io/davidcaetanor/umbra-api`.
+```bash
+~/umbra/attumbra.sh <commit anterior>
+```
+
+O commit precisa ter o `deploy/backup.sh`; para um anterior a ele, fixe `UMBRA_IMAGE_TAG` e `UMBRA_WEB_IMAGE_TAG` à mão no `.env` e rode `docker compose up -d`. As tags estão em `ghcr.io/davidcaetanor/umbra-api` e `umbra-web`.
+
+## Backup
+
+```bash
+~/umbra/backup.sh
+```
+
+Gera `umbra-<data UTC>.dump` (`pg_dump -Fc`) em `UMBRA_BACKUP_PASTA`, confere o arquivo com `pg_restore --list` antes de aceitá-lo e apaga os dumps locais com mais de `UMBRA_BACKUP_DIAS` dias. Com `UMBRA_BACKUP_REMOTO` (um destino do `rclone`, como `r2:umbra-backup`), a cópia sai cifrada com `age` para a chave pública em `UMBRA_BACKUP_AGE_DESTINATARIO`; sem a chave, o script se recusa a enviar. A chave privada nunca fica no servidor. A retenção no destino remoto é uma regra de ciclo de vida do próprio armazenamento, com o mesmo número de dias.
+
+Agendamento diário, fora dos horários da coleta:
+
+```bash
+( crontab -l 2>/dev/null; echo '15 3 * * * $HOME/umbra/backup.sh >> $HOME/umbra/backups/backup.log 2>&1' ) | crontab -
+```
+
+Restaurar, depois de exportar a tabela `conta_excluida` do banco atual (se ele abrir) para reaplicar as exclusões posteriores ao backup:
+
+```bash
+age -d -i chave.txt umbra-<data>.dump.age > umbra.dump
+docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < umbra.dump
+```
+
+Em seguida, apague de novo as contas exportadas: `delete from usuario where id in (<ids da conta_excluida>);`.
 
 ## Logs
 
