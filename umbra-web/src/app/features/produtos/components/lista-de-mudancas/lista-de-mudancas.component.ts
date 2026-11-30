@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { MudancaExibida } from './mudanca-exibida';
+import { MudancaExibida, inicioSemDestaque } from './mudanca-exibida';
 import { MUDANCAS_NA_LISTA_COMPLETA, resumoDasMudancas } from './resumo-das-mudancas';
 
 @Component({
@@ -19,6 +19,8 @@ export class ListaDeMudancasComponent {
     this.completa().length < this.mudancas().length ? `Ver mais (${this.completa().length})` : `Ver todas (${this.mudancas().length})`,
   );
   protected readonly temMais = computed(() => this.completa().length > this.resumo().length);
+
+  protected readonly inicioDoTexto = inicioSemDestaque;
 
   protected alternar(): void {
     this.expandida.update((atual) => !atual);

@@ -83,6 +83,20 @@ describe('mudanças do histórico', () => {
     expect(lista.map(({ texto }) => texto)).toEqual(['Steam mudou o preço cheio para R$ 249,90 (+25%)']);
   });
 
+  it('destaca o percentual da promoção e só a alta do preço cheio', () => {
+    const lista = mudancasPorLoja([
+      { loja: 'Steam', pontos: [comCheio(30, 19990, 19990), comCheio(20, 24990, 24990), comCheio(10, 7497, 24990), comCheio(2, 24990, 24990)] },
+      { loja: 'GOG', pontos: [comCheio(30, 24990, 24990), comCheio(25, 19990, 19990)] },
+    ]);
+
+    expect(lista.map(({ destaque }) => destaque ?? null)).toEqual([
+      null,
+      { trecho: '(70% abaixo do preço cheio)', tom: 'promocao' },
+      { trecho: '(+25%)', tom: 'alta' },
+      null,
+    ]);
+  });
+
   it('entrada e fim de promoção pequenos contam mesmo abaixo de 5%', () => {
     const lista = mudancasPorLoja([{ loja: 'Steam', pontos: [comCheio(20, 10000, 10000), comCheio(10, 9700, 10000), comCheio(2, 10000, 10000)] }]);
 

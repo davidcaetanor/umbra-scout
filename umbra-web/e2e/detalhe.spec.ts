@@ -254,6 +254,9 @@ test.describe('T4.5, detalhe do produto', () => {
     await expect(lista.getByRole('listitem').first()).toContainText('Steam encerrou a promoção e voltou ao preço cheio de R$ 249,90');
     await expect(lista).toContainText('Steam entrou em promoção por R$ 74,97 (70% abaixo do preço cheio)');
     await expect(page.getByText(/\+233%/)).toHaveCount(0);
+    const destaque = lista.getByText('(70% abaixo do preço cheio)', { exact: true });
+    await expect(destaque).toHaveCSS('color', 'rgb(97, 154, 152)');
+    await expect(lista.getByRole('listitem').first().locator('span.font-medium')).toHaveCount(0);
   });
 
   test('a tabela por loja mostra o prazo da promoção e os avisos, sem a hora da verificação', async ({ page }) => {

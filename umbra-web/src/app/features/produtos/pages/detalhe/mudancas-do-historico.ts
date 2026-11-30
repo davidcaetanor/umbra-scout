@@ -1,6 +1,6 @@
 import { diaEMes, diaMesEAno } from '../../../../shared/formatacao/data-curta';
 import { reais } from '../../../../shared/formatacao/reais';
-import { MudancaExibida } from '../../components/lista-de-mudancas/mudanca-exibida';
+import { DestaqueDaMudanca, MudancaExibida, TomDoDestaque } from '../../components/lista-de-mudancas/mudanca-exibida';
 import { HistoricoDoProduto, MinimoDoHistorico, PontoDoHistorico, SerieDaLoja } from '../../data/historico-do-produto';
 
 export const MUDANCAS_PARA_MOSTRAR_O_GRAFICO = 2;
@@ -47,7 +47,7 @@ export function mudancasPorLoja(series: readonly SerieDaLoja[], minimo: MinimoDo
   const daMinima = lista.find((mudanca) => minimo !== null && mudanca.para === minimo.valorCentavos && mudanca.loja === minimo.loja);
   return lista.map((mudanca) => ({
     data: diaEMes(mudanca.instante),
-    texto: `${mudanca.loja} ${descricao(mudanca)}`,
+    ...comLoja(mudanca.loja, descricao(mudanca)),
     menor: mudanca === daMinima,
   }));
 }
@@ -77,39 +77,57 @@ export function fraseSemGrafico(historico: HistoricoDoProduto): string | null {
   if (unica === undefined) {
     return `Sem mudança de preço desde ${diaMesEAno(desde)}`;
   }
-  return `Mudou uma vez: ${descricao(unica)} em ${diaEMes(unica.instante)}`;
+  return `Mudou uma vez: ${descricao(unica).texto} em ${diaEMes(unica.instante)}`;
 }
 
-function descricao(mudanca: Mudanca): string {
+interface Descricao {
+  readonly texto: string;
+  readonly destaque: DestaqueDaMudanca | null;
+}
+
+function comLoja(loja: string, { texto, destaque }: Descricao): Descricao {
+  return { texto: `${loja} ${texto}`, destaque };
+}
+
+function semDestaque(texto: string): Descricao {
+  return { texto, destaque: null };
+}
+
+function comDestaque(inicio: string, trecho: string, tom: TomDoDestaque | null): Descricao {
+  return { texto: `${inicio} ${trecho}`, destaque: tom === null ? null : { trecho, tom } };
+}
+
+function descricao(mudanca: Mudanca): Descricao {
   const { de, para, cheioAntes, cheio } = mudanca;
   if (para === null) {
-    return 'ficou indisponível';
+    return semDestaque('ficou indisponível');
   }
   if (de === null) {
-    return `voltou com ${valor(para)}`;
+    return semDestaque(`voltou com ${valor(para)}`);
   }
   if (cheio === null || cheioAntes === null) {
     return variacaoSimples(de, para);
   }
   if (emPromocao(para, cheio)) {
-    const abaixo = `${Math.round(((cheio - para) / cheio) * 100)}% abaixo do preço cheio`;
-    return emPromocao(de, cheioAntes)
-      ? `mudou a promoção para ${valor(para)} (${abaixo})`
-      : `entrou em promoção por ${valor(para)} (${abaixo})`;
+    const abaixo = `(${Math.round(((cheio - para) / cheio) * 100)}% abaixo do preço cheio)`;
+    const inicio = emPromocao(de, cheioAntes) ? `mudou a promoção para ${valor(para)}` : `entrou em promoção por ${valor(para)}`;
+    return comDestaque(inicio, abaixo, 'promocao');
   }
   if (emPromocao(de, cheioAntes) && cheio === cheioAntes) {
-    return `encerrou a promoção e voltou ao preço cheio de ${valor(para)}`;
+    return semDestaque(`encerrou a promoção e voltou ao preço cheio de ${valor(para)}`);
   }
-  return `mudou o preço cheio para ${valor(para)}${percentual(cheioAntes, cheio)}`;
+  const inicio = `mudou o preço cheio para ${valor(para)}`;
+  return cheioAntes > 0 ? comDestaque(inicio, percentual(cheioAntes, cheio), cheio > cheioAntes ? 'alta' : null) : semDestaque(inicio);
 }
 
-function variacaoSimples(de: number, para: number): string {
+function variacaoSimples(de: number, para: number): Descricao {
   const sentido = para < de ? 'caiu' : 'subiu';
-  return `${sentido} para ${valor(para)}${percentual(de, para)}`;
+  const inicio = `${sentido} para ${valor(para)}`;
+  return de > 0 ? semDestaque(`${inicio} ${percentual(de, para)}`) : semDestaque(inicio);
 }
 
 function percentual(de: number, para: number): string {
-  return de > 0 ? ` (${para < de ? '-' : '+'}${Math.round((Math.abs(para - de) / de) * 100)}%)` : '';
+  return `(${para < de ? '-' : '+'}${Math.round((Math.abs(para - de) / de) * 100)}%)`;
 }
 
 function valor(centavos: number): string {
