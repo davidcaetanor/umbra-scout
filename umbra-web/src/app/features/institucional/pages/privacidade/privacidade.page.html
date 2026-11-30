@@ -1,12 +1,12 @@
 <div class="largo:grid largo:grid-cols-[13.75rem_minmax(0,68ch)] largo:items-start largo:gap-12">
   <nav aria-label="Nesta página" class="sticky top-21 hidden text-apoio largo:block">
-    <p class="mb-2 text-dado text-texto-secundario">NESTA PÁGINA</p>
+    <p class="mb-2 text-apoio text-texto-secundario">Nesta página</p>
     <ul>
       @for (secao of secoes; track secao.id) {
         <li>
           <a
-            routerLink="/privacidade"
-            [fragment]="secao.id"
+            [href]="caminho + '#' + secao.id"
+            (click)="irPara($event, secao.id)"
             class="block border-s-2 px-2.5 py-1.5 hover:text-texto"
             [class.border-ambiente]="secaoAtual() === secao.id"
             [class.text-texto]="secaoAtual() === secao.id"
@@ -20,12 +20,12 @@
   </nav>
 
   <article class="max-w-[68ch]">
-    <p class="text-dado text-texto-secundario">VIGENTE DESDE 30/11/2026</p>
+    <p class="text-apoio text-texto-secundario">Vigente desde 30/11/2026</p>
     <h1 tabindex="-1" class="mt-2 font-titulo text-secao">Política de privacidade</h1>
     <p class="mt-3 text-texto-secundario">Como o Umbra trata os seus dados.</p>
 
     <aside aria-labelledby="privacidade-resumo" class="mt-6 rounded-bloco border-s-3 border-ambiente bg-ambiente-fundo px-6 py-5">
-      <h2 id="privacidade-resumo" class="font-titulo text-valor text-texto">Em resumo</h2>
+      <h2 id="privacidade-resumo" class="font-titulo text-subtitulo">Em resumo</h2>
       <ul class="mt-2 list-disc space-y-1 ps-5">
         <li>Guardamos o mínimo para avisar quando o preço cai.</li>
         <li>Não vendemos dados e não usamos rastreamento de anúncios.</li>
@@ -35,30 +35,30 @@
     </aside>
 
     <details class="mt-5 rounded-bloco bg-superficie px-4 py-3 largo:hidden">
-      <summary class="flex min-h-6 cursor-pointer items-center text-dado">Nesta página</summary>
+      <summary class="flex min-h-6 cursor-pointer items-center text-apoio">Nesta página</summary>
       <ul class="mt-2">
         @for (secao of secoes; track secao.id) {
-          <li><a routerLink="/privacidade" [fragment]="secao.id" class="flex min-h-10 items-center link-texto">{{ secao.rotulo }}</a></li>
+          <li><a [href]="caminho + '#' + secao.id" (click)="irPara($event, secao.id)" class="flex min-h-10 items-center link-texto">{{ secao.rotulo }}</a></li>
         }
       </ul>
     </details>
 
     <section id="quem-cuida" tabindex="-1" class="secao-da-politica">
-      <h2>Quem cuida dos dados</h2>
+      <h2 class="font-titulo text-subtitulo">Quem cuida dos dados</h2>
       <p>
         O Umbra é mantido por
         <a [href]="linkedin" target="_blank" rel="noopener noreferrer" class="nome-do-autor">David S Caetano Ribeiro<span class="sr-only"> (LinkedIn, abre em nova aba)</span></a>,
         controlador dos dados.
       </p>
       <div class="mt-3 rounded-bloco bg-superficie px-5 py-4">
-        <p class="text-dado text-texto-secundario">CANAL DO TITULAR</p>
+        <p class="text-apoio text-texto-secundario">Canal do titular</p>
         <p class="mt-1"><a [href]="'mailto:' + canal" class="link-texto break-all">{{ canal }}</a></p>
         <p class="mt-1 text-texto-secundario">Respondemos em até 15 dias.</p>
       </div>
     </section>
 
     <section id="dados-guardados" tabindex="-1" class="secao-da-politica">
-      <h2>Quais dados guardamos</h2>
+      <h2 class="font-titulo text-subtitulo">Quais dados guardamos</h2>
       <ul>
         <li><strong>Email</strong>, para entrar, confirmar a conta e receber avisos.</li>
         <li><strong>Nome</strong>, como você informou ou como veio do Discord ou do Google.</li>
@@ -71,13 +71,13 @@
     </section>
 
     <section id="para-que-usamos" tabindex="-1" class="secao-da-politica">
-      <h2>Para que usamos</h2>
+      <h2 class="font-titulo text-subtitulo">Para que usamos</h2>
       <p>Para prestar o serviço que você pediu: manter a conta e enviar o aviso de preço.</p>
       <p>Para a segurança do sistema: impedir tentativas repetidas de login e uso abusivo da busca.</p>
     </section>
 
     <section id="compartilhamento" tabindex="-1" class="secao-da-politica">
-      <h2>Com quem compartilhamos</h2>
+      <h2 class="font-titulo text-subtitulo">Com quem compartilhamos</h2>
       <table class="tabela-da-politica">
         <thead>
           <tr><th scope="col">Serviço</th><th scope="col">Para quê</th><th scope="col">O que recebe</th></tr>
@@ -93,25 +93,25 @@
     </section>
 
     <section id="fora-do-brasil" tabindex="-1" class="secao-da-politica">
-      <h2>Dados fora do Brasil</h2>
+      <h2 class="font-titulo text-subtitulo">Dados fora do Brasil</h2>
       <p>Brevo, Cloudflare, Discord e Google podem tratar dados em outros países.</p>
       <p>São serviços com cláusulas de proteção de dados em seus contratos.</p>
     </section>
 
     <section id="por-quanto-tempo" tabindex="-1" class="secao-da-politica">
-      <h2>Por quanto tempo</h2>
+      <h2 class="font-titulo text-subtitulo">Por quanto tempo</h2>
       <p>Dados da conta e monitoramentos: enquanto a conta existir.</p>
       <p>Registros de acesso: até 30 dias.</p>
       <p>Cópias de segurança: até 7 dias; se uma cópia for restaurada, contas excluídas são apagadas de novo.</p>
     </section>
 
     <section id="seguranca" tabindex="-1" class="secao-da-politica">
-      <h2>Segurança</h2>
+      <h2 class="font-titulo text-subtitulo">Segurança</h2>
       <p>Conexão sempre cifrada, senha guardada só como resumo cifrado e acesso ao servidor restrito.</p>
     </section>
 
     <section id="seus-direitos" tabindex="-1" class="secao-da-politica">
-      <h2>Seus direitos</h2>
+      <h2 class="font-titulo text-subtitulo">Seus direitos</h2>
       <ul>
         <li>Ver e corrigir nome, email e CEP em Minha conta.</li>
         <li>Excluir a conta em Minha conta; tudo é apagado na hora.</li>
@@ -121,18 +121,18 @@
     </section>
 
     <section id="cookies" tabindex="-1" class="secao-da-politica">
-      <h2>Cookies</h2>
+      <h2 class="font-titulo text-subtitulo">Cookies</h2>
       <p>Usamos só o necessário para o login funcionar.</p>
       <p>Não há cookie de publicidade nem de análise.</p>
     </section>
 
     <section id="idade-minima" tabindex="-1" class="secao-da-politica">
-      <h2>Idade mínima</h2>
+      <h2 class="font-titulo text-subtitulo">Idade mínima</h2>
       <p>O Umbra é para maiores de 18 anos.</p>
     </section>
 
     <section id="mudancas" tabindex="-1" class="secao-da-politica">
-      <h2>Mudanças nesta política</h2>
+      <h2 class="font-titulo text-subtitulo">Mudanças nesta política</h2>
       <p>Quando mudar algo relevante, avisamos por email antes de valer.</p>
     </section>
   </article>

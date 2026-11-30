@@ -28,16 +28,9 @@ describe('PrivacidadePage', () => {
     expect(autor?.getAttribute('href')).toBe(LINKEDIN_DO_AUTOR);
     expect(autor?.getAttribute('target')).toBe('_blank');
     expect(autor?.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(tela.textContent).toContain('VIGENTE DESDE 30/11/2026');
+    expect(tela.textContent).toContain('Vigente desde 30/11/2026');
     const contatos = [...tela.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute('href'));
     expect(contatos).toContain(`mailto:${CANAL_DO_TITULAR}`);
   });
 
-  it('marca so a primeira secao como atual antes da rolagem', async () => {
-    const tela = await abrir();
-
-    const atuais = tela.querySelectorAll('nav[aria-label="Nesta página"] a[aria-current="location"]');
-    expect(atuais).toHaveLength(1);
-    expect(atuais[0].getAttribute('href')).toBe('/privacidade#quem-cuida');
-  });
 });

@@ -1,5 +1,6 @@
+import { DOCUMENT, Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { AcompanhamentoDeSecao } from './acompanhamento-de-secao';
 
 export const LINKEDIN_DO_AUTOR = 'https://www.linkedin.com/in/davidcaettano/';
 
@@ -19,14 +20,19 @@ export const SECOES_DA_POLITICA = [
   { id: 'mudancas', rotulo: 'Mudanças' },
 ] as const;
 
+const CAMINHO = '/privacidade';
+
 @Component({
   selector: 'umbra-privacidade-page',
-  imports: [RouterLink],
   templateUrl: './privacidade.page.html',
   styleUrl: './privacidade.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrivacidadePage {
+  private readonly location = inject(Location);
+  private acompanhamento: AcompanhamentoDeSecao | undefined;
+
+  protected readonly caminho = CAMINHO;
   protected readonly secoes = SECOES_DA_POLITICA;
   protected readonly canal = CANAL_DO_TITULAR;
   protected readonly linkedin = LINKEDIN_DO_AUTOR;
@@ -34,22 +40,29 @@ export class PrivacidadePage {
 
   constructor() {
     const elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const janela = inject(DOCUMENT).defaultView;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      if (typeof IntersectionObserver === 'undefined') {
+      if (!janela) {
         return;
       }
-      const observador = new IntersectionObserver(
-        (entradas) => {
-          const visivel = entradas.find((entrada) => entrada.isIntersecting);
-          if (visivel) {
-            this.secaoAtual.set(visivel.target.id);
-          }
-        },
-        { rootMargin: '-20% 0px -70% 0px' },
-      );
-      elemento.querySelectorAll('section[id]').forEach((secao) => observador.observe(secao));
-      destroyRef.onDestroy(() => observador.disconnect());
+      const secoes = [...elemento.querySelectorAll<HTMLElement>('section[id]')];
+      const acompanhamento = new AcompanhamentoDeSecao(janela, secoes, (id) => this.secaoAtual.set(id));
+      this.acompanhamento = acompanhamento;
+      destroyRef.onDestroy(() => acompanhamento.encerrar());
+      const indicada = janela.location.hash.slice(1);
+      if (secoes.some((secao) => secao.id === indicada)) {
+        acompanhamento.irPara(indicada);
+      }
     });
+  }
+
+  protected irPara(evento: MouseEvent, id: string): void {
+    if (!this.acompanhamento || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.button !== 0) {
+      return;
+    }
+    evento.preventDefault();
+    this.location.replaceState(`${CAMINHO}#${id}`);
+    this.acompanhamento.irPara(id);
   }
 }
