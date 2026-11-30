@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CANAL_DO_TITULAR, PrivacidadePage, SECOES_DA_POLITICA } from './privacidade.page';
+import { CANAL_DO_TITULAR, LINKEDIN_DO_AUTOR, PrivacidadePage, SECOES_DA_POLITICA } from './privacidade.page';
 
 describe('PrivacidadePage', () => {
   async function abrir(): Promise<HTMLElement> {
@@ -23,7 +23,11 @@ describe('PrivacidadePage', () => {
     const tela = await abrir();
 
     expect(tela.querySelector('h1')?.textContent?.trim()).toBe('Política de privacidade');
-    expect(tela.textContent).toContain('David S Caetano Ribeiro');
+    const autor = tela.querySelector<HTMLAnchorElement>('a.nome-do-autor');
+    expect(autor?.textContent?.replace(/\s+/g, ' ').trim()).toBe('David S Caetano Ribeiro (LinkedIn, abre em nova aba)');
+    expect(autor?.getAttribute('href')).toBe(LINKEDIN_DO_AUTOR);
+    expect(autor?.getAttribute('target')).toBe('_blank');
+    expect(autor?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(tela.textContent).toContain('VIGENTE DESDE 30/11/2026');
     const contatos = [...tela.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute('href'));
     expect(contatos).toContain(`mailto:${CANAL_DO_TITULAR}`);
