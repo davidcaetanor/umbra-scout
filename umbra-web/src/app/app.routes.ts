@@ -49,6 +49,10 @@ export const routes: Routes = [
     data: SEM_INDEXACAO,
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.EXCLUSAO_ROUTES),
   },
+  {
+    path: 'privacidade',
+    loadChildren: () => import('./features/institucional/institucional.routes').then((m) => m.PRIVACIDADE_ROUTES),
+  },
   { path: 'login/callback', data: SEM_INDEXACAO, loadChildren: () => import('./features/auth/auth.routes').then((m) => m.RETORNO_ROUTES) },
   { path: '**', component: PaginaNaoEncontradaPage, title: 'Página não encontrada' },
 ];
