@@ -83,6 +83,23 @@ class HistoricoControllerTest extends IntegrationTestBase {
     }
 
     @Test
+    void cadaPonto_deveTrazerOPrecoCheioDaOfertaENuloNaLacuna() throws Exception {
+        long id = produto("t53-b1 Preco cheio", true);
+        long oferta = oferta(id, "STEAM", true);
+        preco(oferta, 24990, 24990L, true, diasAtras(20));
+        preco(oferta, 7497, 24990L, true, diasAtras(14));
+        preco(oferta, 0, null, false, diasAtras(7));
+        preco(oferta, 24990, 24990L, true, diasAtras(1));
+
+        String json = historico(id, "30d");
+
+        assertThat(JsonPath.<List<Object>>read(json, "$.melhorPreco[*].valorOriginalCentavos"))
+                .containsExactly(24990, 24990, null, 24990);
+        assertThat(JsonPath.<List<Object>>read(json, "$.porLoja[0].pontos[*].valorOriginalCentavos"))
+                .containsExactly(24990, 24990, null, 24990);
+    }
+
+    @Test
     void duasLinhasNoMesmoInstante_deveFicarADeMaiorId() throws Exception {
         long id = produto("t212b-c21 Mesmo instante", true);
         long oferta = oferta(id, "STEAM", true);
@@ -270,9 +287,14 @@ class HistoricoControllerTest extends IntegrationTestBase {
     }
 
     private void preco(long ofertaId, long valorCentavos, boolean disponivel, Instant coletadoEm) {
+        preco(ofertaId, valorCentavos, null, disponivel, coletadoEm);
+    }
+
+    private void preco(long ofertaId, long valorCentavos, Long valorOriginalCentavos, boolean disponivel,
+                       Instant coletadoEm) {
         jdbc.update("""
-                INSERT INTO preco (oferta_id, valor_centavos, disponivel, origem_coleta, coletado_em)
-                VALUES (?, ?, ?, 'ITAD_API', ?)
-                """, ofertaId, valorCentavos, disponivel, Timestamp.from(coletadoEm));
+                INSERT INTO preco (oferta_id, valor_centavos, valor_original_centavos, disponivel, origem_coleta, coletado_em)
+                VALUES (?, ?, ?, ?, 'ITAD_API', ?)
+                """, ofertaId, valorCentavos, valorOriginalCentavos, disponivel, Timestamp.from(coletadoEm));
     }
 }

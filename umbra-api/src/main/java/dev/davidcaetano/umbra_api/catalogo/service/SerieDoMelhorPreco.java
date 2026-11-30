@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -18,7 +17,7 @@ public final class SerieDoMelhorPreco {
         List<DegrauDePreco> serie = new ArrayList<>();
 
         for (Instant instante : todosOsInstantes(ofertas)) {
-            Long melhor = null;
+            DegrauDePreco melhor = null;
 
             for (int i = 0; i < ofertas.size(); i++) {
                 List<DegrauDePreco> degraus = ofertas.get(i);
@@ -27,12 +26,15 @@ public final class SerieDoMelhorPreco {
                     degrausJaVigentes[i]++;
                 }
                 if (degrausJaVigentes[i] > 0) {
-                    melhor = menorEntre(melhor, degraus.get(degrausJaVigentes[i] - 1).valorCentavos());
+                    melhor = menorEntre(melhor, degraus.get(degrausJaVigentes[i] - 1));
                 }
             }
 
-            if (serie.isEmpty() || !Objects.equals(serie.getLast().valorCentavos(), melhor)) {
-                serie.add(new DegrauDePreco(instante, melhor));
+            DegrauDePreco degrau = melhor == null
+                    ? new DegrauDePreco(instante, null, null)
+                    : new DegrauDePreco(instante, melhor.valorCentavos(), melhor.valorOriginalCentavos());
+            if (serie.isEmpty() || !serie.getLast().mesmoPreco(degrau)) {
+                serie.add(degrau);
             }
         }
 
@@ -45,10 +47,10 @@ public final class SerieDoMelhorPreco {
         return instantes;
     }
 
-    private static Long menorEntre(Long atual, Long candidato) {
-        if (candidato == null) {
+    private static DegrauDePreco menorEntre(DegrauDePreco atual, DegrauDePreco candidato) {
+        if (candidato.valorCentavos() == null) {
             return atual;
         }
-        return atual == null || candidato < atual ? candidato : atual;
+        return atual == null || candidato.valorCentavos() < atual.valorCentavos() ? candidato : atual;
     }
 }
