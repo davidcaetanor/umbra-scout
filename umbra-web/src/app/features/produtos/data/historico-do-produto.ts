@@ -3,6 +3,7 @@ export type PeriodoDoHistorico = '30d' | '90d' | '1a';
 export interface PontoDoHistorico {
   readonly instante: number;
   readonly valorCentavos: number | null;
+  readonly valorOriginalCentavos?: number | null;
 }
 
 export interface SerieDaLoja {

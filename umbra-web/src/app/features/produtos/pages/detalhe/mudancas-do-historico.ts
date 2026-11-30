@@ -10,6 +10,8 @@ interface Mudanca {
   readonly instante: number;
   readonly de: number | null;
   readonly para: number | null;
+  readonly cheioAntes: number | null;
+  readonly cheio: number | null;
 }
 
 export function mudancas(pontos: readonly PontoDoHistorico[]): Mudanca[] {
@@ -17,7 +19,13 @@ export function mudancas(pontos: readonly PontoDoHistorico[]): Mudanca[] {
   pontos.forEach((ponto, posicao) => {
     const anterior = pontos[posicao - 1];
     if (anterior !== undefined && anterior.valorCentavos !== ponto.valorCentavos) {
-      resultado.push({ instante: ponto.instante, de: anterior.valorCentavos, para: ponto.valorCentavos });
+      resultado.push({
+        instante: ponto.instante,
+        de: anterior.valorCentavos,
+        para: ponto.valorCentavos,
+        cheioAntes: anterior.valorOriginalCentavos ?? null,
+        cheio: ponto.valorOriginalCentavos ?? null,
+      });
     }
   });
   return resultado;
@@ -44,11 +52,19 @@ export function mudancasPorLoja(series: readonly SerieDaLoja[], minimo: MinimoDo
   }));
 }
 
-function relevante({ de, para }: Mudanca): boolean {
+function relevante(mudanca: Mudanca): boolean {
+  const { de, para } = mudanca;
   if (de === null || para === null || de === 0) {
     return true;
   }
+  if (emPromocao(de, mudanca.cheioAntes) !== emPromocao(para, mudanca.cheio)) {
+    return true;
+  }
   return Math.abs(para - de) / de >= VARIACAO_RELEVANTE;
+}
+
+function emPromocao(valor: number, cheio: number | null): boolean {
+  return cheio !== null && valor < cheio;
 }
 
 export function fraseSemGrafico(historico: HistoricoDoProduto): string | null {
@@ -64,16 +80,36 @@ export function fraseSemGrafico(historico: HistoricoDoProduto): string | null {
   return `Mudou uma vez: ${descricao(unica)} em ${diaEMes(unica.instante)}`;
 }
 
-function descricao({ de, para }: Mudanca): string {
+function descricao(mudanca: Mudanca): string {
+  const { de, para, cheioAntes, cheio } = mudanca;
   if (para === null) {
     return 'ficou indisponível';
   }
   if (de === null) {
     return `voltou com ${valor(para)}`;
   }
+  if (cheio === null || cheioAntes === null) {
+    return variacaoSimples(de, para);
+  }
+  if (emPromocao(para, cheio)) {
+    const abaixo = `${Math.round(((cheio - para) / cheio) * 100)}% abaixo do preço cheio`;
+    return emPromocao(de, cheioAntes)
+      ? `mudou a promoção para ${valor(para)} (${abaixo})`
+      : `entrou em promoção por ${valor(para)} (${abaixo})`;
+  }
+  if (emPromocao(de, cheioAntes) && cheio === cheioAntes) {
+    return `encerrou a promoção e voltou ao preço cheio de ${valor(para)}`;
+  }
+  return `mudou o preço cheio para ${valor(para)}${percentual(cheioAntes, cheio)}`;
+}
+
+function variacaoSimples(de: number, para: number): string {
   const sentido = para < de ? 'caiu' : 'subiu';
-  const percentual = de > 0 ? ` (${para < de ? '-' : '+'}${Math.round((Math.abs(para - de) / de) * 100)}%)` : '';
-  return `${sentido} para ${valor(para)}${percentual}`;
+  return `${sentido} para ${valor(para)}${percentual(de, para)}`;
+}
+
+function percentual(de: number, para: number): string {
+  return de > 0 ? ` (${para < de ? '-' : '+'}${Math.round((Math.abs(para - de) / de) * 100)}%)` : '';
 }
 
 function valor(centavos: number): string {

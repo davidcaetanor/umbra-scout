@@ -69,5 +69,5 @@ function paraHistorico(resposta: HistoricoResponse, periodo: PeriodoDoHistorico)
 }
 
 function paraPonto(ponto: PontoHistoricoResponse): PontoDoHistorico {
-  return { instante: Date.parse(ponto.instante), valorCentavos: ponto.valorCentavos };
+  return { instante: Date.parse(ponto.instante), valorCentavos: ponto.valorCentavos, valorOriginalCentavos: ponto.valorOriginalCentavos };
 }
