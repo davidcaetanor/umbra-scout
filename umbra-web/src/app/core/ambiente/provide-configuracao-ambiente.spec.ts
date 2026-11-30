@@ -4,7 +4,7 @@ import { CONFIGURACAO_AMBIENTE } from './configuracao-ambiente.token';
 import { provideConfiguracaoAmbiente } from './provide-configuracao-ambiente';
 
 describe('provideConfiguracaoAmbiente', () => {
-  const configuracao = { apiUrl: 'https://api.umbra.davidcaetano.tech', loginGoogle: false };
+  const configuracao = { apiUrl: 'https://api.exemplo.com', loginGoogle: false };
 
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideConfiguracaoAmbiente(configuracao)] }));
 
