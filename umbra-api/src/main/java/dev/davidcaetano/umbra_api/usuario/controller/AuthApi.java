@@ -32,7 +32,8 @@ public interface AuthApi {
     @ApiResponse(responseCode = "200", description = "Token de acesso.")
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "401", ref = RespostaDeErro.REF_NAO_AUTENTICADO)
-    TokenResponse entrar(LoginRequest login);
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    TokenResponse entrar(LoginRequest login, @Parameter(hidden = true) HttpServletRequest requisicao);
 
     @Operation(operationId = "trocarCodigoDeLoginExterno", summary = "Troca o código do login externo por token",
             description = "O código chega ao frontend no retorno de `/login/oauth2/code/{provedor}`, vale uma vez "

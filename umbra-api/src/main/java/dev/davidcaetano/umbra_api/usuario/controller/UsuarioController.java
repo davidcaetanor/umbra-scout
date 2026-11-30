@@ -57,7 +57,8 @@ public class UsuarioController implements UsuarioApi {
     @PatchMapping("/eu/senha")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void trocarSenha(@AuthenticationPrincipal UsuarioAutenticado usuario,
-                            @Valid @RequestBody TrocaDeSenhaRequest troca) {
+                            @Valid @RequestBody TrocaDeSenhaRequest troca, HttpServletRequest requisicao) {
+        limites.exigirVerificacaoDeSenha(requisicao.getRemoteAddr());
         credenciais.trocarSenha(usuario.id(), troca);
     }
 
@@ -83,7 +84,8 @@ public class UsuarioController implements UsuarioApi {
     @DeleteMapping("/eu")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluirConta(@AuthenticationPrincipal UsuarioAutenticado usuario,
-                             @Valid @RequestBody ExclusaoDeContaRequest exclusao) {
+                             @Valid @RequestBody ExclusaoDeContaRequest exclusao, HttpServletRequest requisicao) {
+        limites.exigirVerificacaoDeSenha(requisicao.getRemoteAddr());
         exclusaoDeConta.excluirComSenha(usuario.id(), exclusao.senhaAtual());
     }
 

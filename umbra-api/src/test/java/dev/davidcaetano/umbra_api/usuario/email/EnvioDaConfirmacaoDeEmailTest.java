@@ -31,7 +31,7 @@ class EnvioDaConfirmacaoDeEmailTest {
             new EmailConfig().motorDoEmail(), new EmailProperties(true, "avisos@umbra.test", "https://umbra.test"),
             new ContaProperties(new ContaProperties.LinkPorEmail(Duration.ofHours(24), Duration.ofMinutes(1), 5),
                     LINK_SEM_USO, LINK_SEM_USO, LINK_SEM_USO,
-                    new ContaProperties.LimitePorIp(Duration.ofHours(1), 1, 1, 1, 1, 1)));
+                    new ContaProperties.LimitePorIp(Duration.ofHours(1), 1, 1, 1, 1, 1, 1), Duration.ofDays(8)));
 
     @Test
     void deveMandarOLinkComOTokenNoFragmentoParaOEmailDaConta(CapturedOutput saida) {

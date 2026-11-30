@@ -935,6 +935,9 @@
           "401" : {
             "$ref" : "#/components/responses/NaoAutenticado"
           },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
           "500" : {
             "$ref" : "#/components/responses/ErroInterno"
           }
@@ -1584,6 +1587,9 @@
           "409" : {
             "$ref" : "#/components/responses/EmConflito"
           },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
+          },
           "500" : {
             "$ref" : "#/components/responses/ErroInterno"
           }
@@ -1784,6 +1790,9 @@
           },
           "409" : {
             "$ref" : "#/components/responses/EmConflito"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/MuitasTentativas"
           },
           "500" : {
             "$ref" : "#/components/responses/ErroInterno"
