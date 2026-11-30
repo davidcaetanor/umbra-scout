@@ -8,7 +8,7 @@ import { EstadoDoBloco } from './estado-do-bloco';
   imports: [FrasesEmLinhasPipe, MascoteComponent],
   templateUrl: './estado-do-bloco.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block outline-none', tabindex: '-1' },
+  host: { class: 'block', tabindex: '-1' },
 })
 export class EstadoDoBlocoComponent {
   private readonly hospedeiro = inject<ElementRef<HTMLElement>>(ElementRef);

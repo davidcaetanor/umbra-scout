@@ -81,10 +81,6 @@
   }
 }
 
-.secao-da-politica:focus {
-  outline: none;
-}
-
 .nome-do-autor {
   display: inline-block;
   padding: 0 0.5rem;
