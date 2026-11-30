@@ -7,13 +7,16 @@
           <span class="me-1.5 inline-block size-2 rotate-45 bg-texto align-middle" aria-hidden="true"></span>
           <span class="sr-only">Menor preço registrado: </span>
         }
-        {{ mudanca.texto }}
+        {{ inicioDoTexto(mudanca) }}
+        @if (mudanca.destaque; as destaque) {
+          <span class="font-medium" [class.text-apoio]="destaque.tom === 'promocao'" [class.text-erro]="destaque.tom === 'alta'">{{ destaque.trecho }}</span>
+        }
       </span>
     </li>
   }
 </ul>
 @if (temMais()) {
   <button type="button" class="link-texto text-apoio" [attr.aria-expanded]="expandida()" (click)="alternar()">
-    {{ expandida() ? 'Ver menos' : 'Ver todas (' + mudancas().length + ')' }}
+    {{ expandida() ? 'Ver menos' : rotuloDeExpandir() }}
   </button>
 }

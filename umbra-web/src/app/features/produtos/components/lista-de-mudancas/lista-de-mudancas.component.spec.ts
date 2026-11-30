@@ -32,6 +32,36 @@ describe('ListaDeMudancasComponent', () => {
     expect(itens(tela)).toHaveLength(3);
   });
 
+  it('expande no máximo dez, mantendo a do menor preço mesmo quando é antiga', async () => {
+    const recentes = Array.from({ length: 14 }, (_, posicao) => mudanca(`${String(30 - posicao).padStart(2, '0')}/10`));
+    const { fixture, tela } = await montar([...recentes, mudanca('01/09', true)]);
+    const botao = () => tela.querySelector('button');
+
+    expect(botao()?.textContent?.trim()).toBe('Ver mais (10)');
+    botao()?.click();
+    await fixture.whenStable();
+
+    expect(itens(tela)).toHaveLength(10);
+    expect(itens(tela).at(-1)).toBe('01/09: Menor preço registrado: Steam mudou em 01/09');
+  });
+
+  it('pinta só o trecho destacado, com o tom de promoção ou de alta', async () => {
+    const { tela } = await montar([
+      { data: '16/11', texto: 'Steam entrou em promoção por R$ 74,97 (70% abaixo do preço cheio)', destaque: { trecho: '(70% abaixo do preço cheio)', tom: 'promocao' }, menor: false },
+      { data: '05/09', texto: 'Steam mudou o preço cheio para R$ 249,90 (+25%)', destaque: { trecho: '(+25%)', tom: 'alta' }, menor: false },
+    ]);
+    const destaques = [...tela.querySelectorAll('li span.font-medium')];
+
+    expect(itens(tela)).toEqual([
+      '16/11: Steam entrou em promoção por R$ 74,97 (70% abaixo do preço cheio)',
+      '05/09: Steam mudou o preço cheio para R$ 249,90 (+25%)',
+    ]);
+    expect(destaques.map((trecho) => [trecho.textContent, trecho.className.includes('text-apoio'), trecho.className.includes('text-erro')])).toEqual([
+      ['(70% abaixo do preço cheio)', true, false],
+      ['(+25%)', false, true],
+    ]);
+  });
+
   it('sem mais mudanças não mostra o botão', async () => {
     const { tela } = await montar([mudanca('20/11'), mudanca('17/11')]);
 

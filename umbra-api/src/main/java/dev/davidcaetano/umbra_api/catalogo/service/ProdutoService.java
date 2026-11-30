@@ -137,7 +137,9 @@ public class ProdutoService {
                                     Instant instante) {
         lojaPorOferta.putIfAbsent(ponto.getOfertaId(), ponto.getLoja());
         List<DegrauDePreco> degraus = degrausPorOferta.computeIfAbsent(ponto.getOfertaId(), oferta -> new ArrayList<>());
-        DegrauDePreco degrau = new DegrauDePreco(instante, ponto.isDisponivel() ? ponto.getValorCentavos() : null);
+        DegrauDePreco degrau = ponto.isDisponivel()
+                ? new DegrauDePreco(instante, ponto.getValorCentavos(), ponto.getValorOriginalCentavos())
+                : new DegrauDePreco(instante, null, null);
 
         // As linhas chegam por instante e id: a segunda linha no mesmo instante é a de maior id, e fica.
         if (!degraus.isEmpty() && degraus.getLast().instante().equals(instante)) {

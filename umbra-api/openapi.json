@@ -472,9 +472,13 @@
           "valorCentavos" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
+          },
+          "valorOriginalCentavos" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "instante", "valorCentavos" ],
+        "required" : [ "instante", "valorCentavos", "valorOriginalCentavos" ],
         "type" : "object"
       },
       "Problema" : {
