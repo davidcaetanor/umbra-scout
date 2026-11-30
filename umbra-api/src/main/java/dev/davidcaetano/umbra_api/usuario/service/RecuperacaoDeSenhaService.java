@@ -15,8 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
-// A resposta do pedido é a mesma exista a conta ou não (OWASP Forgot Password): nada aqui lança exceção que dependa
-// da conta, e o limite por conta descarta em silêncio.
 @Slf4j
 @Service
 public class RecuperacaoDeSenhaService {
@@ -50,7 +48,6 @@ public class RecuperacaoDeSenhaService {
                         usuario.temSenha() ? LinkDaConta.REDEFINICAO_DE_SENHA : LinkDaConta.DEFINICAO_DE_SENHA));
     }
 
-    // Aqui quem pede é o dono da sessão, então o limite da conta pode responder 429 sem revelar nada a terceiros.
     @Transactional
     public void solicitarDefinicao(Long usuarioId) {
         UsuarioEntity usuario = usuarioRepository.travarAtivo(usuarioId).orElseThrow(UsuarioNaoEncontradoException::new);

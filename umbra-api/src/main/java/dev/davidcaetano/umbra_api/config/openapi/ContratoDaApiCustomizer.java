@@ -17,10 +17,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Regras que valem para toda operação: corpo em JSON, 401 e cadeado em toda rota fora da lista pública
- * e 500 em todas. Rota pública é a que declara {@code @SecurityRequirements} vazio.
- */
 public class ContratoDaApiCustomizer implements OpenApiCustomizer {
 
     private static final String QUALQUER_TIPO = "*/*";

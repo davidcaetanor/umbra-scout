@@ -1,7 +1,3 @@
-/*
-  Primitivos: valores do guia MareEstilo, com o nome do guia. Nenhum componente usa esta camada.
-  Contraste medido em 18/11/2026 e anotado no UX-DESIGN.md §3.
-*/
 :root {
   --umbra-tinta: #0e1014;
   --umbra-superficie: #15181e;
@@ -27,7 +23,6 @@
   --umbra-sem-imagem: #7f8693;
 }
 
-/* Semânticos: o papel de cada cor. Componente usa só esta camada, pelas classes do Tailwind. */
 @theme inline {
   --color-*: initial;
   --color-fundo: var(--umbra-tinta);
@@ -63,7 +58,6 @@
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Reserva', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Reserva', ui-monospace, monospace;
 
-  /* Tamanhos de título fluidos: mínimo em 360 px, valor do guia a partir de 1024 px. */
   --text-nome: clamp(2.5rem, 1.415rem + 4.82vw, 4.5rem);
   --text-nome--line-height: 1.06;
   --text-secao: clamp(1.5rem, 1.229rem + 1.2vw, 2rem);
@@ -89,10 +83,6 @@
   --radius-controle: 6px;
   --radius-bloco: 10px;
 
-  /*
-    Breakpoints, evidência do RNF-08: o layout opera de 360 a 1920 px.
-    Abaixo de "tablet", uma coluna; "largo" libera o painel lateral do login.
-  */
   --breakpoint-*: initial;
   --breakpoint-tablet: 48rem;
   --breakpoint-largo: 64rem;

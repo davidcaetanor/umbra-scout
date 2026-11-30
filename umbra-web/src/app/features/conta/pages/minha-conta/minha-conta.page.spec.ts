@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { ErroDaApi } from '../../../../core/erro';
+import { AvisoService } from '../../../../shared/ui/aviso/aviso.service';
 import { ContaService } from '../../data/conta.service';
 import { MinhaContaPage } from './minha-conta.page';
 
@@ -21,6 +22,7 @@ describe('MinhaContaPage', () => {
   let atualizarDados: ReturnType<typeof vi.fn> = vi.fn();
   let trocarSenha: ReturnType<typeof vi.fn> = vi.fn();
   let pedirDefinicaoDeSenha: ReturnType<typeof vi.fn> = vi.fn();
+  let excluirConta: ReturnType<typeof vi.fn> = vi.fn();
 
   async function estabilizar(): Promise<void> {
     await new Promise((pronto) => setTimeout(pronto));
@@ -30,12 +32,14 @@ describe('MinhaContaPage', () => {
   async function abrir(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [MinhaContaPage],
-      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha, pedirDefinicaoDeSenha } }],
+      providers: [provideRouter([]), { provide: ContaService, useValue: { carregar, reenviarConfirmacao, atualizarDados, trocarSenha, pedirDefinicaoDeSenha, excluirConta } }],
     });
     fixture = TestBed.createComponent(MinhaContaPage);
     await estabilizar();
     return fixture.nativeElement as HTMLElement;
   }
+
+  const secaoDoEmail = (tela: HTMLElement): HTMLElement => tela.querySelector<HTMLElement>('[aria-labelledby="email-titulo"]')!;
 
   const termos = (tela: HTMLElement): Record<string, string | undefined> =>
     Object.fromEntries(
@@ -57,7 +61,6 @@ describe('MinhaContaPage', () => {
 
     expect(termos(tela)).toEqual({
       Nome: 'Ana Maria da Silva',
-      Email: 'ana@exemplo.com',
       Região: 'Não informada',
       'No Umbra desde': '19 de novembro de 2026',
     });
@@ -93,7 +96,7 @@ describe('MinhaContaPage', () => {
 
   describe('email nao confirmado', () => {
     const botaoDeReenvio = (tela: HTMLElement): HTMLButtonElement | null =>
-      [...tela.querySelectorAll<HTMLButtonElement>('dd button')].find((botao) => botao.textContent?.includes('link')) ??
+      [...secaoDoEmail(tela).querySelectorAll<HTMLButtonElement>('button')].find((botao) => botao.textContent?.includes('link')) ??
       null;
 
     beforeEach(() => {
@@ -104,7 +107,7 @@ describe('MinhaContaPage', () => {
     it('marca o email e oferece reenviar o link', async () => {
       const tela = await abrir();
 
-      expect(termos(tela)['Email']).toContain('não confirmado');
+      expect(secaoDoEmail(tela).textContent).toContain('não confirmado');
       expect(botaoDeReenvio(tela)).not.toBeNull();
     });
 
@@ -116,7 +119,7 @@ describe('MinhaContaPage', () => {
       await estabilizar();
 
       expect(reenviarConfirmacao).toHaveBeenCalledTimes(1);
-      expect(tela.querySelector('dd [role="status"]')?.textContent).toBe('Link enviado.\nConfira também a caixa de spam.');
+      expect(secaoDoEmail(tela).querySelector('[role="status"]')?.textContent).toBe('Link enviado.\nConfira também a caixa de spam.');
     });
 
     it('pede para aguardar acima do limite', async () => {
@@ -126,7 +129,7 @@ describe('MinhaContaPage', () => {
       botaoDeReenvio(tela)!.click();
       await estabilizar();
 
-      expect(tela.querySelector('dd [role="status"]')?.textContent).toContain('Aguarde alguns minutos');
+      expect(secaoDoEmail(tela).querySelector('[role="status"]')?.textContent).toContain('Aguarde alguns minutos');
     });
 
     it('ignora o segundo clique enquanto envia', async () => {
@@ -147,7 +150,7 @@ describe('MinhaContaPage', () => {
       botaoDeReenvio(tela)!.click();
       await estabilizar();
 
-      expect(termos(tela)['Email']).toBe('ana@exemplo.com');
+      expect(secaoDoEmail(tela).textContent).not.toContain('não confirmado');
       expect(botaoDeReenvio(tela)).toBeNull();
     });
   });
@@ -189,7 +192,7 @@ describe('MinhaContaPage', () => {
     const tela = await abrir();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Trocar')!.click();
+    tela.querySelector<HTMLButtonElement>('[aria-label="Trocar senha"]')!.click();
     await estabilizar();
     for (const [id, valor] of [['senha-atual', 'atual-do-teste-123'], ['senha-nova', 'nova-do-teste-1234'], ['senha-repetida', 'nova-do-teste-1234']]) {
       const campo = tela.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -211,7 +214,7 @@ describe('MinhaContaPage', () => {
     trocarSenha = vi.fn().mockResolvedValue(resultado);
     const tela = await abrir();
 
-    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Trocar')!.click();
+    tela.querySelector<HTMLButtonElement>('[aria-label="Trocar senha"]')!.click();
     await estabilizar();
     for (const [id, valor] of [['senha-atual', 'atual-do-teste-123'], ['senha-nova', 'nova-do-teste-1234'], ['senha-repetida', 'nova-do-teste-1234']]) {
       const campo = tela.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -234,5 +237,28 @@ describe('MinhaContaPage', () => {
 
     expect(pedirDefinicaoDeSenha).toHaveBeenCalledTimes(1);
     expect(tela.textContent).toContain('Ele vale por 30 minutos.');
+  });
+
+  it('depois de excluir avisa e volta ao inicio', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    carregar = vi.fn().mockResolvedValue(DADOS);
+    excluirConta = vi.fn().mockResolvedValue({ tipo: 'ok' });
+    const tela = await abrir();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const mostrar = vi.spyOn(TestBed.inject(AvisoService), 'mostrar');
+
+    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Excluir conta')!.click();
+    await estabilizar();
+    const campo = tela.querySelector<HTMLInputElement>('#exclusao-senha')!;
+    campo.value = 'atual-do-teste-123';
+    campo.dispatchEvent(new Event('input'));
+    tela.querySelector('dialog form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await estabilizar();
+
+    expect(excluirConta).toHaveBeenCalledWith('atual-do-teste-123');
+    expect(mostrar).toHaveBeenCalledWith('Conta excluída.', 'tranquilo');
+    expect(navegar).toHaveBeenCalledWith('/');
   });
 });

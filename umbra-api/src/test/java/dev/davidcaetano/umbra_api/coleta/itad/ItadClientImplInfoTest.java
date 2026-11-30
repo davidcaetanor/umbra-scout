@@ -22,7 +22,6 @@ class ItadClientImplInfoTest extends WireMockIntegrationTestBase {
 
     private static final UUID GID = UUID.fromString("018d937f-11e3-72e7-9b44-7a2a5c3b0c9b");
 
-    // Formato de GET /games/info/v2 sondado em 27/11/2026 (Hollow Knight), reduzido aos campos lidos
     private static final String FIXTURE_INFO = """
             {
               "id": "018d937f-11e3-72e7-9b44-7a2a5c3b0c9b",

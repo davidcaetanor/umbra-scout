@@ -1,0 +1,32 @@
+meta {
+  name: Troca de email com senha atual errada
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/usuarios/eu/email
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "novoEmail": "novo-endereco@umbra.invalid",
+    "senhaAtual": "senha-que-nao-e-a-da-conta"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.erros[0].campo: eq senhaAtual
+}
+
+docs {
+  Com a senha atual certa responde 202 e manda o link ao email novo; o email só muda no clique, em
+  "Confirmacao de troca de email com token invalido" do grupo auth. Email já usado por outra conta responde 409.
+}

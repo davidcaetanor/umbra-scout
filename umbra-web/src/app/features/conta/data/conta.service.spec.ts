@@ -164,4 +164,56 @@ describe('ContaService', () => {
 
     expect(await resultado).toBe(esperado);
   });
+
+  it('pede a troca de email', async () => {
+    const resultado = conta.pedirTrocaDeEmail({ novoEmail: 'novo@exemplo.com', senhaAtual: 'atual-do-teste-123' });
+    const pedido = http.expectOne(`${API}/usuarios/eu/email`);
+    expect(pedido.request.body).toEqual({ novoEmail: 'novo@exemplo.com', senhaAtual: 'atual-do-teste-123' });
+    pedido.flush(null, { status: 202, statusText: 'ok' });
+
+    expect(await resultado).toEqual({ tipo: 'ok' });
+  });
+
+  it('email em uso vira recusa no campo do email novo', async () => {
+    const resultado = conta.pedirTrocaDeEmail({ novoEmail: 'tomado@exemplo.com', senhaAtual: 'atual-do-teste-123' });
+    http.expectOne(`${API}/usuarios/eu/email`).flush(null, { status: 409, statusText: 'erro' });
+
+    expect(await resultado).toEqual({
+      tipo: 'invalido',
+      erros: [{ campo: 'novoEmail', mensagem: 'já é usado por outra conta' }],
+    });
+  });
+
+  it('exclui a conta com a senha e encerra a sessao local', async () => {
+    const resultado = conta.excluirConta('atual-do-teste-123');
+    const pedido = http.expectOne(`${API}/usuarios/eu`);
+    expect(pedido.request.method).toBe('DELETE');
+    expect(pedido.request.body).toEqual({ senhaAtual: 'atual-do-teste-123' });
+    pedido.flush(null, { status: 204, statusText: 'ok' });
+
+    expect(await resultado).toEqual({ tipo: 'ok' });
+    expect(sair).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [400, 'senha-recusada'],
+    [500, 'falha'],
+  ])('exclusao com %i vira %s sem sair', async (status, tipo) => {
+    const resultado = conta.excluirConta('atual-do-teste-123');
+    http.expectOne(`${API}/usuarios/eu`).flush(null, { status, statusText: 'erro' });
+
+    expect((await resultado).tipo).toBe(tipo);
+    expect(sair).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [202, 'enviado'],
+    [429, 'aguarde'],
+    [500, 'falha'],
+  ])('pede o link de exclusao e trata %i como %s', async (status, esperado) => {
+    const resultado = conta.pedirExclusaoPorLink();
+    http.expectOne(`${API}/usuarios/eu/exclusao`).flush(null, { status, statusText: 'x' });
+
+    expect(await resultado).toBe(esperado);
+  });
 });

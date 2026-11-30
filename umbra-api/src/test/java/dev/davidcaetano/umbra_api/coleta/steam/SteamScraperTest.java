@@ -26,8 +26,6 @@ class SteamScraperTest extends WireMockIntegrationTestBase {
     @Autowired
     private SteamScraper steamScraper;
 
-    // ---- fabricantes de fixture — evita repetir o mesmo bloco JSON em cada teste ----
-
     private static String itemDescoberta(int id, String nome, boolean discounted, long discountExpiration,
                                           String imagemUrl) {
         return """

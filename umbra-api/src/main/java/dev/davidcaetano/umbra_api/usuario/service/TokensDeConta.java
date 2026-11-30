@@ -34,12 +34,17 @@ public class TokensDeConta {
 
     public String emitir(UsuarioEntity usuario, FinalidadeDoToken finalidade, Duration validade,
                          OffsetDateTime dataHoraAgora) {
+        return emitirPara(usuario, usuario.getEmail(), finalidade, validade, dataHoraAgora);
+    }
+
+    public String emitirPara(UsuarioEntity usuario, String destino, FinalidadeDoToken finalidade, Duration validade,
+                             OffsetDateTime dataHoraAgora) {
         invalidarAbertos(usuario.getId(), finalidade, dataHoraAgora);
 
         byte[] bytes = new byte[BYTES_DO_TOKEN];
         aleatorio.nextBytes(bytes);
         String token = BASE64_URL.encodeToString(bytes);
-        repositorio.save(TokenDeContaEntity.emitir(usuario.getId(), finalidade, usuario.getEmail(), hash(token),
+        repositorio.save(TokenDeContaEntity.emitir(usuario.getId(), finalidade, destino, hash(token),
                 dataHoraAgora, validade));
         return token;
     }
@@ -50,6 +55,14 @@ public class TokensDeConta {
             return Optional.empty();
         }
         return repositorio.consumir(tokenHash, finalidade.name(), dataHoraAgora);
+    }
+
+    public Optional<TrocaPendente> consumirTroca(String token, OffsetDateTime dataHoraAgora) {
+        if (token == null || !FORMATO_DO_TOKEN.matcher(token).matches()) {
+            return Optional.empty();
+        }
+        return repositorio.consumirTroca(hash(token), dataHoraAgora)
+                .map(troca -> new TrocaPendente(troca.getUsuarioId(), troca.getEmail()));
     }
 
     public void invalidarAbertos(Long usuarioId, FinalidadeDoToken finalidade, OffsetDateTime dataHoraAgora) {

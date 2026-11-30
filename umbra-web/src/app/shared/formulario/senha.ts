@@ -1,6 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-// Mesma política da API (PoliticaDeSenha): NIST SP 800-63B, comprimento sem regra de composição; o teto é o do BCrypt.
 export const MINIMO_DA_SENHA = 15;
 export const LIMITE_DA_SENHA_EM_BYTES = 72;
 

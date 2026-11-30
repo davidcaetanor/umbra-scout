@@ -36,6 +36,25 @@ public interface TokenDeContaRepository extends Repository<TokenDeContaEntity, L
     Optional<Long> consumir(@Param("tokenHash") String tokenHash, @Param("finalidade") String finalidade,
                             @Param("agora") OffsetDateTime agora);
 
+    // Na troca, o token é do email de destino, que a conta ainda não tem; quem decide se o destino segue livre é o
+    // índice único de usuario.email na gravação.
+    @Query(value = """
+            UPDATE token_de_conta t
+               SET usado_em = :agora
+              FROM usuario u
+             WHERE t.token_hash = :tokenHash
+               AND t.finalidade = 'TROCA_DE_EMAIL'
+               AND t.usado_em IS NULL
+               AND t.invalidado_em IS NULL
+               AND t.expira_em > :agora
+               AND u.id = t.usuario_id
+               AND u.ativo
+            RETURNING t.usuario_id AS usuarioId, t.email AS email
+            """, nativeQuery = true)
+    @Transactional
+    Optional<TokenDeTrocaConsumido> consumirTroca(@Param("tokenHash") String tokenHash,
+                                                  @Param("agora") OffsetDateTime agora);
+
     @Modifying
     @Query(value = """
             UPDATE token_de_conta

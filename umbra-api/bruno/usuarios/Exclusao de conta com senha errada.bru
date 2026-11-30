@@ -1,0 +1,31 @@
+meta {
+  name: Exclusao de conta com senha errada
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/usuarios/eu
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "senhaAtual": "senha-que-nao-e-a-da-conta"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.erros[0].campo: eq senhaAtual
+}
+
+docs {
+  Com a senha certa responde 204 e apaga a conta, o CEP, os monitoramentos e os avisos; por isso a coleção só cobre a
+  recusa. Conta só Discord ou Google responde 409 e usa "Pedido de exclusao por link".
+}

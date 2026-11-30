@@ -42,10 +42,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Evidência do RNF-03. Toda rota protegida precisa de um caso de isolamento declarado em
- * {@link #CASOS_DE_ISOLAMENTO}; rota nova sem caso faz este teste falhar.
- */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -64,6 +60,9 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
             Map.entry("PATCH /usuarios/eu", "dados_deveAlterarSomenteAContaDoToken"),
             Map.entry("PATCH /usuarios/eu/senha", "senha_deveConferirSomenteASenhaDaContaDoToken"),
             Map.entry("POST /usuarios/eu/senha/definicao", "definicao_deveConsultarSomenteAContaDoToken"),
+            Map.entry("POST /usuarios/eu/email", "trocaDeEmail_deveConferirSomenteASenhaDaContaDoToken"),
+            Map.entry("DELETE /usuarios/eu", "exclusao_deveApagarSomenteAContaDoToken"),
+            Map.entry("POST /usuarios/eu/exclusao", "exclusaoPorLink_deveConsultarSomenteAContaDoToken"),
             Map.entry("POST /usuarios/eu/confirmacao-de-email", "reenvio_deveEmitirOLinkSomenteParaAContaDoToken"));
 
     @Autowired
@@ -233,6 +232,35 @@ class IsolamentoEntreUsuariosTest extends IntegrationTestBase {
         jdbc.update("UPDATE usuario SET senha_hash = NULL, discord_id = 'discord-do-dono' WHERE id = ?", dono);
 
         como(intruso, post("/usuarios/eu/senha/definicao")).andExpect(status().isConflict());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
+                .isZero();
+    }
+
+    @Test
+    void trocaDeEmail_deveConferirSomenteASenhaDaContaDoToken() throws Exception {
+        como(intruso, post("/usuarios/eu/email").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"novoEmail\": \"tomado@umbra.dev\", \"senhaAtual\": \"qualquer-senha-do-teste\"}"))
+                .andExpect(status().is4xxClientError());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
+                .isZero();
+    }
+
+    @Test
+    void exclusao_deveApagarSomenteAContaDoToken() throws Exception {
+        como(intruso, delete("/usuarios/eu").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"senhaAtual\": \"qualquer-senha-do-teste\"}"))
+                .andExpect(status().is4xxClientError());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM usuario WHERE id = ?", Long.class, dono)).isEqualTo(1L);
+    }
+
+    @Test
+    void exclusaoPorLink_deveConsultarSomenteAContaDoToken() throws Exception {
+        jdbc.update("UPDATE usuario SET senha_hash = NULL, discord_id = 'discord-do-dono' WHERE id = ?", dono);
+
+        como(intruso, post("/usuarios/eu/exclusao")).andExpect(status().isConflict());
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM token_de_conta WHERE usuario_id = ?", Long.class, dono))
                 .isZero();

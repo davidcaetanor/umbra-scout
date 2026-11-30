@@ -143,6 +143,13 @@ public class UsuarioEntity {
         this.atualizadoEm = dataHoraAgora;
     }
 
+    public void trocarEmail(String novoEmail, OffsetDateTime dataHoraAgora) {
+        this.email = normalizarEmail(novoEmail);
+        this.emailConfirmadoEm = dataHoraAgora;
+        this.credenciaisAlteradasEm = noSegundo(dataHoraAgora).plusSeconds(1);
+        this.atualizadoEm = dataHoraAgora;
+    }
+
     public boolean temSenha() {
         return senhaHash != null;
     }

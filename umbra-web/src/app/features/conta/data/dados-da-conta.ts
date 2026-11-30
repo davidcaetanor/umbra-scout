@@ -28,6 +28,16 @@ export interface TrocaDeSenha {
 
 export type ResultadoDaTroca = { readonly tipo: 'ok' } | RecusaOuFalha;
 
+export interface PedidoDeTrocaDeEmail {
+  readonly novoEmail: string;
+  readonly senhaAtual: string;
+}
+
+export type ResultadoDaExclusao =
+  | { readonly tipo: 'ok' }
+  | { readonly tipo: 'senha-recusada' }
+  | { readonly tipo: 'falha'; readonly mensagem: string };
+
 export type ResultadoDaDefinicao = 'enviado' | 'aguarde' | 'falha';
 
 export type ResultadoReenvio = 'enviado' | 'aguarde' | 'ja-confirmado' | 'falha';

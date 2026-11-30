@@ -18,9 +18,6 @@ import java.util.Optional;
 @Component
 public class RevogacaoDeSessao implements OAuth2TokenValidator<Jwt> {
 
-    // Recusa só o token anterior a uma troca de credencial; conta inexistente ou desativada segue para a rota, que
-    // responde 404 como o contrato já documenta. Instância única: uma mudança feita fora do esquecer() leva até o tempo
-    // do cache para valer.
     private static final Duration VALIDADE_DO_CACHE = Duration.ofSeconds(30);
     private static final int MAXIMO_DE_CONTAS_EM_MEMORIA = 10_000;
     private static final OAuth2Error SESSAO_REVOGADA = new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN,

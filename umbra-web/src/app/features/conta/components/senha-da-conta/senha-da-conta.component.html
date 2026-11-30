@@ -2,7 +2,7 @@
   <div class="flex items-baseline justify-between gap-4">
     <h2 id="senha-titulo" class="font-titulo text-subtitulo">Senha</h2>
     @if (temSenha() && !editando()) {
-      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" (click)="abrir()">Trocar</button>
+      <button type="button" class="inline-flex min-h-11 items-center px-2 text-ambiente link-texto" aria-label="Trocar senha" (click)="abrir()">Trocar</button>
     }
   </div>
 
@@ -13,6 +13,7 @@
       class="mt-4 inline-flex min-h-11 items-center justify-center botao-secundario px-4"
       [disabled]="pedidoDeDefinicao() === 'enviando'"
       [attr.aria-busy]="pedidoDeDefinicao() === 'enviando' ? 'true' : null"
+      aria-label="Enviar link para criar senha"
       (click)="pedirDefinicao.emit()"
     >
       {{ pedidoDeDefinicao() === 'enviando' ? 'Enviando…' : 'Enviar link' }}

@@ -32,8 +32,6 @@ public class EnvioDaConfirmacaoDeEmail {
         this.executor = executor;
     }
 
-    // Depois do commit, para não mandar link de token que não foi gravado; fora da thread da requisição, para a
-    // resposta não esperar o SMTP.
     @TransactionalEventListener
     public void enviar(ConfirmacaoDeEmailSolicitada solicitacao) {
         Map<String, String> contextoDoLog = ContextoDeLog.copiar();

@@ -3,10 +3,6 @@ package dev.davidcaetano.umbra_api.comum;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Rotas que respondem sem token, no formato "MÉTODO caminho". Fonte única para o teste de isolamento e o do
- * contrato OpenAPI; divergir do {@code SecurityConfig} derruba os dois.
- */
 public final class RotasPublicas {
 
     public static final Set<String> DA_API = Set.of(
@@ -16,6 +12,8 @@ public final class RotasPublicas {
             "POST /auth/email/confirmar",
             "POST /auth/senha/esqueci",
             "POST /auth/senha/redefinir",
+            "POST /auth/email/troca/confirmar",
+            "POST /auth/conta/excluir",
             "GET /produtos",
             "GET /produtos/destaques",
             "GET /produtos/{id}",
