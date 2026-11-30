@@ -25,6 +25,8 @@ describe('AcompanhamentoDeSecao', () => {
       return 0;
     });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 5000 });
+    Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 });
     topos = { a: 100, b: 700, c: 1500 };
     acompanhamento = new AcompanhamentoDeSecao(window, ['a', 'b', 'c'].map(secao), (id) => (atual = id));
   });
@@ -43,6 +45,26 @@ describe('AcompanhamentoDeSecao', () => {
     rolar();
 
     expect(atual).toBe('b');
+  });
+
+  it('perto do fim, a linha desce e passa pelas ultimas secoes na ordem', () => {
+    Object.defineProperty(window, 'scrollY', { value: 3900 });
+    topos = { a: -2000, b: 300, c: 650 };
+    rolar();
+    expect(atual).toBe('b');
+
+    Object.defineProperty(window, 'scrollY', { value: 4100 });
+    topos = { a: -2200, b: 100, c: 450 };
+    rolar();
+    expect(atual).toBe('c');
+  });
+
+  it('no fundo da pagina marca a ultima secao mesmo longe do meio da tela', () => {
+    Object.defineProperty(window, 'scrollY', { value: 4200 });
+    topos = { a: -2300, b: 0, c: 700 };
+    rolar();
+
+    expect(atual).toBe('c');
   });
 
   it('marca a secao escolhida mesmo quando ela nao chega ao meio da tela', () => {

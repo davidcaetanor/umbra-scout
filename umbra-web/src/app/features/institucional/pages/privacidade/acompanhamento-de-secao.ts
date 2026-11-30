@@ -57,10 +57,16 @@ export class AcompanhamentoDeSecao {
     if (this.travadaEm !== null) {
       return;
     }
-    const linha = this.janela.innerHeight / 2;
+    const linha = this.linhaDeReferencia();
     const atual = this.secoes.filter((secao) => secao.getBoundingClientRect().top <= linha).at(-1) ?? this.secoes[0];
     if (atual) {
       this.aoMudar(atual.id);
     }
+  }
+
+  private linhaDeReferencia(): number {
+    const altura = this.janela.innerHeight;
+    const restante = Math.max(0, this.janela.document.documentElement.scrollHeight - this.janela.scrollY - altura);
+    return altura - Math.min(restante, altura / 2);
   }
 }
