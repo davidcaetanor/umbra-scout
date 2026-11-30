@@ -19,8 +19,20 @@
     </ul>
   </nav>
 
-  <article class="max-w-[68ch]">
-    <p class="text-apoio text-texto-secundario">Vigente desde 30/11/2026</p>
+  <article class="folha max-w-[68ch]" [class.folha-clara]="leituraClara()">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-apoio text-texto-secundario">Vigente desde 30/11/2026</p>
+      <button
+        type="button"
+        role="switch"
+        class="chave-de-leitura inline-flex min-h-10 items-center gap-2 text-apoio text-texto"
+        [attr.aria-checked]="leituraClara()"
+        (click)="alternarLeitura()"
+      >
+        <span class="trilho" aria-hidden="true"><span class="botao"></span></span>
+        Leitura clara
+      </button>
+    </div>
     <h1 tabindex="-1" class="mt-2 font-titulo text-secao">Política de privacidade</h1>
     <p class="mt-3 text-texto-secundario">Como o Umbra trata os seus dados.</p>
 
@@ -30,12 +42,12 @@
         <li>Guardamos o mínimo para avisar quando o preço cai.</li>
         <li>Não vendemos dados e não usamos rastreamento de anúncios.</li>
         <li>Você exclui a conta em Minha conta, na hora e por completo.</li>
-        <li>Dúvidas: <a [href]="'mailto:' + canal" class="link-texto break-all">{{ canal }}</a>.</li>
+        <li>Dúvidas: <a [href]="'mailto:' + canal" class="link-texto">{{ canalAntesDaArroba }}&#64;<wbr />{{ canalDepoisDaArroba }}</a>.</li>
       </ul>
     </aside>
 
-    <details class="mt-5 rounded-bloco bg-superficie px-4 py-3 largo:hidden">
-      <summary class="flex min-h-6 cursor-pointer items-center text-apoio">Nesta página</summary>
+    <details class="elevado mt-5 rounded-bloco bg-superficie px-4 py-3 largo:hidden">
+      <summary class="flex min-h-6 cursor-pointer items-center text-apoio text-texto">Nesta página</summary>
       <ul class="mt-2">
         @for (secao of secoes; track secao.id) {
           <li><a [href]="caminho + '#' + secao.id" (click)="irPara($event, secao.id)" class="flex min-h-10 items-center link-texto">{{ secao.rotulo }}</a></li>
@@ -52,7 +64,7 @@
       </p>
       <div class="mt-3 rounded-bloco bg-superficie px-5 py-4">
         <p class="text-apoio text-texto-secundario">Canal do titular</p>
-        <p class="mt-1"><a [href]="'mailto:' + canal" class="link-texto break-all">{{ canal }}</a></p>
+        <p class="mt-1"><a [href]="'mailto:' + canal" class="link-texto">{{ canalAntesDaArroba }}&#64;<wbr />{{ canalDepoisDaArroba }}</a></p>
         <p class="mt-1 text-texto-secundario">Respondemos em até 15 dias.</p>
       </div>
     </section>
@@ -78,7 +90,7 @@
 
     <section id="compartilhamento" tabindex="-1" class="secao-da-politica">
       <h2 class="font-titulo text-subtitulo">Com quem compartilhamos</h2>
-      <table class="tabela-da-politica">
+      <table class="tabela-da-politica elevado">
         <thead>
           <tr><th scope="col">Serviço</th><th scope="col">Para quê</th><th scope="col">O que recebe</th></tr>
         </thead>

@@ -44,4 +44,21 @@ test.describe('T5.3, política de privacidade', () => {
 
     await expect(page.getByRole('navigation', { name: 'Nesta página' }).locator('a[aria-current="location"]')).toHaveText('Segurança');
   });
+
+  test('a leitura clara troca as cores sem mover nada e volta na próxima visita', async ({ page }) => {
+    await abrir(page, 1280);
+    const titulo = page.getByRole('heading', { level: 1 });
+    const antes = await titulo.boundingBox();
+    const chave = page.getByRole('switch', { name: 'Leitura clara' });
+
+    await chave.click();
+
+    await expect(chave).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('article')).toHaveCSS('background-color', 'rgb(245, 246, 248)');
+    await expect(titulo).toHaveCSS('color', 'rgb(20, 22, 27)');
+    expect(await titulo.boundingBox()).toEqual(antes);
+
+    await page.reload();
+    await expect(page.getByRole('switch', { name: 'Leitura clara' })).toHaveAttribute('aria-checked', 'true');
+  });
 });
