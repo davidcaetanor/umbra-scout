@@ -5,7 +5,8 @@
       @for (secao of secoes; track secao.id) {
         <li>
           <a
-            [href]="'#' + secao.id"
+            routerLink="/privacidade"
+            [fragment]="secao.id"
             class="block border-s-2 px-2.5 py-1.5 hover:text-texto"
             [class.border-ambiente]="secaoAtual() === secao.id"
             [class.text-texto]="secaoAtual() === secao.id"
@@ -37,12 +38,12 @@
       <summary class="flex min-h-6 cursor-pointer items-center text-dado">Nesta página</summary>
       <ul class="mt-2">
         @for (secao of secoes; track secao.id) {
-          <li><a [href]="'#' + secao.id" class="flex min-h-10 items-center link-texto">{{ secao.rotulo }}</a></li>
+          <li><a routerLink="/privacidade" [fragment]="secao.id" class="flex min-h-10 items-center link-texto">{{ secao.rotulo }}</a></li>
         }
       </ul>
     </details>
 
-    <section id="quem-cuida" class="secao-da-politica">
+    <section id="quem-cuida" tabindex="-1" class="secao-da-politica">
       <h2>Quem cuida dos dados</h2>
       <p>O Umbra é mantido por David S Caetano Ribeiro, controlador dos dados.</p>
       <div class="mt-3 rounded-bloco bg-superficie px-5 py-4">
@@ -52,7 +53,7 @@
       </div>
     </section>
 
-    <section id="dados-guardados" class="secao-da-politica">
+    <section id="dados-guardados" tabindex="-1" class="secao-da-politica">
       <h2>Quais dados guardamos</h2>
       <ul>
         <li><strong>Email</strong>, para entrar, confirmar a conta e receber avisos.</li>
@@ -65,13 +66,13 @@
       </ul>
     </section>
 
-    <section id="para-que-usamos" class="secao-da-politica">
+    <section id="para-que-usamos" tabindex="-1" class="secao-da-politica">
       <h2>Para que usamos</h2>
       <p>Para prestar o serviço que você pediu: manter a conta e enviar o aviso de preço.</p>
       <p>Para a segurança do sistema: impedir tentativas repetidas de login e uso abusivo da busca.</p>
     </section>
 
-    <section id="compartilhamento" class="secao-da-politica">
+    <section id="compartilhamento" tabindex="-1" class="secao-da-politica">
       <h2>Com quem compartilhamos</h2>
       <table class="tabela-da-politica">
         <thead>
@@ -87,25 +88,25 @@
       </table>
     </section>
 
-    <section id="fora-do-brasil" class="secao-da-politica">
+    <section id="fora-do-brasil" tabindex="-1" class="secao-da-politica">
       <h2>Dados fora do Brasil</h2>
       <p>Brevo, Cloudflare, Discord e Google podem tratar dados em outros países.</p>
       <p>São serviços com cláusulas de proteção de dados em seus contratos.</p>
     </section>
 
-    <section id="por-quanto-tempo" class="secao-da-politica">
+    <section id="por-quanto-tempo" tabindex="-1" class="secao-da-politica">
       <h2>Por quanto tempo</h2>
       <p>Dados da conta e monitoramentos: enquanto a conta existir.</p>
       <p>Registros de acesso: até 30 dias.</p>
       <p>Cópias de segurança: até 7 dias; se uma cópia for restaurada, contas excluídas são apagadas de novo.</p>
     </section>
 
-    <section id="seguranca" class="secao-da-politica">
+    <section id="seguranca" tabindex="-1" class="secao-da-politica">
       <h2>Segurança</h2>
       <p>Conexão sempre cifrada, senha guardada só como resumo cifrado e acesso ao servidor restrito.</p>
     </section>
 
-    <section id="seus-direitos" class="secao-da-politica">
+    <section id="seus-direitos" tabindex="-1" class="secao-da-politica">
       <h2>Seus direitos</h2>
       <ul>
         <li>Ver e corrigir nome, email e CEP em Minha conta.</li>
@@ -115,18 +116,18 @@
       </ul>
     </section>
 
-    <section id="cookies" class="secao-da-politica">
+    <section id="cookies" tabindex="-1" class="secao-da-politica">
       <h2>Cookies</h2>
       <p>Usamos só o necessário para o login funcionar.</p>
       <p>Não há cookie de publicidade nem de análise.</p>
     </section>
 
-    <section id="idade-minima" class="secao-da-politica">
+    <section id="idade-minima" tabindex="-1" class="secao-da-politica">
       <h2>Idade mínima</h2>
       <p>O Umbra é para maiores de 18 anos.</p>
     </section>
 
-    <section id="mudancas" class="secao-da-politica">
+    <section id="mudancas" tabindex="-1" class="secao-da-politica">
       <h2>Mudanças nesta política</h2>
       <p>Quando mudar algo relevante, avisamos por email antes de valer.</p>
     </section>

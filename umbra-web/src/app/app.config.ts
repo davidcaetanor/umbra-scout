@@ -19,7 +19,7 @@ export function criarAppConfig(configuracao: ConfiguracaoAmbiente): ApplicationC
       provideConfiguracaoAmbiente(configuracao),
       provideHttpClient(withFetch(), withInterceptors([semApiNaPreRenderizacaoInterceptor, erroInterceptor, autenticacaoInterceptor])),
       provideSessao(),
-      provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+      provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
       { provide: TitleStrategy, useClass: TituloComMarcaStrategy },
       provideFocoNaTrocaDeRota(),
       provideIndexacaoPorRota(),

@@ -84,3 +84,8 @@
     font-weight: 600;
   }
 }
+
+.secao-da-politica:focus {
+  outline: none;
+}
+

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 export const CANAL_DO_TITULAR = 'avisos@umbra.davidcaetano.tech';
 
@@ -18,6 +19,7 @@ export const SECOES_DA_POLITICA = [
 
 @Component({
   selector: 'umbra-privacidade-page',
+  imports: [RouterLink],
   templateUrl: './privacidade.page.html',
   styleUrl: './privacidade.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
