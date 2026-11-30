@@ -23,6 +23,10 @@
     outline-offset: 2px;
   }
 
+  :where([tabindex='-1']):focus-visible {
+    outline: none;
+  }
+
   button:not(:disabled),
   select:not(:disabled),
   summary,

@@ -55,6 +55,16 @@ test.describe('RNF-06, roteiro de teclado', () => {
     await expect(page).toHaveTitle('Meus monitoramentos · Umbra');
   });
 
+  test('o título focado pela troca de rota não ganha contorno, porque não é controle', async ({ page }) => {
+    await abrir(page, '/catalogo');
+    await page.getByRole('link', { name: 'Política de privacidade' }).first().focus();
+    await page.keyboard.press('Enter');
+
+    const titulo = page.getByRole('heading', { level: 1, name: 'Política de privacidade' });
+    await expect(titulo).toBeFocused();
+    expect(await titulo.evaluate((el) => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle)).toBe('none');
+  });
+
   test('todo alvo interativo tem pelo menos 24 por 24 px', async ({ page }) => {
     await abrir(page, '/catalogo');
     const pequenos = await page.evaluate(() =>
