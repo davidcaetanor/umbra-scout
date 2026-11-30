@@ -38,7 +38,7 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.1.12",
-    "@vitest/coverage-v8": "5.0.0",
+    "@vitest/coverage-v8": "5.0.5",
     "angular-eslint": "22.8.0",
     "eslint": "10.14.0",
     "eslint-import-resolver-typescript": "4.4.5",
@@ -50,7 +50,7 @@
     "tailwindcss": "4.1.12",
     "typescript": "6.0.2",
     "typescript-eslint": "8.72.2",
-    "vitest": "5.0.0"
+    "vitest": "5.0.5"
   },
   "engines": {
     "node": "24.15.0"
