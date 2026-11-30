@@ -25,6 +25,7 @@ umbra:
       reenvio: 100000
       pedido-de-link: 100000
       uso-de-link: 100000
+      verificacao-de-senha: 100000
   ofertas:
     validade-dos-destaques: 0s
   cors:

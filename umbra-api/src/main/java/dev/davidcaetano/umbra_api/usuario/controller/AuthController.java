@@ -50,7 +50,8 @@ public class AuthController implements AuthApi {
 
     @Override
     @PostMapping("/login")
-    public TokenResponse entrar(@Valid @RequestBody LoginRequest login) {
+    public TokenResponse entrar(@Valid @RequestBody LoginRequest login, HttpServletRequest requisicao) {
+        limites.exigirVerificacaoDeSenha(requisicao.getRemoteAddr());
         return authService.entrar(login);
     }
 

@@ -6,8 +6,10 @@
 </a>
 <umbra-cabecalho />
 <umbra-aviso-de-confirmacao />
-<main [id]="idConteudo" class="mx-auto w-full max-w-6xl px-4 pt-7 pb-24 tablet:px-6 tablet:pb-10">
+<main [id]="idConteudo" class="mx-auto min-h-[calc(100dvh-3.5rem)] w-full max-w-6xl px-4 pt-7 pb-10 tablet:min-h-[calc(100dvh-3.75rem)] tablet:px-6">
   <router-outlet />
 </main>
+<umbra-rodape />
+<umbra-voltar-ao-topo />
 <umbra-barra-inferior />
 <umbra-aviso />

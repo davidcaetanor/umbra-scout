@@ -38,6 +38,7 @@ const TEXTOS_QUE_DEPENDEM_DO_LOGIN = ['Entrar', 'Crie uma conta', 'Ver meus moni
 const PAGINAS = [
   { caminho: '/', titulo: 'Ofertas de jogos e hardware' },
   { caminho: '/catalogo', titulo: 'Catálogo' },
+  { caminho: '/privacidade', titulo: 'Política de privacidade' },
 ];
 
 function rotasPreRenderizadas(): string[] {

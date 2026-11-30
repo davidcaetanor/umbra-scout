@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 
 @Slf4j
@@ -34,6 +35,7 @@ public class ExclusaoDeContaService {
     private final TransactionTemplate transacao;
     private final ContaProperties.LinkPorEmail regras;
     private final RegraDeEnvios regraDeEnvios;
+    private final Duration retencaoDoRegistro;
     private final Clock clock;
 
     public ExclusaoDeContaService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
@@ -49,6 +51,7 @@ public class ExclusaoDeContaService {
         this.transacao = transacao;
         this.regras = propriedades.exclusaoDeConta();
         this.regraDeEnvios = new RegraDeEnvios(regras.intervaloEntreEnvios(), regras.enviosPorDia());
+        this.retencaoDoRegistro = propriedades.retencaoDoRegistroDeExclusao();
         this.clock = clock;
     }
 
@@ -95,8 +98,11 @@ public class ExclusaoDeContaService {
     }
 
     private void excluir(UsuarioEntity usuario) {
+        OffsetDateTime agora = OffsetDateTime.now(clock);
         usuarioRepository.delete(usuario);
         usuarioRepository.flush();
+        usuarioRepository.registrarExclusao(usuario.getId(), agora);
+        usuarioRepository.esquecerExclusoesAnterioresA(agora.minus(retencaoDoRegistro));
     }
 
     private void concluir(Long usuarioId) {

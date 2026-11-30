@@ -20,7 +20,8 @@ class LimitesDaContaTest {
 
     private final LimitesDaConta limites = new LimitesDaConta(new LimitePorIp("cadastro", 2, JANELA),
             new LimitePorIp("confirmacao-de-email", 1, JANELA), new LimitePorIp("reenvio-de-confirmacao", 1, JANELA),
-            new LimitePorIp("pedido-de-link", 1, JANELA), new LimitePorIp("uso-de-link", 1, JANELA));
+            new LimitePorIp("pedido-de-link", 1, JANELA), new LimitePorIp("uso-de-link", 1, JANELA),
+            new LimitePorIp("verificacao-de-senha", 2, JANELA));
 
     @Test
     void deveRecusarCom429DepoisDoLimiteDoIpERegistrarQualLimiteBateu(CapturedOutput saida) {
@@ -43,6 +44,17 @@ class LimitesDaContaTest {
                 .isInstanceOf(TentativasDemaisException.class);
         assertThatThrownBy(() -> limites.exigirReenvio("203.0.113.7"))
                 .isInstanceOf(TentativasDemaisException.class);
+    }
+
+    @Test
+    void verificacaoDeSenhaDeveRecusarDepoisDoLimiteComBaldeProprio(CapturedOutput saida) {
+        limites.exigirVerificacaoDeSenha("203.0.113.7");
+        limites.exigirVerificacaoDeSenha("203.0.113.7");
+
+        assertThatCode(() -> limites.exigirCadastro("203.0.113.7")).doesNotThrowAnyException();
+        assertThatThrownBy(() -> limites.exigirVerificacaoDeSenha("203.0.113.7"))
+                .isInstanceOf(TentativasDemaisException.class);
+        assertThat(saida.getAll()).contains("Limite por IP atingido: limite=verificacao-de-senha");
     }
 
     @Test

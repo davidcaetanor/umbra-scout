@@ -36,7 +36,9 @@ public interface UsuarioApi {
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
     @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
-    void trocarSenha(@Parameter(hidden = true) UsuarioAutenticado usuario, TrocaDeSenhaRequest troca);
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void trocarSenha(@Parameter(hidden = true) UsuarioAutenticado usuario, TrocaDeSenhaRequest troca,
+                     @Parameter(hidden = true) HttpServletRequest requisicao);
 
     @Operation(operationId = "pedirDefinicaoDeSenha", summary = "Envia o link para a conta só Discord ou Google criar senha",
             description = "A senha nunca é criada direto pela sessão: o link vai ao email da conta, vale uma vez e vence "
@@ -67,7 +69,9 @@ public interface UsuarioApi {
     @ApiResponse(responseCode = "400", ref = RespostaDeErro.REF_PARAMETRO_INVALIDO)
     @ApiResponse(responseCode = "404", ref = RespostaDeErro.REF_NAO_ENCONTRADO)
     @ApiResponse(responseCode = "409", ref = RespostaDeErro.REF_EM_CONFLITO)
-    void excluirConta(@Parameter(hidden = true) UsuarioAutenticado usuario, ExclusaoDeContaRequest exclusao);
+    @ApiResponse(responseCode = "429", ref = RespostaDeErro.REF_MUITAS_TENTATIVAS)
+    void excluirConta(@Parameter(hidden = true) UsuarioAutenticado usuario, ExclusaoDeContaRequest exclusao,
+                      @Parameter(hidden = true) HttpServletRequest requisicao);
 
     @Operation(operationId = "pedirExclusaoPorLink", summary = "Envia o link de exclusão à conta só Discord ou Google",
             description = "A exclusão acontece no clique do link enviado ao email da conta, que vence em 30 minutos. "

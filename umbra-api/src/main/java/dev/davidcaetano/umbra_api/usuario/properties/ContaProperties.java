@@ -24,7 +24,10 @@ public record ContaProperties(
         LinkPorEmail exclusaoDeConta,
 
         @Valid @NotNull(message = "umbra.conta.limite-por-ip é obrigatório")
-        LimitePorIp limitePorIp) {
+        LimitePorIp limitePorIp,
+
+        @NotNull(message = "umbra.conta.retencao-do-registro-de-exclusao é obrigatório")
+        Duration retencaoDoRegistroDeExclusao) {
 
     public record LinkPorEmail(
             @NotNull(message = "a validade do link é obrigatória")
@@ -54,6 +57,9 @@ public record ContaProperties(
             int pedidoDeLink,
 
             @Min(value = 1, message = "umbra.conta.limite-por-ip.uso-de-link deve ser maior ou igual a 1")
-            int usoDeLink) {
+            int usoDeLink,
+
+            @Min(value = 1, message = "umbra.conta.limite-por-ip.verificacao-de-senha deve ser maior ou igual a 1")
+            int verificacaoDeSenha) {
     }
 }

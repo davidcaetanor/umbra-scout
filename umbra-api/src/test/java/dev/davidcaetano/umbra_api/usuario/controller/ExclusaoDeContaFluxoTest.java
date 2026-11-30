@@ -32,9 +32,12 @@ class ExclusaoDeContaFluxoTest extends FluxoDeContaTestBase {
                 .andExpect(jsonPath("$.erros[0].campo").value("senhaAtual"));
         assertThat(contasComOEmail()).isEqualTo(1L);
 
+        Long id = jdbc.queryForObject("SELECT id FROM usuario WHERE email = ?", Long.class, email);
         excluir(sessao, SenhasDeTeste.VALIDA).andExpect(status().isNoContent());
 
         assertThat(contasComOEmail()).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM conta_excluida WHERE usuario_id = ?", Long.class, id))
+                .isEqualTo(1L);
         comToken(sessao, get("/usuarios/eu")).andExpect(status().isNotFound());
         tentarEntrar(SenhasDeTeste.VALIDA).andExpect(status().isUnauthorized());
     }
@@ -59,6 +62,18 @@ class ExclusaoDeContaFluxoTest extends FluxoDeContaTestBase {
         assertThat(contasComOEmail()).isZero();
         excluirPorLink(token).andExpect(status().isBadRequest());
         assertThat(saida.getAll()).doesNotContain(token);
+    }
+
+    @Test
+    void registroDeExclusaoAntigoDeveSerEsquecidoNaProximaExclusao() throws Exception {
+        jdbc.update("INSERT INTO conta_excluida (usuario_id, excluida_em) VALUES (?, now() - interval '9 days')",
+                -1L);
+        cadastrar();
+
+        excluir(entrar(SenhasDeTeste.VALIDA), SenhasDeTeste.VALIDA).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM conta_excluida WHERE usuario_id = -1", Long.class))
+                .isZero();
     }
 
     @Test
