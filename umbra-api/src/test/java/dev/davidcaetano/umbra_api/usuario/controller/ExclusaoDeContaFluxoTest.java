@@ -66,7 +66,7 @@ class ExclusaoDeContaFluxoTest extends FluxoDeContaTestBase {
 
     @Test
     void registroDeExclusaoAntigoDeveSerEsquecidoNaProximaExclusao() throws Exception {
-        jdbc.update("INSERT INTO conta_excluida (usuario_id, excluida_em) VALUES (?, now() - interval '9 days')",
+        jdbc.update("INSERT INTO conta_excluida (usuario_id, excluida_em) VALUES (?, now() - interval '12 days')",
                 -1L);
         cadastrar();
 
