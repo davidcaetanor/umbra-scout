@@ -58,6 +58,15 @@ class LimitesDaContaTest {
     }
 
     @Test
+    void enderecosDoMesmoBlocoIpv6DevemDividirOMesmoBalde() {
+        limites.exigirConfirmacao("2804:6500:1001:1752::1");
+
+        assertThatThrownBy(() -> limites.exigirConfirmacao("2804:6500:1001:1752::2"))
+                .isInstanceOf(TentativasDemaisException.class);
+        assertThatCode(() -> limites.exigirConfirmacao("2804:6500:1001:1753::1")).doesNotThrowAnyException();
+    }
+
+    @Test
     void pedidoEUsoDeLinkDevemTerBaldesProprios() {
         limites.exigirPedidoDeLink("203.0.113.7");
         limites.exigirUsoDeLink("203.0.113.7");

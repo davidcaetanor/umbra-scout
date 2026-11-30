@@ -3,6 +3,7 @@ package dev.davidcaetano.umbra_api.catalogo.service;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.davidcaetano.umbra_api.catalogo.properties.BuscaProperties;
+import dev.davidcaetano.umbra_api.comum.limite.ChaveDeIp;
 import io.github.resilience4j.ratelimiter.RateLimiter;
 import io.github.resilience4j.ratelimiter.RateLimiterConfig;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +38,7 @@ public class TetoDeBuscaExterna {
     }
 
     public Optional<TetoAtingido> consumir(String ip) {
-        RateLimiter doIp = porIp.get(ip, chave -> RateLimiter.of("busca-externa-por-ip", configuracaoPorIp));
+        RateLimiter doIp = porIp.get(ChaveDeIp.de(ip), chave -> RateLimiter.of("busca-externa-por-ip", configuracaoPorIp));
 
         // O Resilience4j não devolve permissão: o IP sem saldo é recusado antes de gastar a cota global.
         if (doIp.getMetrics().getAvailablePermissions() <= 0) {
