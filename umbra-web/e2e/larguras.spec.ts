@@ -14,6 +14,7 @@ const ROTAS = [
   { caminho: '/conta', titulo: 'Minha conta' },
   { caminho: '/login/callback?erro=falha_no_provedor', titulo: 'Não deu para entrar' },
   { caminho: '/confirmar-email#token=Tq3vVv0f2mJqk9cX8b7Zq1W4e5R6t7Y8u9I0o1P2a3S', titulo: 'Confirmar email' },
+  { caminho: '/privacidade', titulo: 'Política de privacidade' },
   { caminho: '/rota-que-nao-existe', titulo: 'Página não encontrada' },
 ] as const;
 
