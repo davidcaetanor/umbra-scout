@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CapaProdutoComponent } from '../../../../shared/capa/capa-produto.component';
 import { reais } from '../../../../shared/formatacao/reais';
 import { alvoAConfirmar, avisoDoPreco, distancia, preenchimento } from '../leitura-da-lista';
@@ -6,7 +7,7 @@ import { MonitoramentoExibido } from '../monitoramento-exibido';
 
 @Component({
   selector: 'umbra-item-monitoramento',
-  imports: [CapaProdutoComponent],
+  imports: [CapaProdutoComponent, RouterLink],
   templateUrl: './item-monitoramento.component.html',
   styleUrl: './item-monitoramento.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +24,7 @@ export class ItemMonitoramentoComponent {
   private readonly botaoRemover = viewChild.required<ElementRef<HTMLButtonElement>>('botaoRemover');
   private readonly botaoAlterar = viewChild.required<ElementRef<HTMLButtonElement>>('botaoAlterar');
 
+  protected readonly endereco = computed(() => `/catalogo/${this.item().produtoId}`);
   protected readonly idDoTitulo = computed(() => `monitoramento-${this.item().id}`);
   protected readonly preco = computed(() => {
     const melhor = this.item().melhorPreco;
