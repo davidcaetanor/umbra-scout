@@ -72,7 +72,7 @@
   <umbra-estado-do-bloco [estado]="destaques()" (tentarDeNovo)="recarregar()">
     <div carregando>
       <span class="sr-only">Carregando destaques…</span>
-      <ul class="grid gap-3 tablet:grid-cols-2 largo:grid-cols-4" aria-hidden="true">
+      <ul class="grid grid-cols-1 gap-3 tablet:grid-cols-2 largo:grid-cols-4" aria-hidden="true">
         @for (vaga of [1, 2, 3, 4]; track vaga) {
           <li
             class="h-24 rounded-bloco esqueleto bg-superficie-elevada tablet:h-56"
@@ -87,7 +87,7 @@
     </p>
 
     @if (produtos().length > 0) {
-      <ul class="grid gap-3 tablet:grid-cols-2 largo:grid-cols-4">
+      <ul class="grid grid-cols-1 gap-3 tablet:grid-cols-2 largo:grid-cols-4">
         @for (produto of produtos(); track produto.id; let posicao = $index) {
           <li>
             <umbra-card-produto
