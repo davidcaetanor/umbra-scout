@@ -156,6 +156,17 @@ describe('MeusMonitoramentosPage', () => {
     expect(itens[2].textContent).not.toContain('Alvo atingido');
   });
 
+  it('nome e capa levam ao detalhe do produto, e so o nome entra no foco', async () => {
+    await abrir([item(2, 'Black Myth: Wukong')]);
+
+    const links = [...tela.querySelectorAll<HTMLAnchorElement>('umbra-item-monitoramento a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/catalogo/20', '/catalogo/20']);
+    expect(links[0].getAttribute('tabindex')).toBe('-1');
+    expect(links[0].getAttribute('aria-hidden')).toBe('true');
+    expect(links[1].closest('h2')?.textContent?.trim()).toBe('Black Myth: Wukong');
+    expect(links[1].hasAttribute('tabindex')).toBe(false);
+  });
+
   it('novidade fala uma vez por sessao com produto, preco e loja', async () => {
     await abrir([ATINGIDO, item(2, 'Black Myth: Wukong')]);
 

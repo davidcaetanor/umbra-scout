@@ -104,4 +104,29 @@ test.describe('T4.4, catálogo e busca', () => {
 
     await expect(page.getByRole('searchbox', { name: 'Buscar por nome' })).toBeFocused();
   });
+
+  test.describe('em 360 px', () => {
+    test.use({ viewport: { width: 360, height: 780 } });
+
+    test('o card cabe na lista mesmo com preço de quatro dígitos e loja de nome longo', async ({ page }) => {
+      const caro = {
+        ...produto(3, 'Placa-Mãe MSI B650 GAMING PLUS WIFI, AMD, AM5, ATX, DDR5'),
+        tipo: 'HARDWARE',
+        categoria: 'Placa-mãe',
+        melhorPreco: { ...OFERTA, loja: 'Green Man Gaming', valorCentavos: 119599, valorOriginalCentavos: 156998 },
+      };
+      await simularCatalogo(page, () => pagina([produto(2, 'Celeste'), caro]));
+      await page.goto('/catalogo');
+      await expect(page.getByRole('heading', { name: /Placa-Mãe MSI B650/ })).toBeVisible();
+
+      const excesso = await page.evaluate(() =>
+        [...document.querySelectorAll('ul > li umbra-card-produto')].map((card) => {
+          const lista = card.closest('ul')!.getBoundingClientRect();
+          return Math.round(card.getBoundingClientRect().right - lista.right);
+        }),
+      );
+
+      expect(excesso.every((px) => px <= 0), `cards passando da lista: ${excesso}`).toBe(true);
+    });
+  });
 });

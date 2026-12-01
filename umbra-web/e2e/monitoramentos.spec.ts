@@ -173,3 +173,24 @@ for (const { nome, largura, altura } of LARGURAS) {
     });
   });
 }
+
+test.describe('Meus monitoramentos, acesso ao detalhe', () => {
+  test('o nome do produto leva ao detalhe com a mesma tipografia do título', async ({ page }) => {
+    await comSessao(page);
+    await simular(page, LISTA);
+    await page.goto('/monitoramentos');
+
+    const titulo = page.getByRole('heading', { level: 2, name: 'Black Myth: Wukong' });
+    const link = titulo.getByRole('link', { name: 'Black Myth: Wukong' });
+    const tipografia = (alvo: Element) => {
+      const estilo = getComputedStyle(alvo);
+      return [estilo.fontFamily, estilo.fontSize, estilo.fontWeight, estilo.lineHeight, estilo.color];
+    };
+    expect(await link.evaluate(tipografia)).toEqual(await titulo.evaluate(tipografia));
+    await expect(page.locator('article a[aria-hidden="true"]').first()).toHaveAttribute('tabindex', '-1');
+
+    await link.click();
+
+    await expect(page).toHaveURL(/\/catalogo\/20$/);
+  });
+});
